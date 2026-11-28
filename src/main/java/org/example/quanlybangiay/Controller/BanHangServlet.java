@@ -12,22 +12,27 @@ import org.example.quanlybangiay.Repository.BanHangRepo;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @WebServlet(name = "BanHangServlet", value = "/BanHang")
 public class BanHangServlet extends HttpServlet {
 
     private final BanHangRepo banHangRepo = new BanHangRepo();
 
-    // Đối tượng đại diện cho 1 dòng mặt hàng trong giỏ hàng tạm ở session
+    // Đại diện cho 1 dòng trong giỏ hàng, kèm tên file ảnh theo màu đã chọn
     public static class GioHangItem {
         private SanPhamChiTiet sanPhamChiTiet;
         private int soLuong;
+        private String anhMau;
 
-        public GioHangItem(SanPhamChiTiet sanPhamChiTiet, int soLuong) {
+        public GioHangItem(SanPhamChiTiet sanPhamChiTiet, int soLuong, String anhMau) {
             this.sanPhamChiTiet = sanPhamChiTiet;
             this.soLuong = soLuong;
+            this.anhMau = anhMau;
         }
 
         public SanPhamChiTiet getSanPhamChiTiet() {
@@ -46,7 +51,15 @@ public class BanHangServlet extends HttpServlet {
             this.soLuong = soLuong;
         }
 
-        // Tự tính thành tiền của 1 dòng theo giá bán hiện tại * số lượng
+        public String getAnhMau() {
+            return anhMau;
+        }
+
+        public void setAnhMau(String anhMau) {
+            this.anhMau = anhMau;
+        }
+
+        // Tính thành tiền của 1 dòng theo giá bán biến thể * số lượng
         public double getThanhTien() {
             double gia = (sanPhamChiTiet != null && sanPhamChiTiet.getGiaBan() != null)
                     ? sanPhamChiTiet.getGiaBan() : 0.0;
@@ -54,22 +67,44 @@ public class BanHangServlet extends HttpServlet {
         }
     }
 
+    // Nhóm các biến thể theo từng sản phẩm để mỗi sản phẩm render thành 1 ô có đủ chọn Màu + Size
+    public static class SanPhamPosGroup {
+        private int maSP;
+        private String tenSP;
+        private String anhMacDinh;
+        private List<SanPhamChiTiet> bienThes = new ArrayList<>();
+        private Map<Integer, MauSac> mauSacMap = new LinkedHashMap<>();
+        private Map<Integer, Size> sizeMap = new LinkedHashMap<>();
+
+        public int getMaSP() { return maSP; }
+        public void setMaSP(int maSP) { this.maSP = maSP; }
+        public String getTenSP() { return tenSP; }
+        public void setTenSP(String tenSP) { this.tenSP = tenSP; }
+        public String getAnhMacDinh() { return anhMacDinh; }
+        public void setAnhMacDinh(String anhMacDinh) { this.anhMacDinh = anhMacDinh; }
+        public List<SanPhamChiTiet> getBienThes() { return bienThes; }
+        public List<MauSac> getListMau() { return new ArrayList<>(mauSacMap.values()); }
+        public List<Size> getListSize() { return new ArrayList<>(sizeMap.values()); }
+    }
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
         String keyword = request.getParameter("keyword");
 
-        // Nếu có từ khóa tìm kiếm thì lọc danh sách biến thể, ngược lại lấy tất cả
         List<SanPhamChiTiet> listBienThe = (keyword != null && !keyword.isBlank())
                 ? banHangRepo.searchBienThe(keyword)
                 : banHangRepo.getAllBienThe();
 
-        // Lấy giỏ hàng hiện tại từ session để hiển thị sang JSP
+        // Gom biến thể theo từng sản phẩm để hiển thị 1 ô / 1 sản phẩm có chọn Màu + Size
+        List<SanPhamPosGroup> listNhomSanPham = groupBySanPham(listBienThe);
+
         HttpSession session = request.getSession();
         List<GioHangItem> gioHang = getOrCreateCart(session);
         double tongTien = tinhTongTien(gioHang);
 
         request.setAttribute("listBienThe", listBienThe);
+        request.setAttribute("listNhomSanPham", listNhomSanPham);
         request.setAttribute("gioHang", gioHang);
         request.setAttribute("tongTien", tongTien);
         request.setAttribute("activeView", "banhang");
@@ -84,26 +119,38 @@ public class BanHangServlet extends HttpServlet {
         HttpSession session = request.getSession();
         List<GioHangItem> gioHang = getOrCreateCart(session);
 
-        // 1. Thêm biến thể vào giỏ hàng (giới hạn tối đa không vượt quá số lượng tồn kho)
+        // 1. Thêm biến thể vào giỏ: ưu tiên tìm theo maSP + maMau + maSize, hoặc trực tiếp theo maSPCT
         if ("addToCart".equals(action)) {
             int maSPCT = parseIntSafe(request.getParameter("maSPCT"));
+            int maSP = parseIntSafe(request.getParameter("maSP"));
+            int maMau = parseIntSafe(request.getParameter("maMau"));
+            int maSize = parseIntSafe(request.getParameter("maSize"));
             int soLuong = Math.max(1, parseIntSafe(request.getParameter("soLuong")));
-            SanPhamChiTiet spct = banHangRepo.getBienTheById(maSPCT);
-            int tonKho = (spct != null && spct.getSoLuongTon() != null) ? spct.getSoLuongTon() : 0;
+            String anhChon = request.getParameter("anhMau");
 
+            SanPhamChiTiet spct = (maSPCT > 0)
+                    ? banHangRepo.getBienTheById(maSPCT)
+                    : findBienTheByAttributes(maSP, maMau, maSize);
+
+            int tonKho = (spct != null && spct.getSoLuongTon() != null) ? spct.getSoLuongTon() : 0;
             if (spct != null && tonKho > 0) {
-                GioHangItem existing = findItem(gioHang, maSPCT);
+                String anhFinal = (anhChon != null && !anhChon.isBlank())
+                        ? anhChon.trim()
+                        : resolveAnhByMau(spct);
+
+                GioHangItem existing = findItem(gioHang, spct.getMaSPCT());
                 if (existing != null) {
                     existing.setSoLuong(Math.min(tonKho, existing.getSoLuong() + soLuong));
+                    existing.setAnhMau(anhFinal);
                 } else {
-                    gioHang.add(new GioHangItem(spct, Math.min(tonKho, soLuong)));
+                    gioHang.add(new GioHangItem(spct, Math.min(tonKho, soLuong), anhFinal));
                 }
             }
-            response.sendRedirect(request.getContextPath() + "/BanHang"); // Redirect để tránh gửi lại form khi bấm F5
+            response.sendRedirect(request.getContextPath() + "/BanHang");
             return;
         }
 
-        // 2. Cập nhật số lượng trên 1 dòng trong giỏ (nhập <= 0 thì xóa khỏi giỏ)
+        // 2. Cập nhật số lượng trong giỏ hàng
         if ("updateQty".equals(action)) {
             int maSPCT = parseIntSafe(request.getParameter("maSPCT"));
             int soLuong = parseIntSafe(request.getParameter("soLuong"));
@@ -125,7 +172,7 @@ public class BanHangServlet extends HttpServlet {
             return;
         }
 
-        // 3. Xóa hẳn 1 mặt hàng khỏi giỏ hàng
+        // 3. Xóa mặt hàng khỏi giỏ
         if ("removeItem".equals(action)) {
             int maSPCT = parseIntSafe(request.getParameter("maSPCT"));
             gioHang.removeIf(item -> item.getSanPhamChiTiet().getMaSPCT() == maSPCT);
@@ -133,19 +180,17 @@ public class BanHangServlet extends HttpServlet {
             return;
         }
 
-        // 4. Thanh toán: tạo HoaDon + HoaDonChiTiet, trừ tồn kho rồi xóa giỏ hàng nếu thành công
+        // 4. Thanh toán tạo hóa đơn & trừ tồn kho trong 1 transaction
         if ("checkout".equals(action) && !gioHang.isEmpty()) {
             HoaDon hd = new HoaDon();
             hd.setNgayLap(LocalDateTime.now());
             hd.setTrangThaiHoaDon("Đã thanh toán");
 
-            // Gắn nhân viên đang đăng nhập từ session vào hóa đơn
             Object userObj = session.getAttribute("userLogin");
             if (userObj instanceof NhanVien nv) {
                 hd.setNhanVien(nv);
             }
 
-            // Nếu có nhập mã khách hàng thì gắn KhachHang; để trống xem như khách lẻ
             String maKHStr = request.getParameter("maKH");
             int maKH = parseIntSafe(maKHStr);
             if (maKH > 0) {
@@ -165,7 +210,7 @@ public class BanHangServlet extends HttpServlet {
 
             boolean ok = banHangRepo.thanhToan(hd, chiTiets);
             if (ok) {
-                gioHang.clear(); // Làm trống giỏ sau khi xuất hóa đơn thành công
+                gioHang.clear();
                 response.sendRedirect(request.getContextPath() + "/BanHang?paid=1");
                 return;
             } else {
@@ -177,7 +222,53 @@ public class BanHangServlet extends HttpServlet {
         response.sendRedirect(request.getContextPath() + "/BanHang");
     }
 
-    // Lấy danh sách giỏ hàng trong session, nếu chưa có thì khởi tạo mới
+    // Gom danh sách SanPhamChiTiet theo từng sản phẩm
+    private List<SanPhamPosGroup> groupBySanPham(List<SanPhamChiTiet> listBienThe) {
+        Map<Integer, SanPhamPosGroup> map = new LinkedHashMap<>();
+        for (SanPhamChiTiet bt : listBienThe) {
+            if (bt == null || bt.getSanPham() == null) continue;
+            int maSP = bt.getSanPham().getMaSP();
+            SanPhamPosGroup group = map.computeIfAbsent(maSP, id -> {
+                SanPhamPosGroup g = new SanPhamPosGroup();
+                g.setMaSP(id);
+                g.setTenSP(bt.getSanPham().getTenSP());
+                g.setAnhMacDinh(bt.getSanPham().getAnh());
+                return g;
+            });
+            group.getBienThes().add(bt);
+            if (bt.getMauSac() != null) {
+                group.mauSacMap.putIfAbsent(bt.getMauSac().getMaMau(), bt.getMauSac());
+            }
+            if (bt.getSize() != null) {
+                group.sizeMap.putIfAbsent(bt.getSize().getMaSize(), bt.getSize());
+            }
+        }
+        return new ArrayList<>(map.values());
+    }
+
+    // Tìm biến thể khớp đúng mã sản phẩm + mã màu + mã size
+    private SanPhamChiTiet findBienTheByAttributes(int maSP, int maMau, int maSize) {
+        for (SanPhamChiTiet bt : banHangRepo.getAllBienThe()) {
+            if (bt.getSanPham() != null && bt.getSanPham().getMaSP() == maSP) {
+                boolean matchMau = (maMau <= 0) || (bt.getMauSac() != null && bt.getMauSac().getMaMau() == maMau);
+                boolean matchSize = (maSize <= 0) || (bt.getSize() != null && bt.getSize().getMaSize() == maSize);
+                if (matchMau && matchSize) {
+                    return bt;
+                }
+            }
+        }
+        return null;
+    }
+
+    // Xác định tên ảnh theo màu (nếu SanPhamChiTiet có getter ảnh riêng thì lấy, không thì fallback ảnh sản phẩm)
+    private String resolveAnhByMau(SanPhamChiTiet spct) {
+        if (spct != null && spct.getSanPham() != null && spct.getSanPham().getAnh() != null
+                && !spct.getSanPham().getAnh().isBlank()) {
+            return spct.getSanPham().getAnh();
+        }
+        return "AH9.png";
+    }
+
     @SuppressWarnings("unchecked")
     private List<GioHangItem> getOrCreateCart(HttpSession session) {
         Object cartObj = session.getAttribute("gioHangBanHang");
@@ -189,7 +280,6 @@ public class BanHangServlet extends HttpServlet {
         return newCart;
     }
 
-    // Tìm xem biến thể maSPCT đã nằm trong giỏ chưa để cộng dồn số lượng
     private GioHangItem findItem(List<GioHangItem> gioHang, int maSPCT) {
         for (GioHangItem item : gioHang) {
             if (item.getSanPhamChiTiet().getMaSPCT() == maSPCT) {
@@ -199,7 +289,6 @@ public class BanHangServlet extends HttpServlet {
         return null;
     }
 
-    // Tính tổng tiền toàn bộ giỏ hàng
     private double tinhTongTien(List<GioHangItem> gioHang) {
         double sum = 0.0;
         for (GioHangItem item : gioHang) {
@@ -208,7 +297,6 @@ public class BanHangServlet extends HttpServlet {
         return sum;
     }
 
-    // Ép kiểu số nguyên an toàn để tránh NumberFormatException khi input rỗng/lỗi
     private int parseIntSafe(String raw) {
         if (raw == null || raw.isBlank()) return 0;
         try {
@@ -218,4 +306,3 @@ public class BanHangServlet extends HttpServlet {
         }
     }
 }
-//an

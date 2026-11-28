@@ -374,14 +374,13 @@
 
                 <c:otherwise> <%-- Menu dành cho Nhân viên --%>
                     <li>
-                        <a href="${pageContext.request.contextPath}/index.jsp?view=banhang"
+                        <a href="${pageContext.request.contextPath}/BanHang"
                            class="${activeView == 'banhang' ? 'active' : ''}">Bán hàng</a>
                     </li>
                     <li><a href="${pageContext.request.contextPath}/KhachHang">Khách hàng</a></li>
                     <li><a href="${pageContext.request.contextPath}/HoaDon">Hóa đơn</a></li>
                     <li><a href="${pageContext.request.contextPath}/SanPham">Sản phẩm</a></li>
                     <li><a href="${pageContext.request.contextPath}/MaGiamGia">Mã giảm giá</a></li>
-                    <li><a href="${pageContext.request.contextPath}/MauSac">Màu sắc</a></li>
                 </c:otherwise>
             </c:choose>
         </ul>

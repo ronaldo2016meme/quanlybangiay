@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %> <%-- Dùng UTF-8 để gõ tiếng Việt không bị lỗi dấu --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %> <%-- Gọi thư viện JSTL chuẩn Jakarta EE --%>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %> <%-- Gọi thư viện xử lý chuỗi để kiểm tra chức vụ --%>
+<%@ include file="slidebar.jspf" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -16,88 +17,6 @@
             display: flex; /* Chia trang làm 2 cột: menu trái và nội dung phải */
             min-height: 100vh; /* Cao hết màn hình */
         }
-
-        /* Thanh menu dọc bên trái */
-        .sidebar {
-            width: 245px; /* Độ rộng cố định của menu trái */
-            background-color: #132232; /* Màu xanh đen đậm đồng bộ toàn hệ thống */
-            color: #ffffff;
-            display: flex;
-            flex-direction: column; /* Xếp các mục từ trên xuống dưới */
-            justify-content: space-between; /* Đẩy thông tin nhân viên & đăng xuất xuống đáy */
-            flex-shrink: 0; /* Không cho menu bị bóp nhỏ lại */
-        }
-        .sidebar-brand {
-            padding: 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1); /* Kẻ đường mờ dưới logo */
-            text-align: center;
-        }
-        .logo-box {
-            background-color: #ffffff; /* Nền trắng để logo AH9 nổi bật trên nền tối */
-            border-radius: 12px;
-            padding: 8px 12px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 10px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-        }
-        .logo-box img {
-            height: 54px; /* Chiều cao logo */
-            width: auto;
-            display: block;
-            object-fit: contain; /* Giữ nguyên hình logo không bị méo */
-        }
-        .sidebar-brand .logo-text {
-            font-size: 18px;
-            font-weight: 800;
-            letter-spacing: 1px;
-        }
-        .sidebar-brand .sub-text {
-            font-size: 12px;
-            color: #9fb3c8;
-            margin-top: 3px;
-        }
-        .menu-list {
-            list-style: none; /* Bỏ dấu chấm đầu dòng */
-            padding: 12px 0;
-            margin: 0;
-            flex: 1;
-        }
-        .menu-list a {
-            display: block; /* Cho link rộng hết hàng để dễ bấm */
-            padding: 12px 22px;
-            color: #cbd5e1;
-            text-decoration: none; /* Bỏ gạch chân link */
-            font-size: 14px;
-            font-weight: 600;
-            border-left: 3px solid transparent; /* Viền trái ẩn để lúc rê chuột không bị giật */
-            transition: 0.2s; /* Đổi màu mượt hơn */
-        }
-        .menu-list a:hover,
-        .menu-list a.active {
-            background-color: rgba(37, 99, 235, 0.22); /* Tô nền xanh nhạt cho mục đang mở */
-            color: #ffffff;
-            border-left-color: #2563eb; /* Vạch xanh nổi bật bên trái mục đang chọn */
-        }
-        .sidebar-footer {
-            padding: 16px 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 13px;
-            line-height: 1.5;
-        }
-        .sidebar-footer .role-badge {
-            color: #9fb3c8;
-            font-size: 12px;
-        }
-        .sidebar-footer .logout-link {
-            display: inline-block;
-            margin-top: 8px;
-            color: #60a5fa;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
         /* Phần nội dung bên phải */
         .main-wrapper {
             flex: 1; /* Chiếm phần diện tích còn lại bên phải */
@@ -225,54 +144,6 @@
 
 <c:set var="chucVu" value="${fn:toLowerCase(sessionScope.userLogin.tenChucVu)}" /> <%-- Lấy chức vụ từ session đổi sang chữ thường để kiểm tra --%>
 <c:set var="isQuanLy" value="${fn:contains(chucVu, 'quản lý') or fn:contains(chucVu, 'quan ly') or fn:contains(chucVu, 'admin')}" /> <%-- Nếu là quản lý thì isQuanLy = true --%>
-
-<aside class="sidebar"> <%-- Menu bên trái --%>
-    <div>
-        <div class="sidebar-brand">
-            <div class="logo-box">
-                <img src="${pageContext.request.contextPath}/img/AH9.png" alt="Logo AH9 Shoes"> <%-- Gọi ảnh logo AH9 --%>
-            </div>
-            <div class="logo-text">AH9 SHOES</div>
-            <div class="sub-text">QUẢN LÝ BÁN GIÀY</div>
-        </div>
-        <ul class="menu-list">
-            <c:choose>
-                <c:when test="${isQuanLy}"> <%-- Quản lý thì thấy đủ menu --%>
-                    <li><a href="${pageContext.request.contextPath}/index.jsp?view=thongke">Thống kê doanh thu</a></li>
-                    <li><a href="${pageContext.request.contextPath}/index.jsp?view=banhang">Trang bán hàng</a></li>
-                    <li><a href="${pageContext.request.contextPath}/HoaDon">Hóa đơn</a></li>
-                    <li><a href="${pageContext.request.contextPath}/KhachHang">Khách hàng</a></li>
-                    <li><a href="${pageContext.request.contextPath}/SanPham">Sản phẩm</a></li>
-                    <li><a href="${pageContext.request.contextPath}/NhanVien">Nhân viên</a></li>
-                    <li><a href="${pageContext.request.contextPath}/MaGiamGia">Mã giảm giá</a></li>
-                    <li><a href="${pageContext.request.contextPath}/DanhMucSanPham">Danh mục</a></li>
-                    <li><a href="${pageContext.request.contextPath}/MauSac" class="active">Màu sắc</a></li> <%-- Đang ở trang màu sắc nên tô active --%>
-                </c:when>
-                <c:otherwise> <%-- Nhân viên thì chỉ thấy các mục bán hàng --%>
-                    <li><a href="${pageContext.request.contextPath}/index.jsp?view=banhang">Bán hàng</a></li>
-                    <li><a href="${pageContext.request.contextPath}/KhachHang">Khách hàng</a></li>
-                    <li><a href="${pageContext.request.contextPath}/HoaDon">Hóa đơn</a></li>
-                    <li><a href="${pageContext.request.contextPath}/SanPham">Sản phẩm</a></li>
-                    <li><a href="${pageContext.request.contextPath}/MaGiamGia">Mã giảm giá</a></li>
-                </c:otherwise>
-            </c:choose>
-        </ul>
-    </div>
-    <div class="sidebar-footer">
-        <c:choose>
-            <c:when test="${not empty sessionScope.userLogin}"> <%-- Có người đăng nhập thì hiện tên + chức vụ + nút đăng xuất --%>
-                <div>Nhân viên: <strong>${sessionScope.userLogin.hoTen}</strong></div>
-                <div class="role-badge">Chức vụ: ${sessionScope.userLogin.tenChucVu}</div>
-                <a class="logout-link" href="${pageContext.request.contextPath}/logout">Đăng xuất →</a>
-            </c:when>
-            <c:otherwise> <%-- Chưa đăng nhập thì hiện link đăng nhập --%>
-                <div>Chưa đăng nhập</div>
-                <a class="logout-link" href="${pageContext.request.contextPath}/login">Đăng nhập →</a>
-            </c:otherwise>
-        </c:choose>
-    </div>
-</aside>
-
 <div class="main-wrapper"> <%-- Nội dung bên phải --%>
     <div class="topbar">
         <h2>Quản Lý Màu Sắc</h2>

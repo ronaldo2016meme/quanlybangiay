@@ -1,6 +1,7 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ include file="slidebar.jspf" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -16,84 +17,11 @@
             display: flex;
             min-height: 100vh;
         }
-        .sidebar {
-            width: 245px;
-            background-color: #132232;
-            color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            flex-shrink: 0;
-        }
-        .sidebar-brand {
-            padding: 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            text-align: center;
-        }
-        .logo-box {
-            background-color: #ffffff;
-            border-radius: 12px;
-            padding: 8px 12px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 10px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-        }
         .logo-box img {
             height: 54px;
             width: auto;
             display: block;
             object-fit: contain;
-        }
-        .sidebar-brand .logo-text {
-            font-size: 18px;
-            font-weight: 800;
-            letter-spacing: 1px;
-        }
-        .sidebar-brand .sub-text {
-            font-size: 12px;
-            color: #9fb3c8;
-            margin-top: 3px;
-        }
-        .menu-list {
-            list-style: none;
-            padding: 12px 0;
-            margin: 0;
-            flex: 1;
-        }
-        .menu-list a {
-            display: block;
-            padding: 12px 22px;
-            color: #cbd5e1;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
-            border-left: 3px solid transparent;
-            transition: 0.2s;
-        }
-        .menu-list a:hover,
-        .menu-list a.active {
-            background-color: rgba(37, 99, 235, 0.22);
-            color: #ffffff;
-            border-left-color: #2563eb;
-        }
-        .sidebar-footer {
-            padding: 16px 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 13px;
-            line-height: 1.5;
-        }
-        .sidebar-footer .role-badge {
-            color: #9fb3c8;
-            font-size: 12px;
-        }
-        .sidebar-footer .logout-link {
-            display: inline-block;
-            margin-top: 8px;
-            color: #60a5fa;
-            text-decoration: none;
-            font-weight: bold;
         }
         .main-wrapper {
             flex: 1;
@@ -168,7 +96,6 @@
             border: 1px solid #cbd5e1;
             border-radius: 8px;
             font-size: 14px;
-            min-width: 190px;
             background-color: #ffffff;
         }
         .btn-primary {
@@ -198,44 +125,6 @@
             text-decoration: none;
             display: inline-block;
         }
-        .btn-action {
-            padding: 6px 10px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: bold;
-            text-decoration: none;
-            margin-right: 4px;
-            display: inline-block;
-            white-space: nowrap;
-        }
-        .btn-view {
-            background-color: #e0f2fe;
-            color: #0369a1;
-        }
-        .btn-edit {
-            background-color: #dbeafe;
-            color: #1d4ed8;
-        }
-        .badge-status {
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 700;
-            display: inline-block;
-            white-space: nowrap;
-        }
-        .badge-paid {
-            background-color: #dcfce7;
-            color: #166534;
-        }
-        .badge-pending {
-            background-color: #fef3c7;
-            color: #92400e;
-        }
-        .badge-cancel {
-            background-color: #fee2e2;
-            color: #991b1b;
-        }
         .table-wrap {
             overflow-x: auto;
         }
@@ -245,7 +134,7 @@
             font-size: 14px;
         }
         th, td {
-            padding: 11px 12px;
+            padding: 12px;
             text-align: left;
             border-bottom: 1px solid #e2e8f0;
         }
@@ -270,52 +159,6 @@
 <c:set var="chucVu" value="${fn:toLowerCase(sessionScope.userLogin.tenChucVu)}" />
 <c:set var="isQuanLy" value="${fn:contains(chucVu, 'quản lý') or fn:contains(chucVu, 'quan ly') or fn:contains(chucVu, 'admin')}" />
 
-<aside class="sidebar">
-    <div>
-        <div class="sidebar-brand">
-            <div class="logo-box">
-                <img src="${pageContext.request.contextPath}/img/AH9.png" alt="Logo AH9 Shoes">
-            </div>
-            <div class="logo-text">AH9 SHOES</div>
-            <div class="sub-text">QUẢN LÝ BÁN GIÀY</div>
-        </div>
-        <ul class="menu-list">
-            <c:choose>
-                <c:when test="${isQuanLy}">
-                    <li><a href="${pageContext.request.contextPath}/index.jsp?view=thongke">Thống kê doanh thu</a></li>
-                    <li><a href="${pageContext.request.contextPath}/index.jsp?view=banhang">Trang bán hàng</a></li>
-                    <li><a href="${pageContext.request.contextPath}/HoaDon" class="active">Bán hàng / Hóa đơn</a></li>
-                    <li><a href="${pageContext.request.contextPath}/KhachHang">Khách hàng</a></li>
-                    <li><a href="${pageContext.request.contextPath}/SanPham">Sản phẩm</a></li>
-                    <li><a href="${pageContext.request.contextPath}/NhanVien">Nhân viên</a></li>
-                    <li><a href="${pageContext.request.contextPath}/MaGiamGia">Mã giảm giá</a></li>
-                    <li><a href="${pageContext.request.contextPath}/DanhMuc">Danh mục</a></li>
-                </c:when>
-                <c:otherwise>
-                    <li><a href="${pageContext.request.contextPath}/index.jsp?view=banhang">Bán hàng</a></li>
-                    <li><a href="${pageContext.request.contextPath}/KhachHang">Khách hàng</a></li>
-                    <li><a href="${pageContext.request.contextPath}/HoaDon" class="active">Hóa đơn</a></li>
-                    <li><a href="${pageContext.request.contextPath}/SanPham">Sản phẩm</a></li>
-                    <li><a href="${pageContext.request.contextPath}/MaGiamGia">Mã giảm giá</a></li>
-                </c:otherwise>
-            </c:choose>
-        </ul>
-    </div>
-    <div class="sidebar-footer">
-        <c:choose>
-            <c:when test="${not empty sessionScope.userLogin}">
-                <div>Nhân viên: <strong>${sessionScope.userLogin.hoTen}</strong></div>
-                <div class="role-badge">Chức vụ: ${sessionScope.userLogin.tenChucVu}</div>
-                <a class="logout-link" href="${pageContext.request.contextPath}/logout">Đăng xuất →</a>
-            </c:when>
-            <c:otherwise>
-                <div>Chưa đăng nhập</div>
-                <a class="logout-link" href="${pageContext.request.contextPath}/login">Đăng nhập →</a>
-            </c:otherwise>
-        </c:choose>
-    </div>
-</aside>
-
 <div class="main-wrapper">
     <div class="topbar">
         <h2>Quản Lý Hóa Đơn</h2>
@@ -327,61 +170,44 @@
             <div class="card-box">
                 <h3>Cập Nhật Hóa Đơn #${hdEdit.maHD}</h3>
                 <form action="${pageContext.request.contextPath}/HoaDon" method="POST">
-                    <input type="hidden" name="action" value="update">
                     <input type="hidden" name="maHD" value="${hdEdit.maHD}">
 
                     <div class="form-grid">
                         <div class="form-group">
-                            <label>Ngày lập</label>
-                            <input type="date" name="ngayLap" value="${hdEdit.ngayLap}">
+                            <label>Họ Tên</label>
+                            <input type="text" name="hoTen" value="${hdEdit.hoTen}" placeholder="Nhập họ tên...">
                         </div>
                         <div class="form-group">
-                            <label>Họ tên</label>
-                            <input type="text" name="hoTen" value="${hdEdit.hoTen}" placeholder="Nhập họ tên khách..." required>
-                        </div>
-                        <div class="form-group">
-                            <label>Số điện thoại</label>
+                            <label>Số Điện Thoại</label>
                             <input type="text" name="sdt" value="${hdEdit.sdt}" placeholder="Nhập số điện thoại...">
                         </div>
                         <div class="form-group">
-                            <label>Phương thức thanh toán</label>
-                            <select name="phuongThucThanhToan">
-                                <option value="Tiền mặt" ${hdEdit.phuongThucThanhToan == 'Tiền mặt' ? 'selected' : ''}>Tiền mặt</option>
-                                <option value="Chuyển khoản" ${hdEdit.phuongThucThanhToan == 'Chuyển khoản' ? 'selected' : ''}>Chuyển khoản</option>
-                                <option value="Quẹt thẻ" ${hdEdit.phuongThucThanhToan == 'Quẹt thẻ' ? 'selected' : ''}>Quẹt thẻ</option>
-                            </select>
+                            <label>Tổng Tiền</label>
+                            <input type="number" step="0.01" name="tongTien" value="${hdEdit.tongTien}">
                         </div>
                         <div class="form-group">
-                            <label>Tổng tiền</label>
-                            <input type="number" step="0.01" name="tongTien" value="${hdEdit.tongTien}" placeholder="0" required>
+                            <label>Tiền Giảm</label>
+                            <input type="number" step="0.01" name="tienGiam" value="${hdEdit.tienGiam}">
                         </div>
                         <div class="form-group">
-                            <label>Tiền giảm</label>
-                            <input type="number" step="0.01" name="tienGiam" value="${hdEdit.tienGiam}" placeholder="0">
+                            <label>Tiền Thừa</label>
+                            <input type="number" step="0.01" name="tienThua" value="${hdEdit.tienThua}">
                         </div>
                         <div class="form-group">
-                            <label>Tiền thừa</label>
-                            <input type="number" step="0.01" name="tienThua" value="${hdEdit.tienThua}" placeholder="0">
+                            <label>Phương Thức Thanh Toán</label>
+                            <input type="text" name="phuongThucThanhToan" value="${hdEdit.phuongThucThanhToan}" placeholder="Tiền mặt / Chuyển khoản...">
                         </div>
                         <div class="form-group">
-                            <label>Mã nhân viên</label>
-                            <input type="number" name="maNV" value="${hdEdit.nhanVien.maNV}" placeholder="Nhập mã NV...">
-                        </div>
-                        <div class="form-group">
-                            <label>Mã khách hàng</label>
-                            <input type="number" name="maKH" value="${hdEdit.khachHang.maKH}" placeholder="Nhập mã KH...">
-                        </div>
-                        <div class="form-group">
-                            <label>Mã mã giảm giá</label>
-                            <input type="number" name="maMGG" value="${hdEdit.maGiamGia.maMGG}" placeholder="Nhập mã MGG...">
-                        </div>
-                        <div class="form-group">
-                            <label>Trạng thái hóa đơn</label>
+                            <label>Trạng Thái Hóa Đơn</label>
                             <select name="trangThaiHoaDon">
                                 <option value="Đã thanh toán" ${hdEdit.trangThaiHoaDon == 'Đã thanh toán' ? 'selected' : ''}>Đã thanh toán</option>
                                 <option value="Chờ thanh toán" ${hdEdit.trangThaiHoaDon == 'Chờ thanh toán' ? 'selected' : ''}>Chờ thanh toán</option>
                                 <option value="Đã hủy" ${hdEdit.trangThaiHoaDon == 'Đã hủy' ? 'selected' : ''}>Đã hủy</option>
                             </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Ngày Lập</label>
+                            <input type="datetime-local" name="ngayLap" value="${hdEdit.ngayLap}">
                         </div>
                     </div>
 
@@ -423,9 +249,6 @@
                         <th>Phương Thức Thanh Toán</th>
                         <th>Mã Nhân Viên</th>
                         <th>Mã Khách Hàng</th>
-                        <th>Mã Mã Giảm Giá</th>
-                        <th>Trạng Thái Hóa Đơn</th>
-                        <th>Thao Tác</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -443,22 +266,12 @@
                                     <td>${hd.phuongThucThanhToan}</td>
                                     <td>${hd.nhanVien.maNV}</td>
                                     <td>${hd.khachHang.maKH}</td>
-                                    <td>${hd.maGiamGia.maMGG}</td>
-                                    <td>
-                                        <span class="badge-status ${hd.trangThaiHoaDon == 'Đã thanh toán' ? 'badge-paid' : (hd.trangThaiHoaDon == 'Đã hủy' ? 'badge-cancel' : 'badge-pending')}">
-                                                ${hd.trangThaiHoaDon}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <a class="btn-action btn-view" href="${pageContext.request.contextPath}/ChiTietHoaDon?maHD=${hd.maHD}">Chi tiết</a>
-                                        <a class="btn-action btn-edit" href="${pageContext.request.contextPath}/HoaDon?action=edit&id=${hd.maHD}">Sửa</a>
-                                    </td>
                                 </tr>
                             </c:forEach>
                         </c:when>
                         <c:otherwise>
                             <tr>
-                                <td colspan="13" class="empty-row">Chưa có dữ liệu hóa đơn.</td>
+                                <td colspan="10" class="empty-row">Chưa có dữ liệu hóa đơn.</td>
                             </tr>
                         </c:otherwise>
                     </c:choose>
