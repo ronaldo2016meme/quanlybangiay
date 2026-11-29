@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %> <%-- Dùng UTF-8 để hiển thị tiếng Việt không bị lỗi dấu --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %> <%-- Gọi thư viện JSTL để dùng c:if, c:choose, c:forEach --%>
-<%@ taglib prefix="fn" uri="jakarta.tags.functions" %> <%-- Gọi thư viện xử lý chuỗi để kiểm tra chức vụ --%>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %> <%-- Gọi thư viện xử lý chuỗi để kiểm tra chức vụ và cắt ngày sinh --%>
 <%@ include file="slidebar.jspf" %>
 <!DOCTYPE html>
 <html>
@@ -184,7 +184,7 @@
         <div class="card-box">
             <h3>${not empty nhanVienEdit ? 'Cập Nhật Nhân Viên' : 'Thêm Nhân Viên Mới'}</h3>
 
-            <%-- Hiện thông báo lỗi nếu Servlet kiểm tra thấy thiếu dữ liệu hoặc sai số lượng số SĐT/CCCD --%>
+            <%-- Hiện thông báo lỗi nếu Servlet kiểm tra thấy thiếu dữ liệu hoặc sai định dạng --%>
             <c:if test="${not empty errorMessage}">
                 <div class="alert-error">${errorMessage}</div>
             </c:if>
@@ -202,7 +202,9 @@
                     </div>
                     <div class="form-group">
                         <label>Ngày sinh *</label>
-                        <input type="date" name="ngaySinh" value="${nhanVienEdit.ngaySinh}" required> <%-- Bắt buộc chọn ngày sinh --%>
+                        <%-- Cắt 10 ký tự đầu yyyy-MM-dd để input type="date" luôn hiển thị ngày sinh khi bấm Sửa --%>
+                        <input type="date" name="ngaySinh"
+                               value="${not empty nhanVienEdit.ngaySinh ? fn:substring(nhanVienEdit.ngaySinh, 0, 10) : ''}" required>
                     </div>
                     <div class="form-group">
                         <label>Giới tính *</label>
@@ -293,7 +295,7 @@
             <div class="toolbar" style="margin-bottom: 14px;">
                 <h3 style="margin: 0;">Danh Sách Nhân Viên</h3>
                 <form action="${pageContext.request.contextPath}/NhanVien" method="GET" style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <input type="text" name="keyword" value="${param.keyword}" placeholder="Tìm tên, SĐT hoặc chức vụ...">
+                    <input type="text" name="keyword" value="${param.keyword}" placeholder="Tìm mã NV, tên, SĐT hoặc chức vụ...">
                     <button type="submit" class="btn-primary">Tìm kiếm</button>
                 </form>
             </div>

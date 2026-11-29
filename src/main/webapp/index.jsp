@@ -345,7 +345,7 @@
             <c:choose>
                 <c:when test="${isQuanLy}"> <%-- Menu đầy đủ cho Quản lý --%>
                     <li>
-                        <a href="${pageContext.request.contextPath}/index.jsp?view=thongke"
+                        <a href="${pageContext.request.contextPath}/DoanhThu"
                            class="${activeView == 'thongke' ? 'active' : ''}">Thống kê doanh thu</a>
                     </li>
                     <li>

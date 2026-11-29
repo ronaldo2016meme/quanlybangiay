@@ -38,7 +38,7 @@ public class NhanVien {
     @Column(name = "TenChucVu")
     String TenChucVu;
     @Column(name = "MaTK")
-    Integer MaTK;
+    String MaTK;
     @Column(name = "TenDangNhap")
     String TenDangNhap;
     @Column(name = "MauKhau")

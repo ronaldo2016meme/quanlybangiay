@@ -15,7 +15,7 @@ import lombok.Setter;
 public class KhachHang {
 
     @Id
-            @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "MaKH")
     Integer MaKH;
     @Column(name = "HoTen")

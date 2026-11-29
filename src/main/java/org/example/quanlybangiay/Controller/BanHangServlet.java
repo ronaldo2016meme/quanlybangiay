@@ -8,11 +8,12 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.example.quanlybangiay.Model.*;
 import org.example.quanlybangiay.Repository.BanHangRepo;
+import org.example.quanlybangiay.Repository.DoanhThuRepo;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -22,6 +23,7 @@ import java.util.Map;
 public class BanHangServlet extends HttpServlet {
 
     private final BanHangRepo banHangRepo = new BanHangRepo();
+    private final DoanhThuRepo doanhThuRepo = new DoanhThuRepo();
 
     // Đại diện cho 1 dòng trong giỏ hàng, kèm tên file ảnh theo màu đã chọn
     public static class GioHangItem {
@@ -103,10 +105,35 @@ public class BanHangServlet extends HttpServlet {
         List<GioHangItem> gioHang = getOrCreateCart(session);
         double tongTien = tinhTongTien(gioHang);
 
+        // Truyền danh sách mã giảm giá để dropdown trên BanHang.jsp chọn và tính tiền tức thì
+        List<MaGiamGia> listMaGiamGia = banHangRepo.getAllMaGiamGia();
+
+        // Truyền danh sách khách hàng để tra cứu tên theo SĐT ngay trên giao diện POS
+        List<KhachHang> listKhachHang = banHangRepo.getAllKhachHang();
+
+        // Lấy doanh thu hôm nay và 30 ngày để hiển thị kèm trên trang bán hàng
+        LocalDate today = LocalDate.now();
+        List<HoaDon> dsHomNay = doanhThuRepo.getHoaDonThongKe(today, today, null);
+        List<HoaDon> ds30Ngay = doanhThuRepo.getHoaDonThongKe(today.minusDays(29), today, null);
+        double doanhThuHomNay = doanhThuRepo.tinhTongDoanhThu(dsHomNay);
+        double tongDoanhThu30Ngay = doanhThuRepo.tinhTongDoanhThu(ds30Ngay);
+
+        // Nếu vừa thanh toán xong thì lấy thông báo doanh thu từ session rồi xóa đi
+        Object dtVuaBan = session.getAttribute("doanhThuVuaBan");
+        if ("1".equals(request.getParameter("paid")) && dtVuaBan != null) {
+            request.setAttribute("doanhThuVuaBan", dtVuaBan);
+        }
+        session.removeAttribute("doanhThuVuaBan");
+        session.removeAttribute("doanhThuHomNayCapNhat");
+
         request.setAttribute("listBienThe", listBienThe);
         request.setAttribute("listNhomSanPham", listNhomSanPham);
+        request.setAttribute("listMaGiamGia", listMaGiamGia);
+        request.setAttribute("listKhachHang", listKhachHang);
         request.setAttribute("gioHang", gioHang);
         request.setAttribute("tongTien", tongTien);
+        request.setAttribute("doanhThuHomNay", doanhThuHomNay);
+        request.setAttribute("tongDoanhThu30Ngay", tongDoanhThu30Ngay);
         request.setAttribute("activeView", "banhang");
 
         request.getRequestDispatcher("BanHang.jsp").forward(request, response);
@@ -130,7 +157,7 @@ public class BanHangServlet extends HttpServlet {
 
             SanPhamChiTiet spct = (maSPCT > 0)
                     ? banHangRepo.getBienTheById(maSPCT)
-                    : findBienTheByAttributes(maSP, maMau, maSize);
+                    : banHangRepo.findBienTheByAttributes(maSP, maMau, maSize);
 
             int tonKho = (spct != null && spct.getSoLuongTon() != null) ? spct.getSoLuongTon() : 0;
             if (spct != null && tonKho > 0) {
@@ -180,24 +207,51 @@ public class BanHangServlet extends HttpServlet {
             return;
         }
 
-        // 4. Thanh toán tạo hóa đơn & trừ tồn kho trong 1 transaction
+        // 4. Thanh toán tạo hóa đơn (SĐT khách hàng + mã giảm giá + phương thức thanh toán) & trừ tồn kho
         if ("checkout".equals(action) && !gioHang.isEmpty()) {
             HoaDon hd = new HoaDon();
             hd.setNgayLap(LocalDateTime.now());
             hd.setTrangThaiHoaDon("Đã thanh toán");
+
+            String phuongThuc = request.getParameter("phuongThucThanhToan");
+            if (phuongThuc != null && !phuongThuc.isBlank()) {
+                hd.setPhuongThucThanhToan(phuongThuc.trim());
+            } else {
+                hd.setPhuongThucThanhToan("Tiền mặt");
+            }
 
             Object userObj = session.getAttribute("userLogin");
             if (userObj instanceof NhanVien nv) {
                 hd.setNhanVien(nv);
             }
 
-            String maKHStr = request.getParameter("maKH");
-            int maKH = parseIntSafe(maKHStr);
-            if (maKH > 0) {
-                KhachHang kh = new KhachHang();
-                kh.setMaKH(maKH);
+            // Tìm khách hàng theo SĐT (nếu để trống thì giữ null cho khách lẻ; nếu nhập SĐT mà không có thì báo lỗi)
+            String sdtKH = request.getParameter("sdtKH");
+            if (sdtKH != null && !sdtKH.trim().isEmpty()) {
+                KhachHang kh = banHangRepo.findKhachHangBySdt(sdtKH.trim());
+                if (kh == null) {
+                    response.sendRedirect(request.getContextPath() + "/BanHang?error=kh");
+                    return;
+                }
                 hd.setKhachHang(kh);
             }
+
+            double tamTinh = tinhTongTien(gioHang);
+            double tienGiam = 0.0;
+
+            // Kiểm tra mã giảm giá (nếu có chọn)
+            String maGiamGia = request.getParameter("maGiamGia");
+            String maGiamGiaClean = (maGiamGia != null) ? maGiamGia.trim().toUpperCase() : "";
+            if (!maGiamGiaClean.isEmpty()) {
+                MaGiamGia voucher = banHangRepo.findMaGiamGiaByCode(maGiamGiaClean);
+                tienGiam = (voucher != null) ? banHangRepo.tinhTienGiam(voucher, tamTinh) : 0.0;
+                if (voucher == null || tienGiam <= 0) {
+                    response.sendRedirect(request.getContextPath() + "/BanHang?error=voucher");
+                    return;
+                }
+            }
+
+            double giaTriDonHang = Math.max(0.0, tamTinh - tienGiam);
 
             List<ChiTietHoaDon> chiTiets = new ArrayList<>();
             for (GioHangItem item : gioHang) {
@@ -208,9 +262,10 @@ public class BanHangServlet extends HttpServlet {
                 chiTiets.add(hdct);
             }
 
-            boolean ok = banHangRepo.thanhToan(hd, chiTiets);
+            boolean ok = banHangRepo.thanhToan(hd, chiTiets, maGiamGiaClean);
             if (ok) {
                 gioHang.clear();
+                session.setAttribute("doanhThuVuaBan", giaTriDonHang);
                 response.sendRedirect(request.getContextPath() + "/BanHang?paid=1");
                 return;
             } else {
@@ -244,20 +299,6 @@ public class BanHangServlet extends HttpServlet {
             }
         }
         return new ArrayList<>(map.values());
-    }
-
-    // Tìm biến thể khớp đúng mã sản phẩm + mã màu + mã size
-    private SanPhamChiTiet findBienTheByAttributes(int maSP, int maMau, int maSize) {
-        for (SanPhamChiTiet bt : banHangRepo.getAllBienThe()) {
-            if (bt.getSanPham() != null && bt.getSanPham().getMaSP() == maSP) {
-                boolean matchMau = (maMau <= 0) || (bt.getMauSac() != null && bt.getMauSac().getMaMau() == maMau);
-                boolean matchSize = (maSize <= 0) || (bt.getSize() != null && bt.getSize().getMaSize() == maSize);
-                if (matchMau && matchSize) {
-                    return bt;
-                }
-            }
-        }
-        return null;
     }
 
     // Xác định tên ảnh theo màu (nếu SanPhamChiTiet có getter ảnh riêng thì lấy, không thì fallback ảnh sản phẩm)

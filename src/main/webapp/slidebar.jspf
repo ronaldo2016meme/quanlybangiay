@@ -8,7 +8,7 @@
 <c:set var="currentUri" value="${pageContext.request.requestURI}" />
 <c:set var="queryStr" value="${pageContext.request.queryString}" />
 
-<c:set var="isThongKe" value="${fn:contains(currentUri, 'index.jsp') and (fn:contains(queryStr, 'view=thongke') or empty queryStr)}" />
+<c:set var="isThongKe" value="${fn:contains(currentUri, 'index.jsp') and (fn:contains(queryStr, '/DoangThu ') or empty queryStr)}" />
 <c:set var="isBanHang" value="${activeView == 'banhang' or fn:contains(currentUri, '/BanHang') or fn:contains(currentUri, 'BanHang.jsp')}" />
 <c:set var="isHoaDon" value="${activeView == 'hoadon' or fn:contains(currentUri, '/HoaDon') or fn:contains(currentUri, 'HoaDon.jsp') or fn:contains(currentUri, 'ChiTietHoaDon.jsp')}" />
 <c:set var="isKhachHang" value="${activeView == 'khachhang' or fn:contains(currentUri, '/KhachHang') or fn:contains(currentUri, 'KhachHang.jsp')}" />

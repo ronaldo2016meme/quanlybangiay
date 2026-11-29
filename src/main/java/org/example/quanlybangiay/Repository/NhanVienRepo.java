@@ -5,6 +5,7 @@ import org.example.quanlybangiay.Util.HibernateConfig; // Gọi class cấu hìn
 import org.hibernate.Session; // Đối tượng mở phiên làm việc với CSDL
 import org.hibernate.Transaction; // Đối tượng quản lý giao dịch khi thêm/sửa dữ liệu
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class NhanVienRepo {
@@ -19,19 +20,23 @@ public class NhanVienRepo {
         }
     }
 
-    // 2. Tìm kiếm nhân viên theo họ tên, số điện thoại hoặc chức vụ
+    // 2. Tìm kiếm nhân viên theo mã nhân viên (khớp đúng mã), họ tên hoặc chức vụ
     public List<NhanVien> searchNhanVien(String keyword) {
-        Session session = HibernateConfig.getFACTORY().openSession();
-        try {
-            String hql = "FROM NhanVien nv WHERE LOWER(nv.hoTen) LIKE :kw " +
-                    "OR LOWER(nv.SDT) LIKE :kw " +
-                    "OR LOWER(nv.tenChucVu) LIKE :kw"; // Tìm gần đúng không phân biệt hoa thường
-            var query = session.createQuery(hql, NhanVien.class);
-            query.setParameter("kw", "%" + keyword.trim().toLowerCase() + "%"); // Truyền từ khóa vào câu lệnh
-            return query.getResultList();
-        } finally {
-            session.close();
+        List<NhanVien> all = getAllNhanVien();
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return all;
         }
+        String kw = keyword.trim().toLowerCase();
+        List<NhanVien> result = new ArrayList<>();
+        for (NhanVien nv : all) {
+            String maNV = nv.getMaNV() != null ? String.valueOf(nv.getMaNV()).trim().toLowerCase() : "";
+            String hoTen = nv.getHoTen() != null ? nv.getHoTen().toLowerCase() : "";
+            String chucVu = nv.getTenChucVu() != null ? nv.getTenChucVu().toLowerCase() : "";
+            if (maNV.equals(kw) || hoTen.contains(kw) || chucVu.contains(kw)) {
+                result.add(nv);
+            }
+        }
+        return result;
     }
 
     // 3. Tìm 1 nhân viên theo mã nhân viên (dùng khi bấm nút Sửa)
@@ -78,7 +83,7 @@ public class NhanVienRepo {
         }
     }
 
-    // 6. Kiểm tra trùng tên đăng nhập bằng vòng lặp Java (đổi getter nếu tên khác)
+    // 6. Kiểm tra trùng tên đăng nhập bằng vòng lặp Java
     public boolean isTrungTenDangNhap(String tenDangNhap, Integer excludeMaNV) {
         if (tenDangNhap == null || tenDangNhap.trim().isEmpty()) {
             return false;
@@ -86,7 +91,7 @@ public class NhanVienRepo {
         String target = tenDangNhap.trim().toLowerCase();
         for (NhanVien nv : getAllNhanVien()) {
             if (excludeMaNV != null && nv.getMaNV() != null && nv.getMaNV().equals(excludeMaNV)) {
-                continue; // Bỏ qua chính nhân viên đang sửa
+                continue;
             }
             if (nv.getTenDangNhap() != null && nv.getTenDangNhap().trim().toLowerCase().equals(target)) {
                 return true;

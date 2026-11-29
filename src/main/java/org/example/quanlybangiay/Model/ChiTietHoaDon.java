@@ -34,7 +34,7 @@ public class ChiTietHoaDon {
     @Column(name = "DonGia")
     Double donGia;
 
-    @Column(name = "ThanhTien")
+    @Column(name = "ThanhTien", insertable = false, updatable = false)
     Double thanhTien;
 }
 //MaCTHD INT IDENTITY(1,1) PRIMARY KEY,

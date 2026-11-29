@@ -172,11 +172,7 @@ public class NhanVienServlet extends HttpServlet {
         nv.setTenChucVu(tenChucVu);
 
         if (maTKStr != null && !maTKStr.trim().isEmpty()) {
-            try {
-                nv.setMaTK(Integer.parseInt(maTKStr.trim())); // Đổi mã tài khoản sang số nguyên
-            } catch (NumberFormatException e) {
-                e.printStackTrace();
-            }
+            nv.setMaTK(maTKStr.trim()); // Lưu mã tài khoản dạng String
         }
 
         nv.setTenDangNhap(tenDangNhap != null ? tenDangNhap.trim() : null);
