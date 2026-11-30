@@ -1,5 +1,6 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ include file="slidebar.jspf" %>
 <!DOCTYPE html>
@@ -8,7 +9,7 @@
     <meta charset="UTF-8">
     <title>Quản Lý Hóa Đơn - AH9 Shoes</title>
     <style>
-        * { box-sizing: border-box; }
+         { box-sizing: border-box; }
         body {
             font-family: Arial, sans-serif;
             margin: 0;
@@ -208,7 +209,7 @@
                                             <td>
                                                 <input type="number" step="0.01" name="donGia_${ct.maCTHD}" value="${ct.donGia}" min="0" style="width:140px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px;">
                                             </td>
-                                            <td>${ct.soLuong * ct.donGia}</td>
+                                            <td><fmt:formatNumber value="${ct.soLuong * ct.donGia}" pattern="#,##0"/> VND</td>
                                         </tr>
                                     </c:forEach>
                                 </c:when>
@@ -271,9 +272,9 @@
                                     <td>${hd.ngayLap}</td>
                                     <td>${hd.hoTen}</td>
                                     <td>${hd.sdt}</td>
-                                    <td>${hd.tongTien}</td>
-                                    <td>${hd.tienGiam}</td>
-                                    <td>${hd.tienThua}</td>
+                                    <td><fmt:formatNumber value="${hd.tongTien}" pattern="#,##0"/> VND</td>
+                                    <td><fmt:formatNumber value="${hd.tienGiam}" pattern="#,##0"/> VND</td>
+                                    <td><fmt:formatNumber value="${hd.tienThua}" pattern="#,##0"/> VND</td>
                                     <td>${hd.phuongThucThanhToan}</td>
                                     <td>${hd.nhanVien.maNV}</td>
                                     <td>${hd.khachHang.maKH}</td>

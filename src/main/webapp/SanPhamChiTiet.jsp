@@ -1,6 +1,6 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %> <%-- Khai báo trang JSP dùng UTF-8 để hiển thị tiếng Việt không lỗi font --%>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %> <%-- Thư viện JSTL Core dùng cho các thẻ c:choose, c:when, c:otherwise, c:forEach, c:set, c:if --%>
-<%@ taglib prefix="fn" uri="jakarta.tags.functions" %> <%-- Thư viện JSTL Functions dùng để xử lý chuỗi (chuyển chữ thường, kiểm tra quyền) --%>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ include file="slidebar.jspf" %>
 <!DOCTYPE html>
 <html>
@@ -8,13 +8,13 @@
     <meta charset="UTF-8">
     <title>Chi Tiết Sản Phẩm - AH9 Shoes</title>
     <style>
-        * { box-sizing: border-box; } /* Tính cả border và padding vào width/height để không bị tràn khung */
+        * { box-sizing: border-box; }
         body {
             font-family: Arial, sans-serif;
             margin: 0;
-            background-color: #eef2f6; /* Nền xám xanh nhạt đồng bộ với hệ thống */
+            background-color: #eef2f6;
             color: #132232;
-            display: flex; /* Chia bố cục 2 cột: sidebar bên trái và nội dung chính bên phải */
+            display: flex;
             min-height: 100vh;
         }
         /* ================= NỘI DUNG CHÍNH BÊN PHẢI ================= */
@@ -22,7 +22,7 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            min-width: 0; /* Tránh lỗi flex item tràn chiều ngang */
+            min-width: 0;
         }
         .topbar {
             background-color: #ffffff;
@@ -69,7 +69,7 @@
         }
         .shoe-img-box {
             width: 100%;
-            aspect-ratio: 1 / 1; /* Giữ khung ảnh vuông cân đối */
+            aspect-ratio: 1 / 1;
             background-color: #f8fafc;
             border: 1px solid #e2e8f0;
             border-radius: 12px;
@@ -82,7 +82,7 @@
         .shoe-img-box img {
             max-width: 100%;
             max-height: 100%;
-            object-fit: contain; /* Hiển thị trọn vẹn đôi giày không bị cắt */
+            object-fit: contain;
             display: block;
         }
         .product-name {
@@ -149,13 +149,13 @@
             color: #2563eb;
         }
         .option-btn.active {
-            background-color: #2563eb; /* Nút đang được chọn */
+            background-color: #2563eb;
             border-color: #2563eb;
             color: #ffffff;
         }
         .option-btn:disabled,
         .option-btn.sold-out {
-            background-color: #f1f5f9; /* Làm mờ và gạch ngang khi hết hàng */
+            background-color: #f1f5f9;
             border-color: #e2e8f0;
             color: #94a3b8;
             cursor: not-allowed;
@@ -167,8 +167,8 @@
             margin-bottom: 16px;
             line-height: 1.5;
         }
-        .stock-ok { color: #15803d; } /* Màu xanh khi còn hàng */
-        .stock-out { color: #dc2626; } /* Màu đỏ khi hết hàng */
+        .stock-ok { color: #15803d; }
+        .stock-out { color: #dc2626; }
         /* Khung form thêm & sửa biến thể cho Quản lý */
         .edit-variant-box {
             margin-top: 16px;
@@ -203,6 +203,26 @@
             font-size: 13px;
             color: #132232;
             background-color: #ffffff;
+        }
+        .color-img-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 10px 12px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+        .color-img-thumb {
+            width: 56px;
+            height: 56px;
+            object-fit: contain;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 4px;
+            flex-shrink: 0;
         }
         .btn-primary {
             padding: 9px 16px;
@@ -240,20 +260,17 @@
         }
         @media (max-width: 860px) {
             .detail-layout {
-                grid-template-columns: 1fr; /* Trên màn hình nhỏ chuyển sang 1 cột */
+                grid-template-columns: 1fr;
             }
         }
     </style>
 </head>
 <body>
-<%-- Lấy tên chức vụ của tài khoản đang đăng nhập và chuyển về chữ thường để kiểm tra quyền --%>
 <c:set var="chucVu" value="${fn:toLowerCase(sessionScope.userLogin.tenChucVu)}" />
-<%-- Xác định người dùng hiện tại có phải Quản lý / Admin hay không --%>
 <c:set var="isQuanLy" value="${fn:contains(chucVu, 'quản lý') or fn:contains(chucVu, 'quan ly') or fn:contains(chucVu, 'admin')}" />
 <div class="main-wrapper">
     <div class="topbar">
         <h2>Chi Tiết Sản Phẩm</h2>
-        <%-- Nút quay lại trang danh sách sản phẩm --%>
         <a href="${pageContext.request.contextPath}/SanPham" class="btn-secondary">← Quay lại danh sách sản phẩm</a>
     </div>
     <div class="container">
@@ -264,7 +281,7 @@
             <c:if test="${param.updated == '1'}">
                 <div class="alert-success">Cập nhật biến thể sản phẩm thành công!</div>
             </c:if>
-            <%-- Lấy mã sản phẩm từ tham số ?maSP=... trên URL và tìm đối tượng SanPham tương ứng trong listSanPhamChiTiet --%>
+
             <c:set var="targetMaSP" value="${fn:trim(param.maSP)}" />
             <c:set var="sanPhamChon" value="${null}" />
             <c:forEach items="${listSanPhamChiTiet}" var="item">
@@ -272,47 +289,43 @@
                     <c:set var="sanPhamChon" value="${item.sanPham}" />
                 </c:if>
             </c:forEach>
+
             <c:choose>
-                <%-- Chỉ hiển thị khi tìm thấy sản phẩm khớp với maSP được bấm chọn --%>
                 <c:when test="${not empty sanPhamChon}">
                     <div class="detail-layout">
-                            <%-- Khung ảnh giày, src sẽ được JS cập nhật khi người dùng chọn màu khác --%>
                         <div class="shoe-img-box">
                             <img id="shoeImage"
                                  src="${pageContext.request.contextPath}/img/${sanPhamChon.anh}"
                                  alt="${sanPhamChon.tenSP}">
                         </div>
                         <div>
-                                <%-- Thông tin cơ bản của sản phẩm đang xem --%>
                             <h1 class="product-name">${sanPhamChon.tenSP}</h1>
                             <div class="product-sub">
                                 Mã SP: <strong>${sanPhamChon.maSP}</strong> |
                                 Danh mục: <strong>${sanPhamChon.danhMucSanPham.tenDanhMuc}</strong> |
                                 Chất liệu: <strong>${sanPhamChon.chatLieu.tenChatLieu}</strong>
                             </div>
-                                <%-- Giá bán và giá nhập/ngày tạo của biến thể đang chọn --%>
                             <div class="product-price" id="priceDisplay">Liên hệ</div>
                             <div class="sub-price" id="importPriceDisplay"></div>
-                                <%-- Mô tả sản phẩm --%>
                             <div class="product-desc">${sanPhamChon.moTa}</div>
-                                <%-- Khu vực render các nút chọn Size (39 - 44) bằng JavaScript --%>
+
                             <div class="option-block">
                                 <span class="option-label">Chọn Size:</span>
                                 <div class="option-list" id="sizeList"></div>
                             </div>
-                                <%-- Khu vực render các nút chọn Màu (Đỏ, Xanh, Đen, Trắng, Vàng Gold...) bằng JavaScript --%>
+
                             <div class="option-block">
                                 <span class="option-label">Chọn Màu:</span>
                                 <div class="option-list" id="colorList"></div>
                             </div>
-                                <%-- Hiển thị trạng thái còn hàng / hết hàng và số lượng tồn --%>
+
                             <div class="stock-info" id="stockStatus"></div>
 
-                                <%-- Form thêm biến thể mới & form sửa biến thể đang chọn (chỉ hiển thị cho Quản lý) --%>
                             <c:if test="${isQuanLy}">
-                                <form action="${pageContext.request.contextPath}/SanPhamChiTiet" method="POST" id="addVariantForm" class="edit-variant-box">
+                                <form action="${pageContext.request.contextPath}/SanPhamChiTiet" method="POST" enctype="multipart/form-data" id="addVariantForm" class="edit-variant-box">
                                     <input type="hidden" name="action" value="add">
                                     <input type="hidden" name="maSP" value="${sanPhamChon.maSP}">
+                                    <input type="hidden" name="anhMau" id="addAnhMauHidden" value="">
                                     <div class="edit-variant-title">
                                         Thêm Biến Thể Mới (#${sanPhamChon.maSP})
                                     </div>
@@ -327,7 +340,7 @@
                                         </div>
                                         <div class="edit-field">
                                             <label for="addMaMau">Màu sắc</label>
-                                            <select name="maMau" id="addMaMau" required>
+                                            <select name="maMau" id="addMaMau" onchange="syncFormColorPreview('add')" required>
                                                 <c:forEach items="${listMauSac}" var="ms">
                                                     <option value="${ms.maMau}">${ms.tenMau}</option>
                                                 </c:forEach>
@@ -354,13 +367,30 @@
                                             </select>
                                         </div>
                                     </div>
+                                    <div class="color-img-row">
+                                        <img id="addColorPreview"
+                                             src="${pageContext.request.contextPath}/img/${not empty sanPhamChon.anh ? sanPhamChon.anh : 'AH9.png'}"
+                                             alt="Ảnh theo màu thêm mới"
+                                             class="color-img-thumb"
+                                             onerror="this.src='${pageContext.request.contextPath}/img/AH9.png';">
+                                        <div style="flex:1; min-width:180px;">
+                                            <label for="addAnhMauFile" style="display:block;font-size:12px;font-weight:700;color:#132232;margin-bottom:4px;">
+                                                Ảnh theo màu
+                                            </label>
+                                            <input type="file" name="anhMauFile" id="addAnhMauFile" accept="image/*" onchange="handleColorFileSelect('add', this)" style="font-size:12px;">
+                                            <small id="addColorImgName" style="display:block;color:#64748b;margin-top:3px;">
+                                                Tự động theo màu hoặc chọn tệp ảnh riêng cho màu này
+                                            </small>
+                                        </div>
+                                    </div>
                                     <button type="submit" class="btn-primary">Thêm biến thể</button>
                                 </form>
 
-                                <form action="${pageContext.request.contextPath}/SanPhamChiTiet" method="POST" id="editVariantForm" class="edit-variant-box">
+                                <form action="${pageContext.request.contextPath}/SanPhamChiTiet" method="POST" enctype="multipart/form-data" id="editVariantForm" class="edit-variant-box">
                                     <input type="hidden" name="action" value="update">
                                     <input type="hidden" name="maSP" value="${sanPhamChon.maSP}">
                                     <input type="hidden" name="maSPCT" id="editMaSPCT">
+                                    <input type="hidden" name="anhMau" id="editAnhMauHidden" value="">
                                     <div class="edit-variant-title">
                                         Sửa Biến Thể Đang Chọn (<span id="editVariantCodeLabel">-</span>)
                                     </div>
@@ -375,7 +405,7 @@
                                         </div>
                                         <div class="edit-field">
                                             <label for="editMaMau">Màu sắc</label>
-                                            <select name="maMau" id="editMaMau">
+                                            <select name="maMau" id="editMaMau" onchange="syncFormColorPreview('edit')">
                                                 <c:forEach items="${listMauSac}" var="ms">
                                                     <option value="${ms.maMau}">${ms.tenMau}</option>
                                                 </c:forEach>
@@ -402,20 +432,34 @@
                                             </select>
                                         </div>
                                     </div>
+                                    <div class="color-img-row">
+                                        <img id="editColorPreview"
+                                             src="${pageContext.request.contextPath}/img/${not empty sanPhamChon.anh ? sanPhamChon.anh : 'AH9.png'}"
+                                             alt="Ảnh theo màu sửa biến thể"
+                                             class="color-img-thumb"
+                                             onerror="this.src='${pageContext.request.contextPath}/img/AH9.png';">
+                                        <div style="flex:1; min-width:180px;">
+                                            <label for="editAnhMauFile" style="display:block;font-size:12px;font-weight:700;color:#132232;margin-bottom:4px;">
+                                                Ảnh theo màu
+                                            </label>
+                                            <input type="file" name="anhMauFile" id="editAnhMauFile" accept="image/*" onchange="handleColorFileSelect('edit', this)" style="font-size:12px;">
+                                            <small id="editColorImgName" style="display:block;color:#64748b;margin-top:3px;">
+                                                Chọn tệp ảnh để cập nhật ảnh cho màu này
+                                            </small>
+                                        </div>
+                                    </div>
                                     <button type="submit" id="saveVariantBtn" class="btn-primary">Lưu sửa biến thể</button>
                                 </form>
                             </c:if>
                         </div>
                     </div>
+
                     <script>
-                        // Đường dẫn gốc tới thư mục chứa ảnh trong webapp/img/
                         const imgBasePath = "${pageContext.request.contextPath}/img/";
-                        // Ảnh mặc định của sản phẩm đang xem
                         const defaultImage = "${sanPhamChon.anh}";
-                        // Tên sản phẩm hiện tại (chữ thường) để nhận diện đúng dòng giày khi đổi màu
+                        const currentProductId = "${not empty sanPhamChon ? sanPhamChon.maSP : param.maSP}".trim();
                         const productNameLower = "${fn:toLowerCase(sanPhamChon.tenSP)}";
-                        // Quy đổi mã size (1..6) sang size 39..44.
-                        // Nếu maSize trong DB đã là "39".."44" thì giữ nguyên số đó.
+
                         const sizeNameMap = {
                             "1": "39",
                             "2": "40",
@@ -424,7 +468,7 @@
                             "5": "43",
                             "6": "44"
                         };
-                        // Quy đổi mã màu trong DB sang tên màu tiếng Việt khớp với bảng MauSac của bạn
+
                         const colorNameMap = {
                             "1": "Đỏ",
                             "2": "Xanh",
@@ -432,7 +476,7 @@
                             "4": "Trắng",
                             "5": "Vàng Gold"
                         };
-                        // Bảng ảnh chuẩn theo từng dòng giày trong webapp/img/ — mỗi dòng chỉ dùng đúng ảnh của chính nó
+
                         const productImageSets = [
                             {
                                 match: () => productNameLower.includes("mercurial") || productNameLower.includes("cr7"),
@@ -483,85 +527,208 @@
                                 }
                             }
                         ];
-                        // Chuyển danh sách biến thể thuộc đúng sản phẩm đang bấm từ JSTL sang mảng JS
+
+                        const customColorImages = {};
+                        const uploadedColorExt = {};
+
                         const variants = [
                             <c:set var="firstItem" value="${true}" />
                             <c:forEach items="${listSanPhamChiTiet}" var="spct">
                             <c:if test="${not empty spct.sanPham and fn:trim(spct.sanPham.maSP) == targetMaSP}">
                             <c:if test="${not firstItem}">,</c:if>
                             {
-                                id: "${spct.maSPCT}", // Mã biến thể SPCT
-                                maSP: "${spct.sanPham.maSP}", // Mã sản phẩm cha
-                                maMau: "${spct.mauSac.maMau}", // Mã màu trong DB
-                                maSize: "${spct.size.maSize}", // Mã size trong DB
-                                giaBan: ${spct.giaBan != null ? spct.giaBan : 0}, // Giá bán
-                                giaNhap: ${spct.giaNhap != null ? spct.giaNhap : 0}, // Giá nhập
-                                soLuongTon: ${spct.soLuongTon != null ? spct.soLuongTon : 0}, // Số lượng tồn kho
-                                ngayTao: "${spct.ngayTao}", // Ngày tạo
-                                trangThai: "${spct.trangThai}", // Trạng thái biến thể
-                                image: "${sanPhamChon.anh}" // Ảnh gốc của sản phẩm đang chọn
+                                id: "${spct.maSPCT}",
+                                maSP: "${spct.sanPham.maSP}",
+                                maMau: "${spct.mauSac.maMau}",
+                                maSize: "${spct.size.maSize}",
+                                giaBan: ${spct.giaBan != null ? spct.giaBan : 0},
+                                giaNhap: ${spct.giaNhap != null ? spct.giaNhap : 0},
+                                soLuongTon: ${spct.soLuongTon != null ? spct.soLuongTon : 0},
+                                ngayTao: "${spct.ngayTao}",
+                                trangThai: "${spct.trangThai}",
+                                image: "${sanPhamChon.anh}"
                             }
                             <c:set var="firstItem" value="${false}" />
                             </c:if>
                             </c:forEach>
                         ].map(v => {
                             const rawSize = String(v.maSize || "").trim();
-                            // Nếu rawSize nằm trong 39..44 thì dùng luôn, ngược lại map từ 1..6 sang 39..44
                             const tenSize = /^39|40|41|42|43|44$/.test(rawSize)
                                 ? rawSize
                                 : (sizeNameMap[rawSize] || rawSize);
                             const tenMau = colorNameMap[String(v.maMau || "").trim()] || String(v.maMau || "").trim();
                             return { ...v, tenSize, tenMau };
                         });
-                        // Tham chiếu tới các phần tử DOM cần thao tác
+
                         const sizeListEl = document.getElementById("sizeList");
                         const colorListEl = document.getElementById("colorList");
                         const shoeImageEl = document.getElementById("shoeImage");
                         const priceDisplayEl = document.getElementById("priceDisplay");
                         const importPriceDisplayEl = document.getElementById("importPriceDisplay");
                         const stockStatusEl = document.getElementById("stockStatus");
-                        // Lưu tên size (39..44) và tên màu (Đỏ, Trắng...) đang chọn hiện tại
+
                         let currentSize = null;
                         let currentColor = null;
-                        // Kiểm tra biến thể có hết hàng / ngừng bán hay không
+
                         function isOutOfStock(v) {
                             const st = (v.trangThai || "").toLowerCase();
                             return v.soLuongTon <= 0 || st.includes("hết hàng") || st.includes("het hang") || st.includes("ngừng");
                         }
-                        // Định dạng số tiền sang kiểu VNĐ (VD: 3.200.000 ₫)
+
                         function formatVND(amount) {
                             if (!amount || amount <= 0) return "Liên hệ";
                             return Number(amount).toLocaleString("vi-VN") + " ₫";
                         }
-                        // Lấy ảnh đúng màu của dòng giày hiện tại; nếu không có ảnh màu riêng thì dùng ảnh gốc sản phẩm
-                        function getColorImageSrc(v) {
-                            const fallbackFile = (v && v.image ? v.image : defaultImage) || "";
-                            if (!v || !v.tenMau) {
-                                return imgBasePath + fallbackFile;
-                            }
-                            const colorKey = v.tenMau.toLowerCase().trim();
+
+                        function buildUploadedColorCandidates(maMau) {
+                            const id = String(maMau || "").trim();
+                            if (!currentProductId || !id) return [];
+                            const exts = uploadedColorExt[id]
+                                ? [uploadedColorExt[id], ".jpg", ".png", ".webp", ".jpeg"]
+                                : [".jpg", ".png", ".webp", ".jpeg"];
+                            return [...new Set(exts)].map(function (ext) {
+                                return "sp_" + currentProductId + "_mau_" + id + ext;
+                            });
+                        }
+
+                        function getPresetColorFileName(maMau, tenMau, fallbackFile) {
+                            const mauKeyId = String(maMau || "").trim();
+                            const colorKey = String(tenMau || colorNameMap[mauKeyId] || "").toLowerCase().trim();
                             const matchedSet = productImageSets.find(set => set.match());
                             if (matchedSet && matchedSet.colors[colorKey]) {
-                                return imgBasePath + matchedSet.colors[colorKey];
+                                return matchedSet.colors[colorKey];
                             }
-                            return imgBasePath + fallbackFile;
+                            return (fallbackFile || defaultImage || "AH9.png").trim();
                         }
-                        // Gán ảnh an toàn: luôn bật hiển thị và tự quay về ảnh gốc nếu file màu không tồn tại
-                        function setShoeImage(src) {
+
+                        function resolveColorFileName(maMau, tenMau, fallbackFile) {
+                            const mauKeyId = String(maMau || "").trim();
+                            if (mauKeyId && customColorImages[mauKeyId] && !customColorImages[mauKeyId].startsWith("data:")) {
+                                return customColorImages[mauKeyId];
+                            }
+                            const uploadedList = buildUploadedColorCandidates(mauKeyId);
+                            if (uploadedList.length > 0) {
+                                return uploadedList[0];
+                            }
+                            return getPresetColorFileName(mauKeyId, tenMau, fallbackFile);
+                        }
+
+                        function setShoeImageWithFallback(candidates, index) {
                             if (!shoeImageEl) return;
-                            shoeImageEl.style.display = "block";
-                            shoeImageEl.onerror = function () {
-                                const fallbackSrc = imgBasePath + defaultImage;
-                                if (defaultImage && !shoeImageEl.src.endsWith(fallbackSrc)) {
+                            if (index >= candidates.length) {
+                                if (defaultImage) {
                                     shoeImageEl.onerror = null;
-                                    shoeImageEl.src = fallbackSrc;
+                                    shoeImageEl.style.display = "block";
+                                    shoeImageEl.src = imgBasePath + defaultImage + "?t=" + Date.now();
                                 } else {
                                     shoeImageEl.style.display = "none";
                                 }
+                                return;
+                            }
+                            const item = candidates[index];
+                            shoeImageEl.style.display = "block";
+                            shoeImageEl.onerror = function () {
+                                setShoeImageWithFallback(candidates, index + 1);
                             };
-                            shoeImageEl.src = src;
+                            shoeImageEl.src = (item.startsWith("data:") || item.startsWith("http"))
+                                ? item
+                                : (imgBasePath + item + "?t=" + Date.now());
                         }
-                        // Vẽ danh sách các nút chọn Size (39 đến 44)
+
+                        function setShoeImage(srcOrVariant) {
+                            if (!shoeImageEl) return;
+                            if (typeof srcOrVariant === "string") {
+                                shoeImageEl.style.display = "block";
+                                shoeImageEl.onerror = function () {
+                                    if (defaultImage) {
+                                        shoeImageEl.onerror = null;
+                                        shoeImageEl.src = imgBasePath + defaultImage;
+                                    }
+                                };
+                                shoeImageEl.src = srcOrVariant;
+                                return;
+                            }
+                            const v = srcOrVariant;
+                            const fallbackFile = (v && v.image ? v.image : defaultImage) || "";
+                            const mauKeyId = v ? String(v.maMau || "").trim() : "";
+                            const candidates = [];
+                            if (mauKeyId && customColorImages[mauKeyId] && customColorImages[mauKeyId].startsWith("data:")) {
+                                candidates.push(customColorImages[mauKeyId]);
+                            }
+                            buildUploadedColorCandidates(mauKeyId).forEach(f => candidates.push(f));
+                            const preset = getPresetColorFileName(mauKeyId, v ? v.tenMau : "", fallbackFile);
+                            if (preset && !candidates.includes(preset)) candidates.push(preset);
+                            if (fallbackFile && !candidates.includes(fallbackFile)) candidates.push(fallbackFile);
+                            setShoeImageWithFallback(candidates, 0);
+                        }
+
+                        function syncFormColorPreview(mode) {
+                            const prefix = mode === "edit" ? "edit" : "add";
+                            const mauSelect = document.getElementById(prefix + "MaMau");
+                            const previewImg = document.getElementById(prefix + "ColorPreview");
+                            const hiddenInput = document.getElementById(prefix + "AnhMauHidden");
+                            const labelEl = document.getElementById(prefix + "ColorImgName");
+                            if (!mauSelect || !previewImg) return;
+                            const maMau = String(mauSelect.value || "").trim();
+                            const tenMau = colorNameMap[maMau] || (mauSelect.options[mauSelect.selectedIndex] ? mauSelect.options[mauSelect.selectedIndex].textContent.trim() : "");
+                            const presetFile = getPresetColorFileName(maMau, tenMau, defaultImage);
+                            const uploadedList = buildUploadedColorCandidates(maMau);
+                            const displayFile = uploadedList[0] || presetFile || defaultImage || "AH9.png";
+                            if (hiddenInput) hiddenInput.value = displayFile;
+                            if (maMau && customColorImages[maMau] && customColorImages[maMau].startsWith("data:")) {
+                                previewImg.onerror = null;
+                                previewImg.src = customColorImages[maMau];
+                            } else {
+                                const candidates = [...uploadedList, presetFile, defaultImage].filter(Boolean);
+                                let idx = 0;
+                                previewImg.onerror = function () {
+                                    idx++;
+                                    if (idx < candidates.length) {
+                                        previewImg.src = imgBasePath + candidates[idx] + "?t=" + Date.now();
+                                    } else {
+                                        previewImg.onerror = null;
+                                    }
+                                };
+                                if (candidates.length > 0) {
+                                    previewImg.src = imgBasePath + candidates[0] + "?t=" + Date.now();
+                                }
+                            }
+                            if (labelEl) {
+                                labelEl.textContent = "Ảnh áp dụng cho màu " + tenMau + ": " + displayFile;
+                            }
+                        }
+
+                        function handleColorFileSelect(mode, fileInput) {
+                            const prefix = mode === "edit" ? "edit" : "add";
+                            const mauSelect = document.getElementById(prefix + "MaMau");
+                            const previewImg = document.getElementById(prefix + "ColorPreview");
+                            const hiddenInput = document.getElementById(prefix + "AnhMauHidden");
+                            const labelEl = document.getElementById(prefix + "ColorImgName");
+                            if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+                                syncFormColorPreview(mode);
+                                return;
+                            }
+                            const file = fileInput.files[0];
+                            const maMau = mauSelect ? String(mauSelect.value || "").trim() : "";
+                            const dotIdx = file.name.lastIndexOf(".");
+                            if (dotIdx >= 0 && maMau) {
+                                uploadedColorExt[maMau] = file.name.slice(dotIdx).toLowerCase();
+                            }
+                            if (hiddenInput) hiddenInput.value = file.name;
+                            if (labelEl) labelEl.textContent = "Tệp đã chọn: " + file.name;
+                            const reader = new FileReader();
+                            reader.onload = function (e) {
+                                if (previewImg) previewImg.src = e.target.result;
+                                if (maMau) {
+                                    customColorImages[maMau] = e.target.result;
+                                    if (String(maMau) === String(variants.find(v => v.tenMau === currentColor)?.maMau || "")) {
+                                        setShoeImage(e.target.result);
+                                    }
+                                }
+                            };
+                            reader.readAsDataURL(file);
+                        }
+
                         function renderSizes() {
                             const sizes = [...new Set(variants.map(v => v.tenSize))];
                             sizeListEl.innerHTML = "";
@@ -574,7 +741,6 @@
                                 btn.type = "button";
                                 btn.className = "option-btn";
                                 btn.textContent = "Size " + sz;
-                                // Nếu tất cả biến thể của size này đều hết hàng thì khóa nút size
                                 const sizeVariants = variants.filter(v => v.tenSize === sz);
                                 const allSoldOut = sizeVariants.every(isOutOfStock);
                                 if (allSoldOut) {
@@ -584,7 +750,6 @@
                                 if (sz === currentSize && !allSoldOut) {
                                     btn.classList.add("active");
                                 }
-                                // Khi bấm chọn size: cập nhật size hiện tại, vẽ lại màu & thông tin biến thể
                                 btn.addEventListener("click", () => {
                                     if (allSoldOut) return;
                                     currentSize = sz;
@@ -595,7 +760,7 @@
                                 sizeListEl.appendChild(btn);
                             });
                         }
-                        // Vẽ danh sách các nút chọn Màu sắc (Đỏ, Xanh, Đen, Trắng, Vàng Gold...)
+
                         function renderColors() {
                             const colors = [...new Set(variants.map(v => v.tenMau))];
                             colorListEl.innerHTML = "";
@@ -608,11 +773,9 @@
                                 btn.type = "button";
                                 btn.className = "option-btn";
                                 btn.textContent = "Màu " + col;
-                                // Tìm biến thể khớp với size đang chọn + màu này
                                 const matched = currentSize
                                     ? variants.find(v => v.tenSize === currentSize && v.tenMau === col)
                                     : variants.find(v => v.tenMau === col);
-                                // Không tồn tại biến thể hoặc hết hàng thì khóa không cho chọn
                                 const soldOut = !matched || isOutOfStock(matched);
                                 if (soldOut) {
                                     btn.disabled = true;
@@ -621,18 +784,17 @@
                                 if (col === currentColor && !soldOut) {
                                     btn.classList.add("active");
                                 }
-                                // Khi bấm chọn màu khác: chuyển sang ảnh giày của màu đó và cập nhật thông tin
                                 btn.addEventListener("click", () => {
                                     if (soldOut) return;
                                     currentColor = col;
-                                    setShoeImage(getColorImageSrc(matched));
+                                    setShoeImage(matched);
                                     renderColors();
                                     updateSelection();
                                 });
                                 colorListEl.appendChild(btn);
                             });
                         }
-                        // Đồng bộ dữ liệu biến thể đang chọn vào form sửa (nếu có quyền Quản lý)
+
                         function syncEditForm(variant) {
                             const editMaSPCTEl = document.getElementById("editMaSPCT");
                             if (!editMaSPCTEl) return;
@@ -654,17 +816,18 @@
                                 if (editSoLuongTonEl) editSoLuongTonEl.value = variant.soLuongTon != null ? variant.soLuongTon : 0;
                                 if (editTrangThaiEl) editTrangThaiEl.value = variant.trangThai || "Còn hàng";
                                 if (saveVariantBtnEl) saveVariantBtnEl.disabled = false;
+                                syncFormColorPreview("edit");
                             } else {
                                 editMaSPCTEl.value = "";
                                 if (editVariantCodeLabelEl) editVariantCodeLabelEl.textContent = "Chưa khớp biến thể";
                                 if (saveVariantBtnEl) saveVariantBtnEl.disabled = true;
                             }
                         }
-                        // Cập nhật ảnh, giá, giá nhập/ngày tạo và trạng thái tồn kho theo (currentSize, currentColor)
+
                         function updateSelection() {
                             const exactMatch = variants.find(v => v.tenSize === currentSize && v.tenMau === currentColor) || null;
                             if (exactMatch) {
-                                setShoeImage(getColorImageSrc(exactMatch));
+                                setShoeImage(exactMatch);
                                 priceDisplayEl.textContent = "Giá bán: " + formatVND(exactMatch.giaBan);
                                 importPriceDisplayEl.textContent = exactMatch.giaNhap > 0
                                     ? ("Giá nhập: " + formatVND(exactMatch.giaNhap) + (exactMatch.ngayTao ? " | Ngày tạo: " + exactMatch.ngayTao : ""))
@@ -675,11 +838,9 @@
                                 importPriceDisplayEl.textContent = "";
                             }
                             if (!exactMatch || isOutOfStock(exactMatch)) {
-                                // Trạng thái hết hàng hoặc không có biến thể: báo đỏ, không thể chọn
                                 stockStatusEl.className = "stock-info stock-out";
                                 stockStatusEl.textContent = "Trạng thái: Hết hàng (không thể chọn)";
                             } else {
-                                // Trạng thái còn hàng: hiển thị thông tin biến thể và số lượng tồn kho
                                 stockStatusEl.className = "stock-info stock-ok";
                                 stockStatusEl.textContent =
                                     "Size " + exactMatch.tenSize + " - Màu " + exactMatch.tenMau +
@@ -688,7 +849,7 @@
                             }
                             syncEditForm(exactMatch);
                         }
-                        // Tự động chọn biến thể đầu tiên còn hàng khi mở trang
+
                         const firstAvailable = variants.find(v => !isOutOfStock(v));
                         if (firstAvailable) {
                             currentSize = firstAvailable.tenSize;
@@ -700,6 +861,7 @@
                         renderSizes();
                         renderColors();
                         updateSelection();
+                        syncFormColorPreview("add");
                     </script>
                 </c:when>
                 <c:otherwise>
@@ -710,7 +872,6 @@
     </div>
 </div>
 <script>
-    // Bấm vào "Thuộc tính sản phẩm" để trượt mở/đóng danh sách con (có thể vuốt lên/xuống bên trong)
     const thuocTinhToggle = document.getElementById("thuocTinhToggle");
     const thuocTinhSubmenu = document.getElementById("thuocTinhSubmenu");
     if (thuocTinhToggle && thuocTinhSubmenu) {
@@ -720,6 +881,5 @@
         });
     }
 </script>
-<%-- An --%>
 </body>
 </html>

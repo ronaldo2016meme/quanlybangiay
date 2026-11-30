@@ -5,16 +5,23 @@ import org.example.quanlybangiay.Model.SanPhamChiTiet;
 import org.example.quanlybangiay.Util.HibernateConfig;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
+import org.hibernate.resource.transaction.spi.TransactionStatus;
 
+import java.util.Collections;
 import java.util.List;
 
 public class SanPhamChiTietRepo {
+
     public List<SanPhamChiTiet> getAllSanPhamChiTiet() {
-        Session session = HibernateConfig.getFACTORY().openSession();
-        Query query = session.createQuery("FROM SanPhamChiTiet");
-        List<SanPhamChiTiet> listSanPhamChiTiet = query.getResultList();
-        return listSanPhamChiTiet;
+        try (Session session = HibernateConfig.getFACTORY().openSession()) {
+            Query query = session.createQuery("FROM SanPhamChiTiet ORDER BY maSPCT DESC");
+            return query.getResultList();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Collections.emptyList();
+        }
     }
+
     // Lấy 1 biến thể theo maSPCT (hỗ trợ cả kiểu Integer hoặc String)
     public SanPhamChiTiet getSanPhamChiTietById(Object id) {
         if (id == null) {
@@ -49,16 +56,23 @@ public class SanPhamChiTietRepo {
             transaction.commit();
             return true;
         } catch (Exception e) {
-            if (transaction != null && transaction.isActive()) {
-                transaction.rollback();
-            }
             e.printStackTrace();
+            try {
+                if (transaction != null && transaction.isActive()
+                        && transaction.getStatus() != TransactionStatus.MARKED_ROLLBACK) {
+                    transaction.rollback();
+                }
+            } catch (Exception ignored) {
+            }
             return false;
         }
     }
 
     // Cập nhật thông tin biến thể sản phẩm chi tiết vào database
     public boolean updateSanPhamChiTiet(SanPhamChiTiet spct) {
+        if (spct == null) {
+            return false;
+        }
         Transaction transaction = null;
         try (Session session = HibernateConfig.getFACTORY().openSession()) {
             transaction = session.beginTransaction();
@@ -66,10 +80,14 @@ public class SanPhamChiTietRepo {
             transaction.commit();
             return true;
         } catch (Exception e) {
-            if (transaction != null && transaction.isActive()) {
-                transaction.rollback();
-            }
             e.printStackTrace();
+            try {
+                if (transaction != null && transaction.isActive()
+                        && transaction.getStatus() != TransactionStatus.MARKED_ROLLBACK) {
+                    transaction.rollback();
+                }
+            } catch (Exception ignored) {
+            }
             return false;
         }
     }

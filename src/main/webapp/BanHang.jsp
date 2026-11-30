@@ -114,6 +114,12 @@
             padding: 5px 10px; background-color: #dc2626; color: #ffffff; border: none;
             border-radius: 6px; cursor: pointer; font-size: 12px;
         }
+        .btn-print {
+            padding: 8px 14px; background-color: #132232; color: #ffffff; border: none;
+            border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-print:hover { background-color: #1e354f; }
         .qty-input { width: 52px; padding: 5px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; }
         .summary-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 13px; }
         .summary-line { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
@@ -157,7 +163,50 @@
             padding: 12px 16px; border-radius: 10px; margin-bottom: 16px;
             font-size: 13px; font-weight: 600;
         }
+        .receipt-box {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 780px;
+            margin: 0 auto 20px;
+            box-shadow: 0 4px 14px rgba(19, 34, 50, 0.06);
+        }
+        .receipt-header {
+            text-align: center;
+            border-bottom: 1px dashed #94a3b8;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+        }
+        .receipt-header h3 { margin: 0 0 4px; font-size: 20px; letter-spacing: 0.5px; }
+        .receipt-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 18px;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+        .receipt-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 16px;
+        }
         @media (max-width: 1024px) { .pos-grid { grid-template-columns: 1fr; } }
+        @media print {
+            body { background: #ffffff !important; display: block !important; }
+            .sidebar, .topbar, .pos-grid, .alert-ok, .alert-err, .receipt-actions {
+                display: none !important;
+            }
+            .main-wrapper, .container { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+            .receipt-box {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -174,7 +223,11 @@
         <c:if test="${param.paid == '1'}">
             <div class="alert-ok">
                 <div>
-                    Thanh toán thành công, đã tạo hóa đơn và cập nhật tồn kho!
+                    Thanh toán thành công, đã tạo hóa đơn
+                    <c:if test="${not empty maHoaDonVuaBan}">
+                        <strong>#${maHoaDonVuaBan}</strong>
+                    </c:if>
+                    và cập nhật tồn kho!
                     <c:if test="${not empty doanhThuVuaBan}">
                         Đơn hàng: <strong><fmt:formatNumber value="${doanhThuVuaBan}" pattern="#,##0"/> đ</strong>
                     </c:if>
@@ -182,8 +235,82 @@
                         | Tiền thừa trả khách: <strong><fmt:formatNumber value="${tienThuaVuaBan}" pattern="#,##0"/> đ</strong>
                     </c:if>
                 </div>
-                <a href="${pageContext.request.contextPath}/DoanhThu" style="color:#166534; font-weight:bold; text-decoration:underline;">Xem thống kê doanh thu →</a>
+                <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+                    <c:if test="${not empty chiTietHoaDonVuaBan}">
+                        <button type="button" class="btn-print" onclick="inHoaDon()">In hóa đơn</button>
+                    </c:if>
+                    <a href="${pageContext.request.contextPath}/HoaDon" style="color:#166534; font-weight:bold; text-decoration:underline;">Xem danh sách hóa đơn →</a>
+                    <a href="${pageContext.request.contextPath}/DoanhThu" style="color:#166534; font-weight:bold; text-decoration:underline;">Xem thống kê doanh thu →</a>
+                </div>
             </div>
+
+            <c:if test="${not empty chiTietHoaDonVuaBan}">
+                <div id="receiptPrintArea" class="receipt-box">
+                    <div class="receipt-header">
+                        <h3>AH9 SHOES</h3>
+                        <div style="font-size:12px;color:#475569;">HÓA ĐƠN BÁN HÀNG</div>
+                        <c:if test="${not empty maHoaDonVuaBan}">
+                            <div style="font-size:13px;font-weight:700;margin-top:4px;">Mã hóa đơn: #${maHoaDonVuaBan}</div>
+                        </c:if>
+                        <c:if test="${not empty ngayLapHoaDonVuaBan}">
+                            <div style="font-size:12px;color:#64748b;margin-top:2px;">Ngày lập: ${ngayLapHoaDonVuaBan}</div>
+                        </c:if>
+                    </div>
+                    <div class="receipt-meta">
+                        <div><strong>Khách hàng:</strong> ${not empty hoaDonVuaBan.hoTen ? hoaDonVuaBan.hoTen : 'Khách lẻ'}</div>
+                        <div><strong>SĐT:</strong> ${not empty hoaDonVuaBan.sdt ? hoaDonVuaBan.sdt : '-'}</div>
+                        <div><strong>Phương thức:</strong> ${not empty hoaDonVuaBan.phuongThucThanhToan ? hoaDonVuaBan.phuongThucThanhToan : 'Tiền mặt'}</div>
+                        <div><strong>Nhân viên:</strong> ${not empty hoaDonVuaBan.nhanVien ? hoaDonVuaBan.nhanVien.hoTen : 'Quầy POS'}</div>
+                    </div>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Size / Màu</th>
+                            <th>SL</th>
+                            <th>Đơn giá</th>
+                            <th>Thành tiền</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <c:forEach items="${chiTietHoaDonVuaBan}" var="ct">
+                            <tr>
+                                <td>${ct.sanPhamChiTiet.sanPham.tenSP}</td>
+                                <td>Size ${ct.sanPhamChiTiet.size.tenSize} - ${ct.sanPhamChiTiet.mauSac.tenMau}</td>
+                                <td>${ct.soLuong}</td>
+                                <td><fmt:formatNumber value="${ct.donGia}" type="number" groupingUsed="true"/>₫</td>
+                                <td><fmt:formatNumber value="${ct.donGia * ct.soLuong}" type="number" groupingUsed="true"/>₫</td>
+                            </tr>
+                        </c:forEach>
+                        </tbody>
+                    </table>
+                    <div class="summary-box">
+                        <div class="summary-line">
+                            <span>Giảm giá:</span>
+                            <strong>-<fmt:formatNumber value="${not empty tienGiamVuaBan ? tienGiamVuaBan : 0}" type="number" groupingUsed="true"/>₫</strong>
+                        </div>
+                        <div class="total-row">
+                            <span>Thành tiền thanh toán:</span>
+                            <span><fmt:formatNumber value="${not empty doanhThuVuaBan ? doanhThuVuaBan : 0}" type="number" groupingUsed="true"/>₫</span>
+                        </div>
+                        <c:if test="${not empty tienKhachDuaVuaBan and tienKhachDuaVuaBan > 0}">
+                            <div class="summary-line" style="margin-top:6px;">
+                                <span>Tiền khách đưa:</span>
+                                <strong><fmt:formatNumber value="${tienKhachDuaVuaBan}" type="number" groupingUsed="true"/>₫</strong>
+                            </div>
+                        </c:if>
+                        <c:if test="${not empty tienThuaVuaBan and tienThuaVuaBan > 0}">
+                            <div class="summary-line">
+                                <span>Tiền thừa:</span>
+                                <strong><fmt:formatNumber value="${tienThuaVuaBan}" type="number" groupingUsed="true"/>₫</strong>
+                            </div>
+                        </c:if>
+                    </div>
+                    <div class="receipt-actions">
+                        <button type="button" class="btn-print" onclick="inHoaDon()">In hóa đơn / Lưu PDF</button>
+                    </div>
+                </div>
+            </c:if>
         </c:if>
         <c:if test="${not empty param.error}">
             <div class="alert-err">
@@ -316,7 +443,6 @@
                 <form action="${pageContext.request.contextPath}/BanHang" method="POST" onsubmit="return validateCheckoutForm();" style="margin-top:14px;">
                     <input type="hidden" name="action" value="checkout">
                     <input type="hidden" id="maKhInput" name="maKH" value="">
-
                     <div style="margin-bottom:10px;">
                         <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">SĐT khách hàng (tùy chọn)</label>
                         <input type="text" id="sdtKhInput" name="sdtKH" value="${param.sdtKH}"
@@ -327,7 +453,6 @@
                             Khách hàng: Khách lẻ
                         </div>
                     </div>
-
                     <div id="extraKhFields" style="display:none; margin-bottom:12px; padding:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
                         <div style="margin-bottom:8px;">
                             <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Tên khách hàng</label>
@@ -342,7 +467,6 @@
                                    style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#ffffff;">
                         </div>
                     </div>
-
                     <div style="margin-bottom:10px;">
                         <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Mã giảm giá</label>
                         <select id="maGiamGiaSelect" name="maGiamGia" onchange="applyVoucher()"
@@ -427,7 +551,6 @@
 </div>
 <script>
     const ctxPath = "${pageContext.request.contextPath}";
-    // Đổi các giá trị này thành tài khoản ngân hàng nhận tiền của cửa hàng
     const QR_CONFIG = {
         bankId: "MB",
         accountNo: "0123456789",
@@ -488,30 +611,40 @@
         const minusBtn = card.querySelector(".js-minus-btn");
         const plusBtn = card.querySelector(".js-plus-btn");
         const addBtn = card.querySelector(".js-add-btn");
-        const selectedMauId = mauSelect ? mauSelect.value : "";
-        const selectedSizeId = sizeSelect ? sizeSelect.value : "";
+
+        const spId = String(card.dataset.spId || "").trim();
+        const selectedMauId = mauSelect ? String(mauSelect.value || "").trim() : "";
+        const selectedSizeId = sizeSelect ? String(sizeSelect.value || "").trim() : "";
         const selectedMauOption = mauSelect ? mauSelect.options[mauSelect.selectedIndex] : null;
         const mauName = selectedMauOption ? (selectedMauOption.dataset.mauName || selectedMauOption.textContent) : "";
         const colorSlug = toColorSlug(mauName);
+
         const defaultImg = (card.dataset.defaultImg || "AH9.png").trim();
         const { base, ext } = splitBaseAndExt(defaultImg);
         const exts = [ext, ".jpg", ".png", ".webp", ".jpeg"].filter((v, i, arr) => v && arr.indexOf(v) === i);
+
         const candidates = [];
+        if (spId && selectedMauId) {
+            exts.forEach(e => candidates.push("sp_" + spId + "_mau_" + selectedMauId + e));
+        }
         if (colorSlug) {
             exts.forEach(e => candidates.push(base + "_" + colorSlug + e));
         }
         candidates.push(defaultImg);
+
+        const cacheBust = "?t=" + Date.now();
         tryLoadImageCandidates(
             candidates, 0,
             function (foundFile) {
-                imgEl.src = ctxPath + "/img/" + encodeURIComponent(foundFile);
+                if (imgEl) imgEl.src = ctxPath + "/img/" + encodeURIComponent(foundFile) + cacheBust;
                 if (anhMauInput) anhMauInput.value = foundFile;
             },
             function () {
-                imgEl.src = ctxPath + "/img/" + encodeURIComponent(defaultImg);
+                if (imgEl) imgEl.src = ctxPath + "/img/" + encodeURIComponent(defaultImg) + cacheBust;
                 if (anhMauInput) anhMauInput.value = defaultImg;
             }
         );
+
         const spans = card.querySelectorAll(".js-variants-data span");
         let matched = null;
         spans.forEach(sp => {
@@ -841,6 +974,10 @@
             btn.textContent = "Đang xử lý thanh toán...";
         }
         return true;
+    }
+
+    function inHoaDon() {
+        window.print();
     }
 
     updateKhachHangInfo();
