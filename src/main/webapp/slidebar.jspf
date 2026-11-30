@@ -3,12 +3,12 @@
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 
 <c:set var="chucVu" value="${fn:toLowerCase(sessionScope.userLogin.tenChucVu)}" />
-<c:set var="isQuanLy" value="${empty sessionScope.userLogin or fn:contains(chucVu, 'quản lý') or fn:contains(chucVu, 'quan ly') or fn:contains(chucVu, 'admin')}" />
+<c:set var="isQuanLy" value="${not empty sessionScope.userLogin and (fn:contains(chucVu, 'quản lý') or fn:contains(chucVu, 'quan ly') or fn:contains(chucVu, 'admin'))}" />
 
 <c:set var="currentUri" value="${pageContext.request.requestURI}" />
 <c:set var="queryStr" value="${pageContext.request.queryString}" />
 
-<c:set var="isThongKe" value="${fn:contains(currentUri, 'index.jsp') and (fn:contains(queryStr, '/DoangThu ') or empty queryStr)}" />
+<c:set var="isThongKe" value="${activeView == 'thongke' or fn:contains(currentUri, '/DoanhThu') or fn:contains(currentUri, '/ThongKe') or fn:contains(currentUri, 'DoanhThu.jsp') or (fn:contains(currentUri, 'index.jsp') and (empty activeView) and (fn:contains(queryStr, 'view=thongke') or empty queryStr))}" />
 <c:set var="isBanHang" value="${activeView == 'banhang' or fn:contains(currentUri, '/BanHang') or fn:contains(currentUri, 'BanHang.jsp')}" />
 <c:set var="isHoaDon" value="${activeView == 'hoadon' or fn:contains(currentUri, '/HoaDon') or fn:contains(currentUri, 'HoaDon.jsp') or fn:contains(currentUri, 'ChiTietHoaDon.jsp')}" />
 <c:set var="isKhachHang" value="${activeView == 'khachhang' or fn:contains(currentUri, '/KhachHang') or fn:contains(currentUri, 'KhachHang.jsp')}" />
@@ -24,18 +24,28 @@
 <c:set var="isThuocTinh" value="${isDanhMuc or isMauSac or isSize or isNhaCungCap or isChatLieu}" />
 
 <style>
+    /* Giữ cố định thanh menu bên trái khi cuộn trang */
     .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
         width: 245px;
+        height: 100vh;
         background-color: #122131;
         color: #ffffff;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        flex-shrink: 0;
-        min-height: 100vh;
-        position: sticky;
-        top: 0;
-        align-self: flex-start;
+        overflow-y: auto;
+        z-index: 100;
+    }
+    /* Đẩy phần nội dung chính sang phải để chỉ cuộn phần nội dung */
+    .main-wrapper {
+        margin-left: 245px;
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
     }
     .sidebar-brand {
         padding: 20px;

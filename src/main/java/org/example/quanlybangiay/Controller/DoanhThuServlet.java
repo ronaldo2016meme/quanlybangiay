@@ -73,7 +73,14 @@ public class DoanhThuServlet extends HttpServlet {
         }
 
         List<NhanVienDoanhThu> listNhanVienDoanhThu = repo.tinhDoanhThuTheoNhanVien(listHoaDon);
-        List<SanPhamBanChay> listSanPhamBanChay = repo.getSanPhamBanChay(tuNgay, denNgay, phuongThuc);
+        if (listNhanVienDoanhThu == null) {
+            listNhanVienDoanhThu = Collections.emptyList();
+        }
+
+        List<SanPhamBanChay> listSanPhamBanChay = repo.getSanPhamBanChay(listHoaDon);
+        if (listSanPhamBanChay == null) {
+            listSanPhamBanChay = Collections.emptyList();
+        }
 
         double tongDoanhThu = repo.tinhTongDoanhThu(listHoaDon);
         double tongTienGiam = repo.tinhTongTienGiam(listHoaDon);
@@ -101,7 +108,7 @@ public class DoanhThuServlet extends HttpServlet {
         resp.setContentType("text/html;charset=UTF-8");
         req.setAttribute("tuNgay", tuNgay.toString());
         req.setAttribute("denNgay", denNgay.toString());
-        req.setAttribute("phuongThuc", phuongThuc);
+        req.setAttribute("phuongThuc", phuongThuc != null ? phuongThuc : "");
         req.setAttribute("listHoaDon", listHoaDon);
         req.setAttribute("doanhThuTheoNgay", doanhThuTheoNgay);
         req.setAttribute("doanhThuTheoPhuongThuc", doanhThuTheoPhuongThuc);

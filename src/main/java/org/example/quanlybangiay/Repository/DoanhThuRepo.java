@@ -12,10 +12,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class DoanhThuRepo {
 
@@ -68,20 +71,21 @@ public class DoanhThuRepo {
     }
 
     public List<HoaDon> getHoaDonThongKe(LocalDate tuNgay, LocalDate denNgay, String phuongThuc) {
-        try (Session session = HibernateConfig.getFACTORY().openSession()) {
-            StringBuilder hql = new StringBuilder("FROM HoaDon WHERE 1=1 ");
-            hql.append("AND (TrangThaiHoaDon IS NULL OR LOWER(TrangThaiHoaDon) NOT LIKE :huy) ");
+        Session session = HibernateConfig.getFACTORY().openSession();
+        try {
+            StringBuilder hql = new StringBuilder("FROM HoaDon h WHERE 1=1 ");
+            hql.append("AND (h.TrangThaiHoaDon IS NULL OR LOWER(h.TrangThaiHoaDon) NOT LIKE :huy) ");
 
             if (tuNgay != null) {
-                hql.append("AND ngayLap >= :tuNgay ");
+                hql.append("AND h.NgayLap >= :tuNgay ");
             }
             if (denNgay != null) {
-                hql.append("AND ngayLap <= :denNgay ");
+                hql.append("AND h.NgayLap <= :denNgay ");
             }
             if (phuongThuc != null && !phuongThuc.isBlank()) {
-                hql.append("AND LOWER(phuongThucThanhToan) LIKE :pttt ");
+                hql.append("AND LOWER(h.PhuongThucThanhToan) LIKE :pttt ");
             }
-            hql.append("ORDER BY ngayLap DESC, maHD DESC");
+            hql.append("ORDER BY h.NgayLap DESC, h.MaHD DESC");
 
             Query query = session.createQuery(hql.toString());
             query.setParameter("huy", "%hủy%");
@@ -96,50 +100,39 @@ public class DoanhThuRepo {
                 query.setParameter("pttt", "%" + phuongThuc.trim().toLowerCase() + "%");
             }
 
-            @SuppressWarnings("unchecked")
-            List<HoaDon> result = query.getResultList();
-            return result;
+            return query.getResultList();
+        } finally {
+            session.close();
         }
     }
 
-    public List<SanPhamBanChay> getSanPhamBanChay(LocalDate tuNgay, LocalDate denNgay, String phuongThuc) {
-        try (Session session = HibernateConfig.getFACTORY().openSession()) {
-            StringBuilder hql = new StringBuilder(
-                    "FROM ChiTietHoaDon ct WHERE ct.hoaDon IS NOT NULL " +
-                            "AND (ct.hoaDon.TrangThaiHoaDon IS NULL OR LOWER(ct.hoaDon.TrangThaiHoaDon) NOT LIKE :huy) "
-            );
+    public List<SanPhamBanChay> getSanPhamBanChay(List<HoaDon> danhSachHoaDon) {
+        if (danhSachHoaDon == null || danhSachHoaDon.isEmpty()) {
+            return Collections.emptyList();
+        }
 
-            if (tuNgay != null) {
-                hql.append("AND ct.hoaDon.ngayLap >= :tuNgay ");
+        Set<Integer> validMaHD = new HashSet<>();
+        for (HoaDon hd : danhSachHoaDon) {
+            if (hd != null && hd.getMaHD() != null) {
+                validMaHD.add(hd.getMaHD());
             }
-            if (denNgay != null) {
-                hql.append("AND ct.hoaDon.ngayLap <= :denNgay ");
-            }
-            if (phuongThuc != null && !phuongThuc.isBlank()) {
-                hql.append("AND LOWER(ct.hoaDon.phuongThucThanhToan) LIKE :pttt ");
-            }
+        }
+        if (validMaHD.isEmpty()) {
+            return Collections.emptyList();
+        }
 
-            Query query = session.createQuery(hql.toString());
-            query.setParameter("huy", "%hủy%");
-
-            if (tuNgay != null) {
-                query.setParameter("tuNgay", tuNgay.atStartOfDay());
-            }
-            if (denNgay != null) {
-                query.setParameter("denNgay", LocalDateTime.of(denNgay, LocalTime.MAX));
-            }
-            if (phuongThuc != null && !phuongThuc.isBlank()) {
-                query.setParameter("pttt", "%" + phuongThuc.trim().toLowerCase() + "%");
-            }
-
+        Session session = HibernateConfig.getFACTORY().openSession();
+        try {
             @SuppressWarnings("unchecked")
-            List<ChiTietHoaDon> chiTiets = query.getResultList();
+            List<ChiTietHoaDon> chiTiets = session.createQuery("FROM ChiTietHoaDon").getResultList();
 
             Map<String, int[]> qtyMap = new LinkedHashMap<>();
             Map<String, Double> revMap = new LinkedHashMap<>();
 
             for (ChiTietHoaDon ct : chiTiets) {
-                if (ct == null) continue;
+                if (ct == null || ct.getHoaDon() == null || ct.getHoaDon().getMaHD() == null) continue;
+                if (!validMaHD.contains(ct.getHoaDon().getMaHD())) continue;
+
                 String tenSP = "Sản phẩm";
                 if (ct.getSanPhamChiTiet() != null && ct.getSanPhamChiTiet().getSanPham() != null) {
                     String rawName = ct.getSanPhamChiTiet().getSanPham().getTenSP();
@@ -167,6 +160,8 @@ public class DoanhThuRepo {
 
             result.sort(Comparator.comparingDouble(SanPhamBanChay::getDoanhThu).reversed());
             return result;
+        } finally {
+            session.close();
         }
     }
 
@@ -207,9 +202,7 @@ public class DoanhThuRepo {
 
     public double tinhThucThuHoaDon(HoaDon hd) {
         if (hd == null) return 0.0;
-        double tong = toDouble(hd.getTongTien());
-        double giam = toDouble(hd.getTienGiam());
-        return Math.max(0.0, tong - giam);
+        return Math.max(0.0, toDouble(hd.getTongTien()));
     }
 
     public double tinhTongDoanhThu(List<HoaDon> danhSach) {

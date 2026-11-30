@@ -1,6 +1,6 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %> <%-- Dùng UTF-8 để hiển thị tiếng Việt không bị lỗi dấu --%>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %> <%-- Gọi thư viện JSTL để dùng c:if, c:choose, c:forEach --%>
-<%@ taglib prefix="fn" uri="jakarta.tags.functions" %> <%-- Gọi thư viện xử lý chuỗi để kiểm tra chức vụ và cắt ngày sinh --%>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ include file="slidebar.jspf" %>
 <!DOCTYPE html>
 <html>

@@ -114,14 +114,14 @@
             background-color: #1d4ed8;
         }
         .btn-secondary {
-            padding: 9px 14px;
+            padding: 7px 12px;
             background-color: #e2e8f0;
             color: #132232;
             border: none;
             border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 13px;
             text-decoration: none;
             display: inline-block;
         }
@@ -156,9 +156,6 @@
 </head>
 <body>
 
-<c:set var="chucVu" value="${fn:toLowerCase(sessionScope.userLogin.tenChucVu)}" />
-<c:set var="isQuanLy" value="${fn:contains(chucVu, 'quản lý') or fn:contains(chucVu, 'quan ly') or fn:contains(chucVu, 'admin')}" />
-
 <div class="main-wrapper">
     <div class="topbar">
         <h2>Quản Lý Hóa Đơn</h2>
@@ -166,53 +163,66 @@
     </div>
 
     <div class="container">
-        <c:if test="${not empty hdEdit}">
+        <c:if test="${not empty hdDetail}">
             <div class="card-box">
-                <h3>Cập Nhật Hóa Đơn #${hdEdit.maHD}</h3>
-                <form action="${pageContext.request.contextPath}/HoaDon" method="POST">
-                    <input type="hidden" name="maHD" value="${hdEdit.maHD}">
+                <div class="toolbar" style="margin-bottom: 14px;">
+                    <h3 style="margin: 0;">Chi Tiết Hóa Đơn #${hdDetail.maHD} — ${hdDetail.hoTen}</h3>
+                    <a href="${pageContext.request.contextPath}/HoaDon" class="btn-secondary">Đóng</a>
+                </div>
 
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Họ Tên</label>
-                            <input type="text" name="hoTen" value="${hdEdit.hoTen}" placeholder="Nhập họ tên...">
-                        </div>
-                        <div class="form-group">
-                            <label>Số Điện Thoại</label>
-                            <input type="text" name="sdt" value="${hdEdit.sdt}" placeholder="Nhập số điện thoại...">
-                        </div>
-                        <div class="form-group">
-                            <label>Tổng Tiền</label>
-                            <input type="number" step="0.01" name="tongTien" value="${hdEdit.tongTien}">
-                        </div>
-                        <div class="form-group">
-                            <label>Tiền Giảm</label>
-                            <input type="number" step="0.01" name="tienGiam" value="${hdEdit.tienGiam}">
-                        </div>
-                        <div class="form-group">
-                            <label>Tiền Thừa</label>
-                            <input type="number" step="0.01" name="tienThua" value="${hdEdit.tienThua}">
-                        </div>
-                        <div class="form-group">
-                            <label>Phương Thức Thanh Toán</label>
-                            <input type="text" name="phuongThucThanhToan" value="${hdEdit.phuongThucThanhToan}" placeholder="Tiền mặt / Chuyển khoản...">
-                        </div>
-                        <div class="form-group">
-                            <label>Trạng Thái Hóa Đơn</label>
-                            <select name="trangThaiHoaDon">
-                                <option value="Đã thanh toán" ${hdEdit.trangThaiHoaDon == 'Đã thanh toán' ? 'selected' : ''}>Đã thanh toán</option>
-                                <option value="Chờ thanh toán" ${hdEdit.trangThaiHoaDon == 'Chờ thanh toán' ? 'selected' : ''}>Chờ thanh toán</option>
-                                <option value="Đã hủy" ${hdEdit.trangThaiHoaDon == 'Đã hủy' ? 'selected' : ''}>Đã hủy</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Ngày Lập</label>
-                            <input type="datetime-local" name="ngayLap" value="${hdEdit.ngayLap}">
-                        </div>
+                <form action="${pageContext.request.contextPath}/HoaDon" method="POST">
+                    <input type="hidden" name="action" value="updateChiTiet">
+                    <input type="hidden" name="maHD" value="${hdDetail.maHD}">
+
+                    <div class="table-wrap" style="margin-bottom: 14px;">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Mã CT</th>
+                                <th>Sản Phẩm / Biến Thể</th>
+                                <th>Số Lượng</th>
+                                <th>Đơn Giá</th>
+                                <th>Thành Tiền</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <c:choose>
+                                <c:when test="${not empty listChiTietHD}">
+                                    <c:forEach items="${listChiTietHD}" var="ct">
+                                        <tr>
+                                            <td>${ct.maCTHD}</td>
+                                            <td>
+                                                <c:choose>
+                                                    <c:when test="${not empty ct.sanPhamChiTiet and not empty ct.sanPhamChiTiet.sanPham}">
+                                                        ${ct.sanPhamChiTiet.sanPham.tenSP}
+                                                        <c:if test="${not empty ct.sanPhamChiTiet.mauSac}"> - ${ct.sanPhamChiTiet.mauSac.tenMau}</c:if>
+                                                        <c:if test="${not empty ct.sanPhamChiTiet.size}"> - Size ${ct.sanPhamChiTiet.size.tenSize}</c:if>
+                                                    </c:when>
+                                                    <c:otherwise>Biến thể #${ct.sanPhamChiTiet.maSPCT}</c:otherwise>
+                                                </c:choose>
+                                            </td>
+                                            <td>
+                                                <input type="hidden" name="maCTHD" value="${ct.maCTHD}">
+                                                <input type="number" name="soLuong_${ct.maCTHD}" value="${ct.soLuong}" min="0" style="width:90px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px;">
+                                            </td>
+                                            <td>
+                                                <input type="number" step="0.01" name="donGia_${ct.maCTHD}" value="${ct.donGia}" min="0" style="width:140px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px;">
+                                            </td>
+                                            <td>${ct.soLuong * ct.donGia}</td>
+                                        </tr>
+                                    </c:forEach>
+                                </c:when>
+                                <c:otherwise>
+                                    <tr>
+                                        <td colspan="5" class="empty-row">Hóa đơn này chưa có chi tiết sản phẩm.</td>
+                                    </tr>
+                                </c:otherwise>
+                            </c:choose>
+                            </tbody>
+                        </table>
                     </div>
 
-                    <button type="submit" class="btn-primary">Lưu cập nhật</button>
-                    <a href="${pageContext.request.contextPath}/HoaDon" class="btn-secondary">Hủy</a>
+                    <button type="submit" class="btn-primary">Lưu chi tiết hóa đơn</button>
                 </form>
             </div>
         </c:if>
@@ -249,6 +259,7 @@
                         <th>Phương Thức Thanh Toán</th>
                         <th>Mã Nhân Viên</th>
                         <th>Mã Khách Hàng</th>
+                        <th>Thao Tác</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -266,12 +277,15 @@
                                     <td>${hd.phuongThucThanhToan}</td>
                                     <td>${hd.nhanVien.maNV}</td>
                                     <td>${hd.khachHang.maKH}</td>
+                                    <td>
+                                        <a href="${pageContext.request.contextPath}/HoaDon?detailId=${hd.maHD}" class="btn-secondary">Chi tiết</a>
+                                    </td>
                                 </tr>
                             </c:forEach>
                         </c:when>
                         <c:otherwise>
                             <tr>
-                                <td colspan="10" class="empty-row">Chưa có dữ liệu hóa đơn.</td>
+                                <td colspan="11" class="empty-row">Chưa có dữ liệu hóa đơn.</td>
                             </tr>
                         </c:otherwise>
                     </c:choose>
