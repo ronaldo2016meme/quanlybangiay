@@ -77,6 +77,57 @@ public class BanHangRepo {
         }
     }
 
+    /**
+     * Điều chỉnh tồn kho ngay khi thao tác giỏ hàng:
+     * - deltaSoLuong > 0: trừ tồn kho khi thêm / tăng số lượng trong giỏ.
+     * - deltaSoLuong < 0: hoàn tồn kho khi giảm / xóa khỏi giỏ.
+     */
+    public boolean dieuChinhTonKhoKhiGioHang(int maSPCT, int deltaSoLuong) {
+        if (maSPCT <= 0) {
+            return false;
+        }
+        if (deltaSoLuong == 0) {
+            return true;
+        }
+        Transaction transaction = null;
+        try (Session session = HibernateConfig.getFACTORY().openSession()) {
+            transaction = session.beginTransaction();
+            SanPhamChiTiet spct = session.get(SanPhamChiTiet.class, maSPCT);
+            if (spct == null) {
+                return false;
+            }
+            int tonHienTai = spct.getSoLuongTon() != null ? spct.getSoLuongTon() : 0;
+            if (deltaSoLuong > 0 && tonHienTai < deltaSoLuong) {
+                return false;
+            }
+            int tonMoi = tonHienTai - deltaSoLuong;
+            if (tonMoi < 0) {
+                return false;
+            }
+            spct.setSoLuongTon(tonMoi);
+            if (tonMoi == 0) {
+                spct.setTrangThai("Hết hàng");
+            } else if ("Hết hàng".equalsIgnoreCase(spct.getTrangThai())
+                    || "Het hang".equalsIgnoreCase(spct.getTrangThai())) {
+                spct.setTrangThai("Còn hàng");
+            }
+            session.merge(spct);
+            transaction.commit();
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            try {
+                if (transaction != null && transaction.isActive()
+                        && transaction.getStatus() != TransactionStatus.MARKED_ROLLBACK) {
+                    transaction.rollback();
+                }
+            } catch (Exception rbEx) {
+                rbEx.printStackTrace();
+            }
+            return false;
+        }
+    }
+
     private String normalizeDigits(String raw) {
         if (raw == null) return "";
         return raw.replaceAll("\\D+", "").trim();
@@ -124,13 +175,16 @@ public class BanHangRepo {
             return null;
         }
         String target = maCode.trim().toUpperCase();
-        List<MaGiamGia> matched = session.createQuery(
-                        "SELECT mgg FROM MaGiamGia mgg WHERE UPPER(TRIM(mgg.maCode)) = :code",
-                        MaGiamGia.class)
-                .setParameter("code", target)
-                .setMaxResults(1)
-                .getResultList();
-        return matched.isEmpty() ? null : matched.get(0);
+        List<MaGiamGia> all = session.createQuery("SELECT mgg FROM MaGiamGia mgg", MaGiamGia.class).getResultList();
+        for (MaGiamGia mgg : all) {
+            if (mgg != null && mgg.getMaCode() != null) {
+                String codeDb = mgg.getMaCode().trim().toUpperCase();
+                if (target.equals(codeDb)) {
+                    return mgg;
+                }
+            }
+        }
+        return null;
     }
 
     public MaGiamGia findMaGiamGiaByCode(String maCode) {
@@ -148,6 +202,12 @@ public class BanHangRepo {
     private boolean isWelcomeCode(MaGiamGia voucher) {
         if (voucher == null || voucher.getMaCode() == null) return false;
         return voucher.getMaCode().trim().toUpperCase().startsWith("WELCOME");
+    }
+
+    private boolean isVoucherUsable(MaGiamGia voucher) {
+        if (voucher == null) return false;
+        String tt = voucher.getTrangThai() != null ? voucher.getTrangThai().trim() : "";
+        return "Đang diễn ra".equalsIgnoreCase(tt);
     }
 
     public boolean hasPreviousOrders(Integer maKH, String sdt) {
@@ -193,6 +253,9 @@ public class BanHangRepo {
         if (voucher == null || tamTinh <= 0) {
             return 0.0;
         }
+        if (!isVoucherUsable(voucher)) {
+            return 0.0;
+        }
         if (voucher.getSoLuongTon() != null && voucher.getSoLuongTon() <= 0) {
             return 0.0;
         }
@@ -200,22 +263,29 @@ public class BanHangRepo {
             return 0.0;
         }
 
-        double giam = 0.0;
-        if (voucher.getPhanTramGiam() != null && voucher.getPhanTramGiam() > 0) {
-            giam = (tamTinh * voucher.getPhanTramGiam()) / 100.0;
+        double phanTram = (voucher.getPhanTramGiam() != null) ? voucher.getPhanTramGiam() : 0.0;
+        if (phanTram <= 0) {
+            return 0.0;
         }
+
+        double giam = (tamTinh * Math.min(100.0, phanTram)) / 100.0;
         return Math.min(Math.max(0.0, giam), tamTinh);
     }
 
     public boolean thanhToan(HoaDon hoaDon, List<ChiTietHoaDon> chiTiets) {
-        return thanhToan(hoaDon, chiTiets, null);
+        return thanhToan(hoaDon, chiTiets, null, true);
+    }
+
+    public boolean thanhToan(HoaDon hoaDon, List<ChiTietHoaDon> chiTiets, String maCodeGiamGia) {
+        return thanhToan(hoaDon, chiTiets, maCodeGiamGia, true);
     }
 
     /**
-     * Tạo mới HoaDon + các ChiTietHoaDon, trừ tồn kho SanPhamChiTiet & MaGiamGia.
+     * Tạo mới HoaDon + các ChiTietHoaDon, trừ tồn kho MaGiamGia.
+     * Nếu daTruTonKhiVaoGio = true (mặc định), bỏ qua trừ tồn kho SanPhamChiTiet vì đã trừ lúc thêm vào giỏ.
      * Sau khi commit thành công, hoaDon.getMaHD() sẽ chứa ID hóa đơn vừa sinh từ DB.
      */
-    public boolean thanhToan(HoaDon hoaDon, List<ChiTietHoaDon> chiTiets, String maCodeGiamGia) {
+    public boolean thanhToan(HoaDon hoaDon, List<ChiTietHoaDon> chiTiets, String maCodeGiamGia, boolean daTruTonKhiVaoGio) {
         if (hoaDon == null || chiTiets == null || chiTiets.isEmpty()) {
             return false;
         }
@@ -305,18 +375,23 @@ public class BanHangRepo {
                     throw new IllegalStateException("Không tìm thấy biến thể sản phẩm");
                 }
 
-                int tonHienTai = spctDB.getSoLuongTon() != null ? spctDB.getSoLuongTon() : 0;
                 int soLuongMua = item.getSoLuong();
-                if (soLuongMua <= 0 || tonHienTai < soLuongMua) {
-                    throw new IllegalStateException("Không đủ tồn kho cho SPCT #" + spctDB.getMaSPCT());
+                if (soLuongMua <= 0) {
+                    throw new IllegalStateException("Số lượng mua không hợp lệ cho SPCT #" + spctDB.getMaSPCT());
                 }
 
-                int tonMoi = tonHienTai - soLuongMua;
-                spctDB.setSoLuongTon(tonMoi);
-                if (tonMoi == 0) {
-                    spctDB.setTrangThai("Hết hàng");
+                if (!daTruTonKhiVaoGio) {
+                    int tonHienTai = spctDB.getSoLuongTon() != null ? spctDB.getSoLuongTon() : 0;
+                    if (tonHienTai < soLuongMua) {
+                        throw new IllegalStateException("Không đủ tồn kho cho SPCT #" + spctDB.getMaSPCT());
+                    }
+                    int tonMoi = tonHienTai - soLuongMua;
+                    spctDB.setSoLuongTon(tonMoi);
+                    if (tonMoi == 0) {
+                        spctDB.setTrangThai("Hết hàng");
+                    }
+                    session.merge(spctDB);
                 }
-                session.merge(spctDB);
 
                 double donGia = spctDB.getGiaBan() != null ? spctDB.getGiaBan() : 0.0;
                 item.setHoaDon(hoaDon);
@@ -338,6 +413,9 @@ public class BanHangRepo {
                 MaGiamGia voucherDB = findVoucherInSession(session, maCodeGiamGia);
                 if (voucherDB == null) {
                     throw new IllegalStateException("Mã giảm giá không tồn tại: " + maCodeGiamGia);
+                }
+                if (!isVoucherUsable(voucherDB)) {
+                    throw new IllegalStateException("Mã giảm giá đã hết hạn");
                 }
                 tienGiam = tinhTienGiam(voucherDB, tamTinh, daTungMua);
                 if (tienGiam <= 0) {

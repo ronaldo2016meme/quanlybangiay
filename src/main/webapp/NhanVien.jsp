@@ -8,20 +8,20 @@
     <meta charset="UTF-8">
     <title>Quản Lý Nhân Viên - AH9 Shoes</title>
     <style>
-        * { box-sizing: border-box; } /* Tính cả viền và padding cho khung không bị lệch */
+        * { box-sizing: border-box; }
         body {
             font-family: Arial, sans-serif;
             margin: 0;
-            background-color: #eef2f6; /* Màu nền xám nhạt cho phần nội dung bên phải */
+            background-color: #eef2f6;
             color: #132232;
-            display: flex; /* Chia trang 2 cột: menu trái và nội dung phải */
+            display: flex;
             min-height: 100vh;
         }
-        /* Phần nội dung chính bên phải */
         .main-wrapper {
             flex: 1;
             display: flex;
             flex-direction: column;
+            min-width: 0;
         }
         .topbar {
             background-color: #ffffff;
@@ -42,8 +42,6 @@
             margin: 24px auto;
             padding: 0 24px;
         }
-
-        /* Khung form và bảng */
         .card-box {
             background: #ffffff;
             border-radius: 12px;
@@ -52,25 +50,15 @@
             margin-bottom: 20px;
         }
         .card-box h3 {
-            margin: 0 0 14px;
+            margin: 0;
             font-size: 16px;
             color: #132232;
         }
-        .alert-error {
-            background-color: #fee2e2;
-            color: #991b1b;
-            border-left: 4px solid #dc2626;
-            padding: 10px 14px;
-            border-radius: 8px;
-            margin-bottom: 14px;
-            font-size: 14px;
-            font-weight: 600;
-        }
         .form-grid {
-            display: grid; /* Chia lưới các ô nhập thông tin nhân viên */
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
             gap: 12px;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
         }
         .form-group label {
             display: block;
@@ -104,7 +92,7 @@
         }
         .btn-primary {
             padding: 9px 16px;
-            background-color: #2563eb; /* Nút xanh dương chủ đạo */
+            background-color: #2563eb;
             color: #ffffff;
             border: none;
             border-radius: 8px;
@@ -129,6 +117,9 @@
             text-decoration: none;
             display: inline-block;
         }
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
         .btn-action {
             padding: 6px 10px;
             border-radius: 6px;
@@ -138,11 +129,14 @@
             display: inline-block;
             background-color: #dbeafe;
             color: #1d4ed8;
+            border: none;
+            cursor: pointer;
         }
-
-        /* Bảng danh sách nhân viên */
+        .btn-action:hover {
+            background-color: #bfdbfe;
+        }
         .table-wrap {
-            overflow-x: auto; /* Cho cuộn ngang khi bảng nhiều cột */
+            overflow-x: auto;
         }
         table {
             width: 100%;
@@ -168,136 +162,88 @@
             color: #64748b;
             padding: 28px !important;
         }
+
+        /* Pop-up Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(19, 34, 50, 0.55);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.is-open {
+            display: flex;
+        }
+        .modal-dialog {
+            background: #ffffff;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 820px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 45px rgba(19, 34, 50, 0.28);
+            border: 1px solid #e2e8f0;
+        }
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h3 {
+            margin: 0;
+            font-size: 16px;
+            color: #132232;
+        }
+        .modal-close {
+            background: transparent;
+            border: none;
+            font-size: 22px;
+            line-height: 1;
+            color: #64748b;
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+        .modal-close:hover {
+            color: #132232;
+        }
+        .modal-body {
+            padding: 20px;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e2e8f0;
+        }
     </style>
 </head>
 <body>
 
-<c:set var="chucVu" value="${fn:toLowerCase(sessionScope.userLogin.tenChucVu)}" /> <%-- Đổi chức vụ sang chữ thường để kiểm tra --%>
-<c:set var="isQuanLy" value="${fn:contains(chucVu, 'quản lý') or fn:contains(chucVu, 'quan ly') or fn:contains(chucVu, 'admin')}" /> <%-- Kiểm tra có phải Quản lý không --%>
+<c:set var="chucVu" value="${fn:toLowerCase(sessionScope.userLogin.tenChucVu)}" />
+<c:set var="isQuanLy" value="${fn:contains(chucVu, 'quản lý') or fn:contains(chucVu, 'quan ly') or fn:contains(chucVu, 'admin')}" />
 <div class="main-wrapper">
     <div class="topbar">
         <h2>Quản Lý Nhân Viên</h2>
-        <div><strong>Tổng nhân viên:</strong> ${not empty ListNhanVien ? ListNhanVien.size() : 0}</div> <%-- Đếm số lượng nhân viên --%>
+        <div><strong>Tổng nhân viên:</strong> ${not empty ListNhanVien ? ListNhanVien.size() : 0}</div>
     </div>
 
     <div class="container">
         <div class="card-box">
-            <h3>${not empty nhanVienEdit ? 'Cập Nhật Nhân Viên' : 'Thêm Nhân Viên Mới'}</h3>
-
-            <%-- Hiện thông báo lỗi nếu Servlet kiểm tra thấy thiếu dữ liệu hoặc sai định dạng --%>
-            <c:if test="${not empty errorMessage}">
-                <div class="alert-error">${errorMessage}</div>
-            </c:if>
-
-            <form action="${pageContext.request.contextPath}/NhanVien" method="POST"> <%-- Gửi dữ liệu về NhanVienServlet --%>
-                <input type="hidden" name="action" value="${not empty nhanVienEdit ? 'update' : 'add'}">
-                <c:if test="${not empty nhanVienEdit}">
-                    <input type="hidden" name="maNV" value="${nhanVienEdit.maNV}">
-                </c:if>
-
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Họ tên *</label>
-                        <input type="text" name="hoTen" value="${nhanVienEdit.hoTen}" required> <%-- Bắt buộc nhập họ tên --%>
-                    </div>
-                    <div class="form-group">
-                        <label>Ngày sinh *</label>
-                        <%-- Cắt 10 ký tự đầu yyyy-MM-dd để input type="date" luôn hiển thị ngày sinh khi bấm Sửa --%>
-                        <input type="date" name="ngaySinh"
-                               value="${not empty nhanVienEdit.ngaySinh ? fn:substring(nhanVienEdit.ngaySinh, 0, 10) : ''}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Giới tính *</label>
-                        <select name="gioiTinh" required>
-                            <option value="">-- Chọn giới tính --</option>
-                            <option value="Nam" ${nhanVienEdit.gioiTinh == 'Nam' ? 'selected' : ''}>Nam</option>
-                            <option value="Nữ" ${nhanVienEdit.gioiTinh == 'Nữ' ? 'selected' : ''}>Nữ</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Quốc tịch *</label>
-                        <input type="text" name="quocTich" value="${nhanVienEdit.quocTich}" placeholder="Việt Nam" required> <%-- Bắt buộc nhập quốc tịch --%>
-                    </div>
-                    <div class="form-group">
-                        <label>Quê quán *</label>
-                        <input type="text" name="queQuan" value="${nhanVienEdit.queQuan}" required> <%-- Bắt buộc nhập quê quán --%>
-                    </div>
-                    <div class="form-group">
-                        <label>Nơi thường trú *</label>
-                        <input type="text" name="noiThuongTru" value="${nhanVienEdit.noiThuongTru}" required> <%-- Bắt buộc nhập nơi thường trú --%>
-                    </div>
-                    <div class="form-group">
-                        <label>Số điện thoại (10 số) *</label>
-                        <input type="text" name="SDT" value="${nhanVienEdit.SDT}"
-                               pattern="[0-9]{10}" maxlength="10"
-                               title="Số điện thoại phải gồm đúng 10 chữ số" required> <%-- Bắt buộc đúng 10 số --%>
-                    </div>
-                    <div class="form-group">
-                        <label>Email (@shop.vn) *</label>
-                        <input type="email" name="email" value="${nhanVienEdit.email}"
-                               pattern="^[a-zA-Z0-9._-]+@shop\.vn$"
-                               placeholder="vd: nhanvien@shop.vn"
-                               title="Email phải có đuôi @shop.vn (VD: nhanvien@shop.vn)" required> <%-- Bắt buộc đuôi @shop.vn --%>
-                    </div>
-                    <div class="form-group">
-                        <label>CCCD (12 số) *</label>
-                        <input type="text" name="CCCD" value="${nhanVienEdit.CCCD}"
-                               pattern="[0-9]{12}" maxlength="12"
-                               title="CCCD phải gồm đúng 12 chữ số" required> <%-- Bắt buộc đúng 12 số --%>
-                    </div>
-                    <div class="form-group">
-                        <label>Tên chức vụ *</label>
-                        <select name="tenChucVu" required>
-                            <option value="">-- Chọn chức vụ --</option>
-                            <option value="Quản lý" ${nhanVienEdit.tenChucVu == 'Quản lý' ? 'selected' : ''}>Quản lý</option>
-                            <option value="Nhân viên bán hàng" ${nhanVienEdit.tenChucVu == 'Nhân viên bán hàng' ? 'selected' : ''}>Nhân viên bán hàng</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Mã tài khoản *</label>
-                        <input type="text" name="maTK" value="${nhanVienEdit.maTK}" required> <%-- Bắt buộc nhập mã tài khoản --%>
-                    </div>
-                    <div class="form-group">
-                        <label>Tên đăng nhập *</label>
-                        <input type="text" name="tenDangNhap" value="${nhanVienEdit.tenDangNhap}" required> <%-- Bắt buộc nhập tên đăng nhập --%>
-                    </div>
-                    <div class="form-group">
-                        <label>Mật khẩu *</label>
-                        <input type="text" name="mauKhau" value="${nhanVienEdit.mauKhau}" required> <%-- Bắt buộc nhập mật khẩu --%>
-                    </div>
-
-                    <c:choose>
-                        <c:when test="${not empty nhanVienEdit}"> <%-- Khi sửa mới cho chọn trạng thái --%>
-                            <div class="form-group">
-                                <label>Trạng thái</label>
-                                <select name="trangThai">
-                                    <option value="Đang làm việc" ${nhanVienEdit.trangThai == 'Đang làm việc' ? 'selected' : ''}>Đang làm việc</option>
-                                    <option value="Nghỉ việc" ${nhanVienEdit.trangThai == 'Nghỉ việc' ? 'selected' : ''}>Nghỉ việc</option>
-                                </select>
-                            </div>
-                        </c:when>
-                        <c:otherwise> <%-- Khi thêm mới: không có trạng thái nghỉ việc, mặc định Đang làm việc --%>
-                            <input type="hidden" name="trangThai" value="Đang làm việc">
-                        </c:otherwise>
-                    </c:choose>
-                </div>
-
-                <button type="submit" class="btn-primary">
-                    ${not empty nhanVienEdit ? 'Lưu cập nhật' : 'Thêm nhân viên'}
-                </button>
-                <c:if test="${not empty nhanVienEdit}">
-                    <a href="${pageContext.request.contextPath}/NhanVien" class="btn-secondary">Hủy</a>
-                </c:if>
-            </form>
-        </div>
-
-        <div class="card-box">
             <div class="toolbar" style="margin-bottom: 14px;">
-                <h3 style="margin: 0;">Danh Sách Nhân Viên</h3>
-                <form action="${pageContext.request.contextPath}/NhanVien" method="GET" style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <input type="text" name="keyword" value="${param.keyword}" placeholder="Tìm mã NV, tên, SĐT hoặc chức vụ...">
-                    <button type="submit" class="btn-primary">Tìm kiếm</button>
-                </form>
+                <h3>Danh Sách Nhân Viên</h3>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <form action="${pageContext.request.contextPath}/NhanVien" method="GET" style="display:flex; gap:8px; flex-wrap:wrap; margin:0;">
+                        <input type="text" name="keyword" value="${param.keyword}" placeholder="Tìm tên, SĐT hoặc chức vụ...">
+                        <button type="submit" class="btn-primary">Tìm kiếm</button>
+                    </form>
+                    <button type="button" class="btn-primary" onclick="openNhanVienAddModal()">+ Thêm nhân viên</button>
+                </div>
             </div>
 
             <div class="table-wrap">
@@ -343,7 +289,26 @@
                                     <td>${nhanVien.mauKhau}</td>
                                     <td>${nhanVien.trangThai}</td>
                                     <td>
-                                        <a class="btn-action" href="${pageContext.request.contextPath}/NhanVien?action=edit&id=${nhanVien.maNV}">Sửa</a>
+                                        <button type="button"
+                                                class="btn-action"
+                                                data-ma-nv="${fn:escapeXml(nhanVien.maNV)}"
+                                                data-ho-ten="${fn:escapeXml(nhanVien.hoTen)}"
+                                                data-ngay-sinh="${fn:escapeXml(nhanVien.ngaySinh)}"
+                                                data-gioi-tinh="${fn:escapeXml(nhanVien.gioiTinh)}"
+                                                data-quoc-tich="${fn:escapeXml(nhanVien.quocTich)}"
+                                                data-que-quan="${fn:escapeXml(nhanVien.queQuan)}"
+                                                data-noi-thuong-tru="${fn:escapeXml(nhanVien.noiThuongTru)}"
+                                                data-sdt="${fn:escapeXml(nhanVien.SDT)}"
+                                                data-email="${fn:escapeXml(nhanVien.email)}"
+                                                data-cccd="${fn:escapeXml(nhanVien.CCCD)}"
+                                                data-ten-chuc-vu="${fn:escapeXml(nhanVien.tenChucVu)}"
+                                                data-ma-tk="${fn:escapeXml(nhanVien.maTK)}"
+                                                data-ten-dang-nhap="${fn:escapeXml(nhanVien.tenDangNhap)}"
+                                                data-mau-khau="${fn:escapeXml(nhanVien.mauKhau)}"
+                                                data-trang-thai="${fn:escapeXml(nhanVien.trangThai)}"
+                                                onclick="openNhanVienEditModal(this)">
+                                            Sửa
+                                        </button>
                                     </td>
                                 </tr>
                             </c:forEach>
@@ -361,16 +326,183 @@
     </div>
 </div>
 
+<!-- Pop-up Thêm / Cập Nhật Nhân Viên -->
+<div id="nhanVienModal" class="modal-backdrop ${not empty nhanVienEdit ? 'is-open' : ''}" onclick="handleBackdropClick(event, 'nhanVienModal')">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 id="nhanVienModalTitle">${not empty nhanVienEdit ? 'Cập Nhật Nhân Viên' : 'Thêm Nhân Viên Mới'}</h3>
+            <button type="button" class="modal-close" onclick="closeNhanVienModal()" aria-label="Đóng">×</button>
+        </div>
+        <form id="nhanVienForm" action="${pageContext.request.contextPath}/NhanVien" method="POST">
+            <div class="modal-body">
+                <input type="hidden" id="nvAction" name="action" value="${not empty nhanVienEdit ? 'update' : 'add'}">
+                <input type="hidden" id="nvMaNV" name="maNV" value="${nhanVienEdit.maNV}">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Họ tên</label>
+                        <input type="text" id="nvHoTen" name="hoTen" value="${nhanVienEdit.hoTen}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Ngày sinh</label>
+                        <input type="date" id="nvNgaySinh" name="ngaySinh" value="${nhanVienEdit.ngaySinh}">
+                    </div>
+                    <div class="form-group">
+                        <label>Giới tính</label>
+                        <select id="nvGioiTinh" name="gioiTinh">
+                            <option value="Nam" ${nhanVienEdit.gioiTinh == 'Nam' ? 'selected' : ''}>Nam</option>
+                            <option value="Nữ" ${nhanVienEdit.gioiTinh == 'Nữ' ? 'selected' : ''}>Nữ</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quốc tịch</label>
+                        <input type="text" id="nvQuocTich" name="quocTich" value="${nhanVienEdit.quocTich}" placeholder="Việt Nam">
+                    </div>
+                    <div class="form-group">
+                        <label>Quê quán</label>
+                        <input type="text" id="nvQueQuan" name="queQuan" value="${nhanVienEdit.queQuan}">
+                    </div>
+                    <div class="form-group">
+                        <label>Nơi thường trú</label>
+                        <input type="text" id="nvNoiThuongTru" name="noiThuongTru" value="${nhanVienEdit.noiThuongTru}">
+                    </div>
+                    <div class="form-group">
+                        <label>Số điện thoại</label>
+                        <input type="text" id="nvSdt" name="SDT" value="${nhanVienEdit.SDT}">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="nvEmail" name="email" value="${nhanVienEdit.email}">
+                    </div>
+                    <div class="form-group">
+                        <label>CCCD</label>
+                        <input type="text" id="nvCccd" name="CCCD" value="${nhanVienEdit.CCCD}">
+                    </div>
+                    <div class="form-group">
+                        <label>Tên chức vụ</label>
+                        <select id="nvTenChucVu" name="tenChucVu">
+                            <option value="Quản lý" ${nhanVienEdit.tenChucVu == 'Quản lý' ? 'selected' : ''}>Quản lý</option>
+                            <option value="Nhân viên bán hàng" ${nhanVienEdit.tenChucVu == 'Nhân viên bán hàng' ? 'selected' : ''}>Nhân viên bán hàng</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Mã tài khoản</label>
+                        <input type="text" id="nvMaTK" name="maTK" value="${nhanVienEdit.maTK}">
+                    </div>
+                    <div class="form-group">
+                        <label>Tên đăng nhập</label>
+                        <input type="text" id="nvTenDangNhap" name="tenDangNhap" value="${nhanVienEdit.tenDangNhap}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mật khẩu</label>
+                        <input type="text" id="nvMauKhau" name="mauKhau" value="${nhanVienEdit.mauKhau}" required>
+                    </div>
+
+                    <div id="nvTrangThaiGroup" class="form-group" style="${not empty nhanVienEdit ? '' : 'display:none;'}">
+                        <label>Trạng thái</label>
+                        <select id="nvTrangThai" name="trangThai">
+                            <option value="Đang làm việc" ${(empty nhanVienEdit or nhanVienEdit.trangThai == 'Đang làm việc') ? 'selected' : ''}>Đang làm việc</option>
+                            <option value="Nghỉ việc" ${nhanVienEdit.trangThai == 'Nghỉ việc' ? 'selected' : ''}>Nghỉ việc</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeNhanVienModal()">Hủy</button>
+                    <button type="submit" id="nvSubmitBtn" class="btn-primary">
+                        ${not empty nhanVienEdit ? 'Lưu cập nhật' : 'Thêm nhân viên'}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
-    // Bấm vào "Thuộc tính sản phẩm" để mở/đóng danh sách có thanh vuốt lên/xuống
-    const thuocTinhToggle = document.getElementById("thuocTinhToggle");
-    const thuocTinhSubmenu = document.getElementById("thuocTinhSubmenu");
-    if (thuocTinhToggle && thuocTinhSubmenu) {
-        thuocTinhToggle.addEventListener("click", function () {
-            thuocTinhToggle.classList.toggle("open");
-            thuocTinhSubmenu.classList.toggle("open");
-        });
+    const nvModal = document.getElementById("nhanVienModal");
+    const nvModalTitle = document.getElementById("nhanVienModalTitle");
+    const nvAction = document.getElementById("nvAction");
+    const nvMaNV = document.getElementById("nvMaNV");
+    const nvHoTen = document.getElementById("nvHoTen");
+    const nvNgaySinh = document.getElementById("nvNgaySinh");
+    const nvGioiTinh = document.getElementById("nvGioiTinh");
+    const nvQuocTich = document.getElementById("nvQuocTich");
+    const nvQueQuan = document.getElementById("nvQueQuan");
+    const nvNoiThuongTru = document.getElementById("nvNoiThuongTru");
+    const nvSdt = document.getElementById("nvSdt");
+    const nvEmail = document.getElementById("nvEmail");
+    const nvCccd = document.getElementById("nvCccd");
+    const nvTenChucVu = document.getElementById("nvTenChucVu");
+    const nvMaTK = document.getElementById("nvMaTK");
+    const nvTenDangNhap = document.getElementById("nvTenDangNhap");
+    const nvMauKhau = document.getElementById("nvMauKhau");
+    const nvTrangThaiGroup = document.getElementById("nvTrangThaiGroup");
+    const nvTrangThai = document.getElementById("nvTrangThai");
+    const nvSubmitBtn = document.getElementById("nvSubmitBtn");
+
+    function openNhanVienAddModal() {
+        nvModalTitle.textContent = "Thêm Nhân Viên Mới";
+        nvAction.value = "add";
+        nvMaNV.value = "";
+        nvHoTen.value = "";
+        nvNgaySinh.value = "";
+        nvGioiTinh.value = "Nam";
+        nvQuocTich.value = "";
+        nvQueQuan.value = "";
+        nvNoiThuongTru.value = "";
+        nvSdt.value = "";
+        nvEmail.value = "";
+        nvCccd.value = "";
+        nvTenChucVu.value = "Nhân viên bán hàng";
+        nvMaTK.value = "";
+        nvTenDangNhap.value = "";
+        nvMauKhau.value = "";
+        nvTrangThai.value = "Đang làm việc";
+        nvTrangThaiGroup.style.display = "none";
+        nvSubmitBtn.textContent = "Thêm nhân viên";
+        nvModal.classList.add("is-open");
+        nvHoTen.focus();
     }
+
+    function openNhanVienEditModal(btn) {
+        nvModalTitle.textContent = "Cập Nhật Nhân Viên";
+        nvAction.value = "update";
+        nvMaNV.value = btn.dataset.maNv || "";
+        nvHoTen.value = btn.dataset.hoTen || "";
+        nvNgaySinh.value = btn.dataset.ngaySinh || "";
+        nvGioiTinh.value = btn.dataset.gioiTinh || "Nam";
+        nvQuocTich.value = btn.dataset.quocTich || "";
+        nvQueQuan.value = btn.dataset.queQuan || "";
+        nvNoiThuongTru.value = btn.dataset.noiThuongTru || "";
+        nvSdt.value = btn.dataset.sdt || "";
+        nvEmail.value = btn.dataset.email || "";
+        nvCccd.value = btn.dataset.cccd || "";
+        nvTenChucVu.value = btn.dataset.tenChucVu || "Nhân viên bán hàng";
+        nvMaTK.value = btn.dataset.maTk || "";
+        nvTenDangNhap.value = btn.dataset.tenDangNhap || "";
+        nvMauKhau.value = btn.dataset.mauKhau || "";
+        nvTrangThai.value = btn.dataset.trangThai || "Đang làm việc";
+        nvTrangThaiGroup.style.display = "block";
+        nvSubmitBtn.textContent = "Lưu cập nhật";
+        nvModal.classList.add("is-open");
+        nvHoTen.focus();
+    }
+
+    function closeNhanVienModal() {
+        nvModal.classList.remove("is-open");
+    }
+
+    function handleBackdropClick(event, modalId) {
+        if (event.target && event.target.id === modalId) {
+            closeNhanVienModal();
+        }
+    }
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+            closeNhanVienModal();
+        }
+    });
 </script>
 </body>
 </html>

@@ -8,13 +8,13 @@
     <meta charset="UTF-8">
     <title>Quản Lý Sản Phẩm - AH9 Shoes</title>
     <style>
-        * { box-sizing: border-box; } /* Tính gọn viền và padding vào kích thước thẻ */
+        * { box-sizing: border-box; }
         body {
             font-family: Arial, sans-serif;
             margin: 0;
-            background-color: #eef2f6; /* Màu nền xám xanh nhạt */
+            background-color: #eef2f6;
             color: #132232;
-            display: flex; /* Chia 2 cột: menu trái và nội dung phải */
+            display: flex;
             min-height: 100vh;
         }
         /* Nội dung chính bên phải */
@@ -31,6 +31,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
         }
         .topbar h2 {
             margin: 0;
@@ -43,8 +45,6 @@
             margin: 24px auto;
             padding: 0 24px;
         }
-
-        /* Khung form thêm/sửa & tìm kiếm */
         .card-box {
             background: #ffffff;
             border-radius: 12px;
@@ -53,43 +53,21 @@
             margin-bottom: 20px;
         }
         .card-box h3 {
-            margin: 0 0 14px;
+            margin: 0;
             font-size: 16px;
             color: #132232;
-        }
-        .form-grid {
-            display: grid; /* Chia lưới các ô nhập thông tin sản phẩm */
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: #334155;
-        }
-        .form-group input, .form-group select {
-            width: 100%;
-            padding: 9px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 14px;
-            color: #132232;
-            background: #ffffff;
-        }
-        .file-hint {
-            display: block;
-            margin-top: 4px;
-            font-size: 12px;
-            color: #64748b;
         }
         .toolbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 12px;
+            flex-wrap: wrap;
+        }
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
             flex-wrap: wrap;
         }
         .toolbar input {
@@ -101,7 +79,7 @@
         }
         .btn-primary {
             padding: 9px 16px;
-            background-color: #2563eb; /* Nút xanh dương chủ đạo */
+            background-color: #2563eb;
             color: #ffffff;
             border: none;
             border-radius: 8px;
@@ -126,6 +104,9 @@
             text-decoration: none;
             display: inline-block;
         }
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
         .btn-action {
             padding: 6px 10px;
             border-radius: 6px;
@@ -136,11 +117,15 @@
             background-color: #dbeafe;
             color: #1d4ed8;
             margin-right: 4px;
+            border: none;
+            cursor: pointer;
         }
-
+        .btn-action:hover {
+            background-color: #bfdbfe;
+        }
         /* Bảng danh sách sản phẩm */
         .table-wrap {
-            overflow-x: auto; /* Cho phép cuộn ngang khi bảng nhiều cột */
+            overflow-x: auto;
         }
         table {
             width: 100%;
@@ -151,11 +136,11 @@
             padding: 11px 12px;
             text-align: left;
             border-bottom: 1px solid #e2e8f0;
-            white-space: nowrap; /* Giữ chữ trên 1 dòng gọn gàng */
+            white-space: nowrap;
             vertical-align: middle;
         }
         thead th {
-            background-color: #132232; /* Header bảng cùng tông xanh đen với sidebar */
+            background-color: #132232;
             color: #ffffff;
             font-weight: 600;
         }
@@ -177,112 +162,140 @@
             color: #64748b;
             padding: 28px !important;
         }
+
+        /* ================= POP-UP (MODAL) THÊM / SỬA SẢN PHẨM ================= */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.show {
+            display: flex;
+        }
+        .modal-dialog {
+            width: 100%;
+            max-width: 680px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+            overflow: hidden;
+            animation: modalFadeIn 0.16s ease-out;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-header h3 {
+            margin: 0;
+            font-size: 17px;
+            color: #132232;
+        }
+        .modal-close {
+            background: transparent;
+            border: none;
+            font-size: 24px;
+            line-height: 1;
+            color: #64748b;
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+        .modal-close:hover {
+            color: #132232;
+        }
+        .modal-body {
+            padding: 18px 20px;
+            max-height: 75vh;
+            overflow-y: auto;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #334155;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #132232;
+            background: #ffffff;
+        }
+        .img-preview-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .img-preview-thumb {
+            width: 56px;
+            height: 56px;
+            object-fit: contain;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 4px;
+            flex-shrink: 0;
+        }
+        .file-hint {
+            display: block;
+            margin-top: 4px;
+            font-size: 12px;
+            color: #64748b;
+        }
+        .modal-footer {
+            padding: 12px 20px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            background: #f8fafc;
+        }
+        @media (max-width: 640px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
-
-<c:set var="chucVu" value="${fn:toLowerCase(sessionScope.userLogin.tenChucVu)}" /> <%-- Lấy chức vụ từ session đổi sang chữ thường --%>
-<c:set var="isQuanLy" value="${fn:contains(chucVu, 'quản lý') or fn:contains(chucVu, 'quan ly') or fn:contains(chucVu, 'admin')}" /> <%-- Kiểm tra có phải Quản lý không --%>
+<c:set var="chucVu" value="${fn:toLowerCase(sessionScope.userLogin.tenChucVu)}" />
+<c:set var="isQuanLy" value="${fn:contains(chucVu, 'quản lý') or fn:contains(chucVu, 'quan ly') or fn:contains(chucVu, 'admin')}" />
 <div class="main-wrapper">
     <div class="topbar">
         <h2>Quản Lý Sản Phẩm</h2>
-        <div><strong>Tổng sản phẩm:</strong> ${not empty listSanPham ? listSanPham.size() : 0}</div> <%-- Đếm tổng số sản phẩm --%>
+        <div><strong>Tổng sản phẩm:</strong> ${not empty listSanPham ? listSanPham.size() : 0}</div>
     </div>
-
     <div class="container">
-        <%-- Form thêm / cập nhật sản phẩm (hỗ trợ upload file ảnh PNG / JPG) --%>
-        <div class="card-box">
-            <h3>${not empty sanPhamEdit ? 'Cập Nhật Sản Phẩm' : 'Thêm Sản Phẩm Mới'}</h3> <%-- Tự đổi tiêu đề khi đang sửa --%>
-            <form action="${pageContext.request.contextPath}/SanPham" method="POST" enctype="multipart/form-data"> <%-- Gửi dữ liệu + file ảnh về SanPhamServlet --%>
-                <input type="hidden" name="action" value="${not empty sanPhamEdit ? 'update' : 'add'}"> <%-- Phân biệt thêm hay sửa --%>
-                <c:if test="${not empty sanPhamEdit}">
-                    <input type="hidden" name="maSP" value="${sanPhamEdit.maSP}"> <%-- Giữ mã sản phẩm khi sửa --%>
-                    <input type="hidden" name="anhCu" value="${sanPhamEdit.anh}"> <%-- Giữ ảnh cũ nếu không chọn file mới --%>
-                </c:if>
-
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Tên sản phẩm</label>
-                        <input type="text" name="tenSP" value="${sanPhamEdit.tenSP}" required> <%-- Tên sản phẩm --%>
-                    </div>
-                    <div class="form-group">
-                        <label>Ảnh sản phẩm (PNG / JPG)</label>
-                        <input type="file" name="anhFile" accept=".png,.jpg,.jpeg,image/png,image/jpeg"> <%-- Chỉ cho chọn file ảnh PNG hoặc JPG --%>
-                        <c:if test="${not empty sanPhamEdit and not empty sanPhamEdit.anh}">
-                            <span class="file-hint">Ảnh hiện tại: <strong>${sanPhamEdit.anh}</strong></span>
-                        </c:if>
-                    </div>
-                    <div class="form-group">
-                        <label>Danh mục</label>
-                        <select name="maDanhMuc">
-                            <c:forEach items="${listDanhMuc}" var="dm">
-                                <option value="${dm.maDanhMuc}" ${sanPhamEdit.danhMucSanPham.maDanhMuc == dm.maDanhMuc ? 'selected' : ''}>
-                                        ${dm.tenDanhMuc}
-                                </option>
-                            </c:forEach>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Chất liệu</label>
-                        <select name="maChatLieu">
-                            <c:forEach items="${listChatLieu}" var="cl">
-                                <option value="${cl.maChatLieu}" ${sanPhamEdit.chatLieu.maChatLieu == cl.maChatLieu ? 'selected' : ''}>
-                                        ${cl.tenChatLieu}
-                                </option>
-                            </c:forEach>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Nhà cung cấp</label>
-                        <select name="maNCC">
-                            <c:forEach items="${listNCC}" var="ncc">
-                                <option value="${ncc.maNCC}" ${sanPhamEdit.nhaCungCap.maNCC == ncc.maNCC ? 'selected' : ''}>
-                                        ${ncc.tenNCC}
-                                </option>
-                            </c:forEach>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Mô tả</label>
-                        <input type="text" name="moTa" value="${sanPhamEdit.moTa}"> <%-- Mô tả sản phẩm --%>
-                    </div>
-
-                    <c:choose>
-                        <c:when test="${not empty sanPhamEdit}"> <%-- Khi sửa mới hiện ô chọn trạng thái --%>
-                            <div class="form-group">
-                                <label>Trạng thái</label>
-                                <select name="trangThai">
-                                    <option value="Đang kinh doanh" ${sanPhamEdit.trangThai == 'Đang kinh doanh' ? 'selected' : ''}>Đang kinh doanh</option>
-                                    <option value="Hết hàng" ${sanPhamEdit.trangThai == 'Hết hàng' ? 'selected' : ''}>Hết hàng</option>
-                                    <option value="Ngừng kinh doanh" ${sanPhamEdit.trangThai == 'Ngừng kinh doanh' ? 'selected' : ''}>Ngừng kinh doanh</option>
-                                </select>
-                            </div>
-                        </c:when>
-                        <c:otherwise> <%-- Khi thêm mới: ẩn trạng thái và mặc định gửi Đang kinh doanh --%>
-                            <input type="hidden" name="trangThai" value="Đang kinh doanh">
-                        </c:otherwise>
-                    </c:choose>
-                </div>
-
-                <button type="submit" class="btn-primary">
-                    ${not empty sanPhamEdit ? 'Lưu cập nhật' : 'Thêm sản phẩm'}
-                </button>
-                <c:if test="${not empty sanPhamEdit}">
-                    <a href="${pageContext.request.contextPath}/SanPham" class="btn-secondary">Hủy</a> <%-- Thoát chế độ sửa --%>
-                </c:if>
-            </form>
-        </div>
-
-        <%-- Khung tìm kiếm và bảng danh sách sản phẩm --%>
         <div class="card-box">
             <div class="toolbar" style="margin-bottom: 14px;">
-                <h3 style="margin: 0;">Danh Sách Sản Phẩm</h3>
+                <div class="toolbar-actions">
+                    <h3 style="margin-right: 8px;">Danh Sách Sản Phẩm</h3>
+                    <button type="button" class="btn-primary" onclick="openAddModal()">+ Thêm sản phẩm</button>
+                </div>
                 <form action="${pageContext.request.contextPath}/SanPham" method="GET" style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <input type="text" name="keyword" value="${param.keyword}" placeholder="Tìm tên sản phẩm hoặc danh mục..."> <%-- Ô tìm kiếm sản phẩm --%>
+                    <input type="text" name="keyword" value="${param.keyword}" placeholder="Tìm tên sản phẩm hoặc danh mục...">
                     <button type="submit" class="btn-primary">Tìm kiếm</button>
                 </form>
             </div>
-
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -303,26 +316,38 @@
                     <tbody>
                     <c:choose>
                         <c:when test="${not empty listSanPham}">
-                            <c:forEach items="${listSanPham}" var="sp"> <%-- Lặp qua danh sách sản phẩm truyền từ Servlet --%>
+                            <c:forEach items="${listSanPham}" var="sp">
                                 <tr>
-                                    <td>${sp.maSP}</td> <%-- Mã sản phẩm --%>
+                                    <td>${sp.maSP}</td>
                                     <td>
                                         <c:if test="${not empty sp.anh}">
-                                            <img class="thumb-img" src="${pageContext.request.contextPath}/img/${sp.anh}" alt="${sp.tenSP}"
+                                            <img class="thumb-img"
+                                                 src="${pageContext.request.contextPath}/img/${sp.anh}"
+                                                 alt="${sp.tenSP}"
                                                  onerror="this.style.display='none'">
                                         </c:if>
-                                    </td> <%-- Ảnh sản phẩm --%>
-                                    <td>${sp.tenSP}</td> <%-- Tên sản phẩm --%>
-                                    <td>${sp.moTa}</td> <%-- Mô tả --%>
-                                    <td>${sp.ngayTao}</td> <%-- Ngày tạo --%>
-                                    <td>${sp.ngayCapNhat}</td> <%-- Ngày cập nhật --%>
-                                    <td>${sp.danhMucSanPham.tenDanhMuc}</td> <%-- Danh mục --%>
-                                    <td>${sp.chatLieu.tenChatLieu}</td> <%-- Chất liệu --%>
-                                    <td>${sp.nhaCungCap.tenNCC}</td> <%-- Nhà cung cấp --%>
-                                    <td>${sp.trangThai}</td> <%-- Trạng thái --%>
+                                    </td>
+                                    <td>${sp.tenSP}</td>
+                                    <td>${sp.moTa}</td>
+                                    <td>${sp.ngayTao}</td>
+                                    <td>${sp.ngayCapNhat}</td>
+                                    <td>${sp.danhMucSanPham.tenDanhMuc}</td>
+                                    <td>${sp.chatLieu.tenChatLieu}</td>
+                                    <td>${sp.nhaCungCap.tenNCC}</td>
+                                    <td>${sp.trangThai}</td>
                                     <td>
-                                        <a class="btn-action" href="${pageContext.request.contextPath}/SanPhamChiTiet?maSP=${sp.maSP}">Chi tiết</a> <%-- Nút xem chi tiết sản phẩm --%>
-                                        <a class="btn-action" href="${pageContext.request.contextPath}/SanPham?action=edit&id=${sp.maSP}">Sửa</a> <%-- Nút sửa sản phẩm --%>
+                                        <a class="btn-action" href="${pageContext.request.contextPath}/SanPhamChiTiet?maSP=${sp.maSP}">Chi tiết</a>
+                                        <button type="button"
+                                                class="btn-action"
+                                                data-ma-sp="${sp.maSP}"
+                                                data-ten-sp="${fn:escapeXml(sp.tenSP)}"
+                                                data-anh="${fn:escapeXml(sp.anh)}"
+                                                data-ma-dm="${sp.danhMucSanPham.maDanhMuc}"
+                                                data-ma-cl="${sp.chatLieu.maChatLieu}"
+                                                data-ma-ncc="${sp.nhaCungCap.maNCC}"
+                                                data-mo-ta="${fn:escapeXml(sp.moTa)}"
+                                                data-trang-thai="${fn:escapeXml(sp.trangThai)}"
+                                                onclick="openEditModal(this)">Sửa</button>
                                     </td>
                                 </tr>
                             </c:forEach>
@@ -339,7 +364,208 @@
         </div>
     </div>
 </div>
+
+<!-- POP-UP THÊM / SỬA SẢN PHẨM -->
+<div id="sanPhamModal" class="modal-backdrop" onclick="handleModalBackdropClick(event)">
+    <div class="modal-dialog" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3 id="modalTitle">Thêm Sản Phẩm Mới</h3>
+            <button type="button" class="modal-close" onclick="closeSanPhamModal()" aria-label="Đóng">&times;</button>
+        </div>
+
+        <form action="${pageContext.request.contextPath}/SanPham" method="POST" enctype="multipart/form-data" id="sanPhamForm">
+            <input type="hidden" name="action" id="formAction" value="add">
+            <input type="hidden" name="maSP" id="formMaSP" value="">
+            <input type="hidden" name="anhCu" id="formAnhCu" value="">
+            <input type="hidden" name="trangThai" id="formTrangThaiHidden" value="Đang kinh doanh">
+
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="formTenSP">Tên sản phẩm</label>
+                        <input type="text" name="tenSP" id="formTenSP" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="formAnhFile">Ảnh sản phẩm (PNG / JPG)</label>
+                        <input type="file" name="anhFile" id="formAnhFile" accept=".png,.jpg,.jpeg,image/png,image/jpeg" onchange="previewModalImage(this)">
+                        <div class="img-preview-box">
+                            <img id="modalImgPreview"
+                                 src="${pageContext.request.contextPath}/img/AH9.png"
+                                 alt="Xem trước ảnh"
+                                 class="img-preview-thumb"
+                                 onerror="this.src='${pageContext.request.contextPath}/img/AH9.png';">
+                            <span id="modalAnhHint" class="file-hint">Chọn file PNG/JPG nếu muốn đổi ảnh</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="formMaDanhMuc">Danh mục</label>
+                        <select name="maDanhMuc" id="formMaDanhMuc">
+                            <c:forEach items="${listDanhMuc}" var="dm">
+                                <option value="${dm.maDanhMuc}">${dm.tenDanhMuc}</option>
+                            </c:forEach>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="formMaChatLieu">Chất liệu</label>
+                        <select name="maChatLieu" id="formMaChatLieu">
+                            <c:forEach items="${listChatLieu}" var="cl">
+                                <option value="${cl.maChatLieu}">${cl.tenChatLieu}</option>
+                            </c:forEach>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="formMaNCC">Nhà cung cấp</label>
+                        <select name="maNCC" id="formMaNCC">
+                            <c:forEach items="${listNCC}" var="ncc">
+                                <option value="${ncc.maNCC}">${ncc.tenNCC}</option>
+                            </c:forEach>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="formMoTa">Mô tả</label>
+                        <input type="text" name="moTa" id="formMoTa">
+                    </div>
+
+                    <div class="form-group" id="trangThaiEditGroup" style="display:none;">
+                        <label for="formTrangThaiSelect">Trạng thái</label>
+                        <select id="formTrangThaiSelect" onchange="syncTrangThaiValue(this.value)">
+                            <option value="Đang kinh doanh">Đang kinh doanh</option>
+                            <option value="Hết hàng">Hết hàng</option>
+                            <option value="Ngừng kinh doanh">Ngừng kinh doanh</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeSanPhamModal()">Hủy</button>
+                <button type="submit" id="modalSubmitBtn" class="btn-primary">Thêm sản phẩm</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
+    const imgCtxBase = "${pageContext.request.contextPath}/img/";
+    const modalEl = document.getElementById("sanPhamModal");
+    const modalTitleEl = document.getElementById("modalTitle");
+    const formActionEl = document.getElementById("formAction");
+    const formMaSPEl = document.getElementById("formMaSP");
+    const formAnhCuEl = document.getElementById("formAnhCu");
+    const formTenSPEl = document.getElementById("formTenSP");
+    const formAnhFileEl = document.getElementById("formAnhFile");
+    const modalImgPreviewEl = document.getElementById("modalImgPreview");
+    const modalAnhHintEl = document.getElementById("modalAnhHint");
+    const formMaDanhMucEl = document.getElementById("formMaDanhMuc");
+    const formMaChatLieuEl = document.getElementById("formMaChatLieu");
+    const formMaNCCEl = document.getElementById("formMaNCC");
+    const formMoTaEl = document.getElementById("formMoTa");
+    const trangThaiEditGroupEl = document.getElementById("trangThaiEditGroup");
+    const formTrangThaiSelectEl = document.getElementById("formTrangThaiSelect");
+    const formTrangThaiHiddenEl = document.getElementById("formTrangThaiHidden");
+    const modalSubmitBtnEl = document.getElementById("modalSubmitBtn");
+
+    function syncTrangThaiValue(val) {
+        if (formTrangThaiHiddenEl) {
+            formTrangThaiHiddenEl.value = val || "Đang kinh doanh";
+        }
+    }
+
+    function openAddModal() {
+        if (!modalEl) return;
+        modalTitleEl.textContent = "Thêm Sản Phẩm Mới";
+        formActionEl.value = "add";
+        formMaSPEl.value = "";
+        formAnhCuEl.value = "";
+        formTenSPEl.value = "";
+        if (formAnhFileEl) formAnhFileEl.value = "";
+        if (formMoTaEl) formMoTaEl.value = "";
+        if (formMaDanhMucEl && formMaDanhMucEl.options.length > 0) formMaDanhMucEl.selectedIndex = 0;
+        if (formMaChatLieuEl && formMaChatLieuEl.options.length > 0) formMaChatLieuEl.selectedIndex = 0;
+        if (formMaNCCEl && formMaNCCEl.options.length > 0) formMaNCCEl.selectedIndex = 0;
+
+        if (trangThaiEditGroupEl) trangThaiEditGroupEl.style.display = "none";
+        if (formTrangThaiSelectEl) formTrangThaiSelectEl.value = "Đang kinh doanh";
+        syncTrangThaiValue("Đang kinh doanh");
+
+        if (modalImgPreviewEl) modalImgPreviewEl.src = imgCtxBase + "AH9.png";
+        if (modalAnhHintEl) modalAnhHintEl.textContent = "Chọn file PNG / JPG cho sản phẩm";
+        if (modalSubmitBtnEl) modalSubmitBtnEl.textContent = "Thêm sản phẩm";
+
+        modalEl.classList.add("show");
+        setTimeout(() => formTenSPEl && formTenSPEl.focus(), 50);
+    }
+
+    function openEditModal(btn) {
+        if (!modalEl || !btn) return;
+        const d = btn.dataset;
+        modalTitleEl.textContent = "Cập Nhật Sản Phẩm (#" + (d.maSp || "") + ")";
+        formActionEl.value = "update";
+        formMaSPEl.value = d.maSp || "";
+        formAnhCuEl.value = d.anh || "";
+        formTenSPEl.value = d.tenSp || "";
+        if (formAnhFileEl) formAnhFileEl.value = "";
+        if (formMoTaEl) formMoTaEl.value = d.moTa || "";
+        if (formMaDanhMucEl && d.maDm) formMaDanhMucEl.value = d.maDm;
+        if (formMaChatLieuEl && d.maCl) formMaChatLieuEl.value = d.maCl;
+        if (formMaNCCEl && d.maNcc) formMaNCCEl.value = d.maNcc;
+
+        const st = d.trangThai || "Đang kinh doanh";
+        if (trangThaiEditGroupEl) trangThaiEditGroupEl.style.display = "block";
+        if (formTrangThaiSelectEl) formTrangThaiSelectEl.value = st;
+        syncTrangThaiValue(st);
+
+        const anhHienTai = (d.anh || "").trim();
+        if (modalImgPreviewEl) {
+            modalImgPreviewEl.src = anhHienTai
+                ? (imgCtxBase + encodeURIComponent(anhHienTai) + "?t=" + Date.now())
+                : (imgCtxBase + "AH9.png");
+        }
+        if (modalAnhHintEl) {
+            modalAnhHintEl.innerHTML = anhHienTai
+                ? ("Ảnh hiện tại: <strong>" + anhHienTai + "</strong>")
+                : "Chưa có ảnh";
+        }
+        if (modalSubmitBtnEl) modalSubmitBtnEl.textContent = "Lưu cập nhật";
+
+        modalEl.classList.add("show");
+        setTimeout(() => formTenSPEl && formTenSPEl.focus(), 50);
+    }
+
+    function closeSanPhamModal() {
+        if (modalEl) modalEl.classList.remove("show");
+    }
+
+    function handleModalBackdropClick(e) {
+        if (e.target === modalEl) {
+            closeSanPhamModal();
+        }
+    }
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && modalEl && modalEl.classList.contains("show")) {
+            closeSanPhamModal();
+        }
+    });
+
+    function previewModalImage(input) {
+        if (!input || !input.files || !input.files[0] || !modalImgPreviewEl) return;
+        const file = input.files[0];
+        if (modalAnhHintEl) {
+            modalAnhHintEl.textContent = "Tệp đã chọn: " + file.name;
+        }
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+            modalImgPreviewEl.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
     // Bấm vào "Thuộc tính sản phẩm" để trượt mở/đóng danh sách con (có thể vuốt lên/xuống bên trong)
     const thuocTinhToggle = document.getElementById("thuocTinhToggle");
     const thuocTinhSubmenu = document.getElementById("thuocTinhSubmenu");
@@ -350,6 +576,5 @@
         });
     }
 </script>
-<%-- an --%>
 </body>
 </html>

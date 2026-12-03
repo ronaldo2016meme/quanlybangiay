@@ -192,6 +192,76 @@
             gap: 10px;
             margin-top: 16px;
         }
+        .sdt-combobox {
+            position: relative;
+            width: 100%;
+        }
+        .sdt-combobox-input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13px;
+            background: #ffffff;
+            color: #132232;
+        }
+        .sdt-combobox-input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+        .sdt-suggest-list {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            max-height: 210px;
+            overflow-y: auto;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+            z-index: 600;
+        }
+        .sdt-suggest-list.open {
+            display: block;
+        }
+        .sdt-suggest-item {
+            padding: 8px 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+        .sdt-suggest-item:last-child {
+            border-bottom: none;
+        }
+        .sdt-suggest-item:hover,
+        .sdt-suggest-item.selected {
+            background-color: #eff6ff;
+        }
+        .sdt-suggest-phone {
+            font-weight: 700;
+            color: #1d4ed8;
+            font-size: 13px;
+        }
+        .sdt-suggest-name {
+            font-weight: 600;
+            color: #132232;
+            text-align: right;
+        }
+        .sdt-suggest-addr {
+            color: #64748b;
+            font-size: 11px;
+        }
+        .sdt-suggest-empty {
+            padding: 8px 10px;
+            font-size: 12px;
+            color: #64748b;
+        }
         @media (max-width: 1024px) { .pos-grid { grid-template-columns: 1fr; } }
         @media print {
             body { background: #ffffff !important; display: block !important; }
@@ -243,7 +313,6 @@
                     <a href="${pageContext.request.contextPath}/DoanhThu" style="color:#166534; font-weight:bold; text-decoration:underline;">Xem thống kê doanh thu →</a>
                 </div>
             </div>
-
             <c:if test="${not empty chiTietHoaDonVuaBan}">
                 <div id="receiptPrintArea" class="receipt-box">
                     <div class="receipt-header">
@@ -317,7 +386,7 @@
                 <c:choose>
                     <c:when test="${param.error == 'kh'}">Không tìm thấy khách hàng với số điện thoại vừa nhập!</c:when>
                     <c:when test="${param.error == 'voucher'}">Mã giảm giá không tồn tại, đã hết hạn, hết lượt hoặc không áp dụng cho khách hàng này!</c:when>
-                    <c:when test="${param.error == 'tienkhach'}">Tiền khách đưa không đủ để thanh toán đơn hàng!</c:when>
+                    <c:when test="${param.error == 'tienkhach'}">Vui lòng nhập tiền khách đưa đủ hoặc lớn hơn tổng tiền thanh toán!</c:when>
                     <c:otherwise>Thanh toán thất bại (kiểm tra lại tồn kho, SĐT khách hàng, mã giảm giá hoặc dữ liệu hóa đơn).</c:otherwise>
                 </c:choose>
             </div>
@@ -379,10 +448,10 @@
                             </form>
                             <div class="js-variants-data" style="display:none;">
                                 <c:forEach items="${grp.bienThes}" var="bt">
-                                    <span data-mau="${bt.mauSac.maMau}"
-                                          data-size="${bt.size.maSize}"
-                                          data-gia="${bt.giaBan}"
-                                          data-ton="${bt.soLuongTon}"></span>
+                                   <span data-mau="${bt.mauSac.maMau}"
+                                         data-size="${bt.size.maSize}"
+                                         data-gia="${bt.giaBan}"
+                                         data-ton="${bt.soLuongTon}"></span>
                                 </c:forEach>
                             </div>
                         </div>
@@ -444,11 +513,16 @@
                     <input type="hidden" name="action" value="checkout">
                     <input type="hidden" id="maKhInput" name="maKH" value="">
                     <div style="margin-bottom:10px;">
-                        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">SĐT khách hàng (tùy chọn)</label>
-                        <input type="text" id="sdtKhInput" name="sdtKH" value="${param.sdtKH}"
-                               placeholder="Nhập SĐT khách hàng (để trống nếu khách lẻ)"
-                               oninput="updateKhachHangInfo()"
-                               style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;">
+                        <label for="sdtKhInput" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">SĐT khách hàng (tùy chọn)</label>
+                        <div class="sdt-combobox" id="sdtCombobox">
+                            <input type="text" id="sdtKhInput" name="sdtKH" value="${param.sdtKH}"
+                                   class="sdt-combobox-input"
+                                   autocomplete="off"
+                                   placeholder="Gõ hoặc chọn SĐT khách có sẵn (để trống nếu khách lẻ)"
+                                   onfocus="openSdtSuggestions()"
+                                   oninput="handleSdtInputChange()">
+                            <div id="sdtSuggestList" class="sdt-suggest-list"></div>
+                        </div>
                         <div id="khachHangInfo" style="font-size:12px;margin-top:4px;font-weight:600;color:#475569;">
                             Khách hàng: Khách lẻ
                         </div>
@@ -476,18 +550,22 @@
                                 <c:set var="tonMgg" value="${not empty v.soLuongTon ? v.soLuongTon : 0}" />
                                 <c:set var="pctMgg" value="${not empty v.phanTramGiam ? v.phanTramGiam : 0}" />
                                 <c:set var="codeUpper" value="${fn:toUpperCase(fn:trim(v.maCode))}" />
-                                <c:set var="khongKhaDung" value="${tonMgg <= 0 or pctMgg <= 0}" />
-                                <option value="${v.maCode}"
-                                        data-code="${codeUpper}"
-                                        data-percent="${pctMgg}"
-                                        data-ton="${tonMgg}"
-                                    ${khongKhaDung ? 'disabled' : ''}
-                                    ${!khongKhaDung and maGiamGiaCode == v.maCode ? 'selected' : ''}>
-                                        ${v.maCode} - Giảm ${pctMgg}%
-                                    <c:if test="${not empty v.tenMGG}"> (${v.tenMGG})</c:if>
-                                    <c:if test="${tonMgg <= 0}"> [Hết lượt]</c:if>
-                                    <c:if test="${tonMgg > 0 and pctMgg <= 0}"> [Không khả dụng]</c:if>
-                                </option>
+                                <c:set var="ttTrim" value="${fn:trim(v.trangThai)}" />
+                                <c:set var="dangHoatDong" value="${ttTrim == 'Đang diễn ra' or ttTrim == 'Đang áp dụng'}" />
+                                <c:set var="khongKhaDung" value="${not dangHoatDong or tonMgg <= 0 or pctMgg <= 0}" />
+                                <c:if test="${dangHoatDong}">
+                                    <option value="${v.maCode}"
+                                            data-code="${codeUpper}"
+                                            data-percent="${pctMgg}"
+                                            data-ton="${tonMgg}"
+                                            data-trangthai="${fn:escapeXml(ttTrim)}"
+                                        ${khongKhaDung ? 'disabled' : ''}
+                                        ${!khongKhaDung and maGiamGiaCode == v.maCode ? 'selected' : ''}>
+                                            ${v.maCode} - Giảm ${pctMgg}%
+                                        <c:if test="${not empty v.tenMGG}"> (${v.tenMGG})</c:if>
+                                        <c:if test="${tonMgg <= 0}"> [Hết lượt]</c:if>
+                                    </option>
+                                </c:if>
                             </c:forEach>
                         </select>
                         <div id="voucherMsg" style="font-size:12px;margin-top:4px;color:#64748b;">Chưa áp dụng mã giảm giá.</div>
@@ -524,12 +602,14 @@
                         <div class="total-row">
                             <span>Tổng tiền:</span>
                             <span id="tongThanhToanText" style="color:#2563eb;">
-                                <fmt:formatNumber value="${not empty tongThanhToan ? tongThanhToan : tongTien}" type="number" groupingUsed="true"/>₫
-                            </span>
+                               <fmt:formatNumber value="${not empty tongThanhToan ? tongThanhToan : tongTien}" type="number" groupingUsed="true"/>₫
+                           </span>
                         </div>
                         <div id="cashPaymentSection" class="cash-box">
                             <div style="margin-bottom:8px;">
-                                <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Tiền khách đưa (VNĐ)</label>
+                                <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">
+                                    Tiền khách đưa (VNĐ) <span style="color:#dc2626;">*</span>
+                                </label>
                                 <input type="number" id="tienKhachDuaInput" name="tienKhachDua" min="0" step="1000"
                                        placeholder="Nhập số tiền khách đưa"
                                        oninput="updateTienThua()"
@@ -611,18 +691,15 @@
         const minusBtn = card.querySelector(".js-minus-btn");
         const plusBtn = card.querySelector(".js-plus-btn");
         const addBtn = card.querySelector(".js-add-btn");
-
         const spId = String(card.dataset.spId || "").trim();
         const selectedMauId = mauSelect ? String(mauSelect.value || "").trim() : "";
         const selectedSizeId = sizeSelect ? String(sizeSelect.value || "").trim() : "";
         const selectedMauOption = mauSelect ? mauSelect.options[mauSelect.selectedIndex] : null;
         const mauName = selectedMauOption ? (selectedMauOption.dataset.mauName || selectedMauOption.textContent) : "";
         const colorSlug = toColorSlug(mauName);
-
         const defaultImg = (card.dataset.defaultImg || "AH9.png").trim();
         const { base, ext } = splitBaseAndExt(defaultImg);
         const exts = [ext, ".jpg", ".png", ".webp", ".jpeg"].filter((v, i, arr) => v && arr.indexOf(v) === i);
-
         const candidates = [];
         if (spId && selectedMauId) {
             exts.forEach(e => candidates.push("sp_" + spId + "_mau_" + selectedMauId + e));
@@ -631,7 +708,6 @@
             exts.forEach(e => candidates.push(base + "_" + colorSlug + e));
         }
         candidates.push(defaultImg);
-
         const cacheBust = "?t=" + Date.now();
         tryLoadImageCandidates(
             candidates, 0,
@@ -644,7 +720,6 @@
                 if (anhMauInput) anhMauInput.value = defaultImg;
             }
         );
-
         const spans = card.querySelectorAll(".js-variants-data span");
         let matched = null;
         spans.forEach(sp => {
@@ -723,38 +798,96 @@
     const rawTamTinh = Number("${not empty tongTien ? tongTien : 0}") || 0;
     let currentThanhToan = rawTamTinh;
     let lastMatchedSdt = "";
-
     function normalizePhone(raw) {
         return String(raw || "").replace(/\D+/g, "").trim();
     }
-
+    function escapeHtml(raw) {
+        return String(raw || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
     function formatVnd(num) {
         const safe = Number(num);
         return Math.max(0, Math.round(Number.isFinite(safe) ? safe : 0)).toLocaleString("vi-VN") + "₫";
     }
-
+    function renderSdtSuggestions() {
+        const listEl = document.getElementById("sdtSuggestList");
+        const inputEl = document.getElementById("sdtKhInput");
+        if (!listEl || !inputEl) return;
+        const rawQuery = inputEl.value.trim().toLowerCase();
+        const digitsQuery = normalizePhone(rawQuery);
+        const activeNorm = normalizePhone(rawQuery);
+        const filtered = KHACH_HANG_LIST.filter(kh => {
+            if (!rawQuery) return true;
+            const khDigits = normalizePhone(kh.sdt);
+            const khTen = String(kh.ten || "").toLowerCase();
+            return (digitsQuery && khDigits.includes(digitsQuery))
+                || String(kh.sdt || "").toLowerCase().includes(rawQuery)
+                || khTen.includes(rawQuery);
+        });
+        if (filtered.length === 0) {
+            listEl.innerHTML = "<div class='sdt-suggest-empty'>Không có khách hàng khớp — sẽ tạo khách mới nếu nhập tên.</div>";
+            listEl.classList.add("open");
+            return;
+        }
+        listEl.innerHTML = filtered.map(kh => {
+            const isSel = activeNorm && normalizePhone(kh.sdt) === activeNorm;
+            return "<div class='sdt-suggest-item" + (isSel ? " selected" : "") + "' "
+                + "onmousedown=\"pickKhachHangSuggestion('" + escapeHtml(kh.sdt) + "')\">"
+                + "<div>"
+                + "<div class='sdt-suggest-phone'>" + escapeHtml(kh.sdt) + "</div>"
+                + (kh.diaChi ? "<div class='sdt-suggest-addr'>" + escapeHtml(kh.diaChi) + "</div>" : "")
+                + "</div>"
+                + "<div class='sdt-suggest-name'>" + escapeHtml(kh.ten || "") + "</div>"
+                + "</div>";
+        }).join("");
+        listEl.classList.add("open");
+    }
+    function openSdtSuggestions() {
+        renderSdtSuggestions();
+    }
+    function closeSdtSuggestions() {
+        const listEl = document.getElementById("sdtSuggestList");
+        if (listEl) listEl.classList.remove("open");
+    }
+    function pickKhachHangSuggestion(sdt) {
+        const inputEl = document.getElementById("sdtKhInput");
+        if (!inputEl) return;
+        inputEl.value = sdt || "";
+        lastMatchedSdt = "";
+        updateKhachHangInfo();
+        closeSdtSuggestions();
+    }
+    function handleSdtInputChange() {
+        updateKhachHangInfo();
+        renderSdtSuggestions();
+    }
+    document.addEventListener("click", function (e) {
+        const combo = document.getElementById("sdtCombobox");
+        if (combo && !combo.contains(e.target)) {
+            closeSdtSuggestions();
+        }
+    });
     function updateTienThua() {
         const khachDuaInput = document.getElementById("tienKhachDuaInput");
         const tienThuaEl = document.getElementById("tienThuaText");
         const ptttEl = document.getElementById("phuongThucSelect");
         const cashSection = document.getElementById("cashPaymentSection");
-
         const isTransfer = ptttEl && ptttEl.value === "Chuyển khoản";
         if (cashSection) {
             cashSection.style.display = isTransfer ? "none" : "block";
         }
         if (!tienThuaEl) return;
-
         if (isTransfer) {
             tienThuaEl.style.color = "#475569";
             tienThuaEl.textContent = "0₫";
             return;
         }
-
         const rawKhachDua = khachDuaInput ? Number(khachDuaInput.value || 0) : 0;
         const khachDua = Number.isFinite(rawKhachDua) ? Math.max(0, rawKhachDua) : 0;
         const canTra = Math.max(0, Number(currentThanhToan) || 0);
-
         if (khachDua > 0 && khachDua < canTra) {
             tienThuaEl.style.color = "#b91c1c";
             tienThuaEl.textContent = "Thiếu " + formatVnd(canTra - khachDua);
@@ -763,7 +896,6 @@
             tienThuaEl.textContent = formatVnd(khachDua > 0 ? khachDua - canTra : 0);
         }
     }
-
     function syncWelcomeVoucherAvailability(isReturningCustomer) {
         const voucherSelect = document.getElementById("maGiamGiaSelect");
         if (!voucherSelect) return;
@@ -772,7 +904,9 @@
             const codeUpper = (opt.dataset.code || opt.value || "").toUpperCase();
             const ton = Number(opt.dataset.ton || 0);
             const percent = Number(opt.dataset.percent || 0);
-            const baseInvalid = ton <= 0 || percent <= 0 || !Number.isFinite(percent);
+            const trangThai = (opt.dataset.trangthai || "").trim();
+            const activeStatus = trangThai === "Đang diễn ra" || trangThai === "Đang áp dụng";
+            const baseInvalid = !activeStatus || ton <= 0 || percent <= 0 || !Number.isFinite(percent);
             if (codeUpper.startsWith("WELCOME")) {
                 opt.disabled = baseInvalid || isReturningCustomer;
             } else {
@@ -780,7 +914,6 @@
             }
         });
     }
-
     function updateKhachHangInfo() {
         const inputEl = document.getElementById("sdtKhInput");
         const infoEl = document.getElementById("khachHangInfo");
@@ -789,10 +922,8 @@
         const diaChiInput = document.getElementById("diaChiKhInput");
         const maKhInput = document.getElementById("maKhInput");
         if (!inputEl || !infoEl) return;
-
         const rawSdt = inputEl.value.trim();
         const normSdt = normalizePhone(rawSdt);
-
         if (!normSdt) {
             lastMatchedSdt = "";
             if (maKhInput) maKhInput.value = "";
@@ -805,9 +936,7 @@
             applyVoucher();
             return;
         }
-
         if (extraBox) extraBox.style.display = "block";
-
         const matched = KHACH_HANG_LIST.find(k => normalizePhone(k.sdt) === normSdt);
         if (matched) {
             if (maKhInput) maKhInput.value = matched.maKH || "";
@@ -835,10 +964,8 @@
             infoEl.textContent = "SĐT mới — nhập tên & địa chỉ để lưu khách hàng mới";
             syncWelcomeVoucherAvailability(isReturningPhone);
         }
-
         applyVoucher();
     }
-
     function buildVietQrUrl(amount) {
         const cleanAmount = Math.max(0, Math.round(Number(amount) || 0));
         const addInfo = encodeURIComponent("AH9 SHOES " + cleanAmount);
@@ -851,7 +978,6 @@
             + "&addInfo=" + addInfo
             + "&accountName=" + accName;
     }
-
     function toggleQrBox() {
         const selectEl = document.getElementById("phuongThucSelect");
         const qrBox = document.getElementById("qrPaymentBox");
@@ -878,17 +1004,14 @@
         }
         updateTienThua();
     }
-
     function applyVoucher() {
         const selectEl = document.getElementById("maGiamGiaSelect");
         const msgEl = document.getElementById("voucherMsg");
         const giamEl = document.getElementById("tienGiamText");
         const tongEl = document.getElementById("tongThanhToanText");
         if (!selectEl || !giamEl || !tongEl) return;
-
         let selectedOpt = selectEl.options[selectEl.selectedIndex];
         let code = (selectEl.value || "").trim();
-
         if (selectedOpt && (selectedOpt.disabled || !code)) {
             const wasDisabled = Boolean(selectedOpt.disabled && code);
             selectEl.value = "";
@@ -909,7 +1032,6 @@
             toggleQrBox();
             return;
         }
-
         if (!code || !selectedOpt) {
             currentThanhToan = rawTamTinh;
             giamEl.textContent = "-0₫";
@@ -921,7 +1043,20 @@
             toggleQrBox();
             return;
         }
-
+        const trangThai = (selectedOpt.dataset.trangthai || "").trim();
+        if (trangThai !== "Đang diễn ra" && trangThai !== "Đang áp dụng") {
+            selectedOpt.disabled = true;
+            selectEl.value = "";
+            currentThanhToan = rawTamTinh;
+            giamEl.textContent = "-0₫";
+            tongEl.textContent = formatVnd(rawTamTinh);
+            if (msgEl) {
+                msgEl.style.color = "#b91c1c";
+                msgEl.textContent = "Mã giảm giá này đã hết hạn hoặc ngừng áp dụng.";
+            }
+            toggleQrBox();
+            return;
+        }
         const ton = Number(selectedOpt.dataset.ton || 0);
         const percent = Number(selectedOpt.dataset.percent || 0);
         if (ton <= 0 || percent <= 0 || !Number.isFinite(percent)) {
@@ -937,11 +1072,9 @@
             toggleQrBox();
             return;
         }
-
         const giam = Math.max(0, Math.min(rawTamTinh, (rawTamTinh * Math.min(100, percent)) / 100));
         const thanhToan = Math.max(0, rawTamTinh - giam);
         currentThanhToan = thanhToan;
-
         giamEl.textContent = "-" + formatVnd(giam);
         tongEl.textContent = formatVnd(thanhToan);
         if (msgEl) {
@@ -950,24 +1083,24 @@
         }
         toggleQrBox();
     }
-
     function validateCheckoutForm() {
         if (CART_ITEM_COUNT <= 0) {
             alert("Giỏ hàng đang trống, vui lòng thêm sản phẩm trước khi thanh toán.");
             return false;
         }
         applyVoucher();
-
         const ptttEl = document.getElementById("phuongThucSelect");
         const khachDuaInput = document.getElementById("tienKhachDuaInput");
         const isTransfer = ptttEl && ptttEl.value === "Chuyển khoản";
-        const khachDua = khachDuaInput ? Number(khachDuaInput.value || 0) : 0;
-
-        if (!isTransfer && khachDua > 0 && khachDua < currentThanhToan) {
-            alert("Tiền khách đưa (" + formatVnd(khachDua) + ") nhỏ hơn tổng tiền cần thanh toán (" + formatVnd(currentThanhToan) + ").");
-            return false;
+        const rawVal = khachDuaInput ? khachDuaInput.value.trim() : "";
+        const khachDua = rawVal === "" ? 0 : Number(rawVal);
+        if (!isTransfer && currentThanhToan > 0) {
+            if (rawVal === "" || !Number.isFinite(khachDua) || khachDua < currentThanhToan) {
+                alert("Vui lòng nhập tiền khách đưa ít nhất bằng tổng tiền thanh toán (" + formatVnd(currentThanhToan) + ").");
+                if (khachDuaInput) khachDuaInput.focus();
+                return false;
+            }
         }
-
         const btn = document.getElementById("btnCheckout");
         if (btn) {
             btn.disabled = true;
@@ -975,11 +1108,9 @@
         }
         return true;
     }
-
     function inHoaDon() {
         window.print();
     }
-
     updateKhachHangInfo();
     applyVoucher();
     toggleQrBox();

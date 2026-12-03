@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.example.quanlybangiay.Model.ChiTietHoaDon;
 import org.example.quanlybangiay.Model.HoaDon;
+import org.example.quanlybangiay.Model.SanPhamChiTiet;
 import org.example.quanlybangiay.Util.HibernateConfig;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
@@ -51,9 +52,17 @@ public class HoaDonServlet extends HttpServlet {
                 boolean matchKw = true;
                 if (kwLower != null) {
                     String maStr = hd.getMaHD() != null ? String.valueOf(hd.getMaHD()).toLowerCase() : "";
-                    String tenStr = (hd.getHoTen() != null) ? hd.getHoTen().toLowerCase() : "";
+                    String tenKhHd = (hd.getHoTen() != null) ? hd.getHoTen().toLowerCase() : "";
+                    String tenKhEntity = (hd.getKhachHang() != null && hd.getKhachHang().getHoTen() != null)
+                            ? hd.getKhachHang().getHoTen().toLowerCase() : "";
+                    String tenNv = (hd.getNhanVien() != null && hd.getNhanVien().getHoTen() != null)
+                            ? hd.getNhanVien().getHoTen().toLowerCase() : "";
                     String sdtStr = (hd.getSdt() != null) ? hd.getSdt().toLowerCase() : "";
-                    matchKw = maStr.contains(kwLower) || tenStr.contains(kwLower) || sdtStr.contains(kwLower);
+                    matchKw = maStr.contains(kwLower)
+                            || tenKhHd.contains(kwLower)
+                            || tenKhEntity.contains(kwLower)
+                            || tenNv.contains(kwLower)
+                            || sdtStr.contains(kwLower);
                 }
 
                 boolean matchTt = true;
@@ -89,8 +98,14 @@ public class HoaDonServlet extends HttpServlet {
                         }
                     }
 
+                    CriteriaQuery<SanPhamChiTiet> spctCq = cb.createQuery(SanPhamChiTiet.class);
+                    Root<SanPhamChiTiet> spctRoot = spctCq.from(SanPhamChiTiet.class);
+                    spctCq.select(spctRoot);
+                    List<SanPhamChiTiet> listSPCT = session.createQuery(spctCq).getResultList();
+
                     req.setAttribute("hdDetail", hdDetail);
                     req.setAttribute("listChiTietHD", listChiTietHD);
+                    req.setAttribute("listSPCT", listSPCT);
                 }
             }
         } finally {
@@ -106,53 +121,76 @@ public class HoaDonServlet extends HttpServlet {
         resp.setCharacterEncoding("UTF-8");
 
         String action = req.getParameter("action");
-        if ("updateChiTiet".equals(action)) {
-            int maHD = parseIntSafe(req.getParameter("maHD"));
-            String[] maCTHDList = req.getParameterValues("maCTHD");
+        int maHD = parseIntSafe(req.getParameter("maHD"));
+
+        if ("addChiTiet".equals(action)) {
+            int maSPCT = parseIntSafe(req.getParameter("maSPCT"));
+            int soLuong = Math.max(1, parseIntSafe(req.getParameter("soLuong")));
+            double donGiaInput = parseDoubleSafe(req.getParameter("donGia"));
 
             Session session = HibernateConfig.getFACTORY().openSession();
             Transaction tx = session.beginTransaction();
             try {
                 HoaDon hd = session.get(HoaDon.class, maHD);
-                if (hd != null && maCTHDList != null) {
-                    double tongMoi = 0.0;
-                    List<ChiTietHoaDon> toDelete = new ArrayList<>();
+                SanPhamChiTiet spct = session.get(SanPhamChiTiet.class, maSPCT);
+                if (hd != null && spct != null) {
+                    double donGia = (donGiaInput > 0)
+                            ? donGiaInput
+                            : (spct.getGiaBan() != null ? spct.getGiaBan() : 0.0);
 
-                    for (String rawId : maCTHDList) {
-                        int maCTHD = parseIntSafe(rawId);
-                        ChiTietHoaDon ct = session.get(ChiTietHoaDon.class, maCTHD);
-                        if (ct == null) continue;
+                    ChiTietHoaDon ctMoi = new ChiTietHoaDon();
+                    ctMoi.setHoaDon(hd);
+                    ctMoi.setSanPhamChiTiet(spct);
+                    ctMoi.setSoLuong(soLuong);
+                    ctMoi.setDonGia(donGia);
+                    session.persist(ctMoi);
+                    session.flush();
 
-                        int soLuongMoi = Math.max(0, parseIntSafe(req.getParameter("soLuong_" + maCTHD)));
-                        double donGiaMoi = Math.max(0.0, parseDoubleSafe(req.getParameter("donGia_" + maCTHD)));
-
-                        if (soLuongMoi <= 0) {
-                            toDelete.add(ct);
-                        } else {
-                            ct.setSoLuong(soLuongMoi);
-                            ct.setDonGia(donGiaMoi);
-                            session.merge(ct);
-                            tongMoi += soLuongMoi * donGiaMoi;
-                        }
-                    }
-
-                    for (ChiTietHoaDon ctDel : toDelete) {
-                        session.remove(ctDel);
-                    }
-
-                    double tienGiam = (hd.getTienGiam() != null) ? Math.max(0.0, hd.getTienGiam()) : 0.0;
-                    hd.setTongTien(Math.max(0.0, tongMoi - tienGiam));
-                    session.merge(hd);
+                    recalculateHoaDonTongTien(session, hd);
                 }
                 tx.commit();
             } catch (Exception e) {
-                try {
-                    if (tx != null && tx.isActive()) {
-                        tx.rollback();
+                rollbackQuietly(tx);
+                throw new ServletException("Lỗi thêm chi tiết hóa đơn", e);
+            } finally {
+                session.close();
+            }
+
+            resp.sendRedirect(req.getContextPath() + "/HoaDon?detailId=" + maHD);
+            return;
+        }
+
+        if ("editChiTiet".equals(action)) {
+            int maCTHD = parseIntSafe(req.getParameter("maCTHD"));
+            int soLuongMoi = Math.max(0, parseIntSafe(req.getParameter("soLuong")));
+            double donGiaMoi = Math.max(0.0, parseDoubleSafe(req.getParameter("donGia")));
+
+            Session session = HibernateConfig.getFACTORY().openSession();
+            Transaction tx = session.beginTransaction();
+            try {
+                ChiTietHoaDon ct = session.get(ChiTietHoaDon.class, maCTHD);
+                if (ct != null) {
+                    HoaDon hd = (ct.getHoaDon() != null)
+                            ? session.get(HoaDon.class, ct.getHoaDon().getMaHD())
+                            : session.get(HoaDon.class, maHD);
+
+                    if (soLuongMoi <= 0) {
+                        session.remove(ct);
+                    } else {
+                        ct.setSoLuong(soLuongMoi);
+                        ct.setDonGia(donGiaMoi);
+                        session.merge(ct);
                     }
-                } catch (Exception ignored) {
+                    session.flush();
+
+                    if (hd != null) {
+                        recalculateHoaDonTongTien(session, hd);
+                    }
                 }
-                throw new ServletException("Lỗi cập nhật chi tiết hóa đơn", e);
+                tx.commit();
+            } catch (Exception e) {
+                rollbackQuietly(tx);
+                throw new ServletException("Lỗi sửa chi tiết hóa đơn", e);
             } finally {
                 session.close();
             }
@@ -162,6 +200,36 @@ public class HoaDonServlet extends HttpServlet {
         }
 
         resp.sendRedirect(req.getContextPath() + "/HoaDon");
+    }
+
+    private void recalculateHoaDonTongTien(Session session, HoaDon hd) {
+        if (hd == null || hd.getMaHD() == null) return;
+        CriteriaBuilder cb = session.getCriteriaBuilder();
+        CriteriaQuery<ChiTietHoaDon> cq = cb.createQuery(ChiTietHoaDon.class);
+        Root<ChiTietHoaDon> root = cq.from(ChiTietHoaDon.class);
+        cq.select(root);
+
+        double tongMoi = 0.0;
+        for (ChiTietHoaDon item : session.createQuery(cq).getResultList()) {
+            if (item != null && item.getHoaDon() != null
+                    && Objects.equals(item.getHoaDon().getMaHD(), hd.getMaHD())) {
+                int sl = item.getSoLuong();
+                double dg = item.getDonGia();
+                tongMoi += sl * dg;
+            }
+        }
+        double tienGiam = (hd.getTienGiam() != null) ? Math.max(0.0, hd.getTienGiam()) : 0.0;
+        hd.setTongTien(Math.max(0.0, tongMoi - tienGiam));
+        session.merge(hd);
+    }
+
+    private void rollbackQuietly(Transaction tx) {
+        try {
+            if (tx != null && tx.isActive()) {
+                tx.rollback();
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     private int parseIntSafe(String raw) {

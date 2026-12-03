@@ -155,25 +155,36 @@ public class BanHangServlet extends HttpServlet {
             int maSP = parseIntSafe(request.getParameter("maSP"));
             int maMau = parseIntSafe(request.getParameter("maMau"));
             int maSize = parseIntSafe(request.getParameter("maSize"));
-            int soLuong = Math.max(1, parseIntSafe(request.getParameter("soLuong")));
+            int soLuongYeuCau = Math.max(1, parseIntSafe(request.getParameter("soLuong")));
             String anhChon = request.getParameter("anhMau");
 
             SanPhamChiTiet spct = (maSPCT > 0)
                     ? banHangRepo.getBienTheById(maSPCT)
                     : banHangRepo.findBienTheByAttributes(maSP, maMau, maSize);
 
-            int tonKho = (spct != null && spct.getSoLuongTon() != null) ? spct.getSoLuongTon() : 0;
-            if (spct != null && tonKho > 0) {
-                String anhFinal = (anhChon != null && !anhChon.isBlank())
-                        ? anhChon.trim()
-                        : resolveAnhByMau(request, spct);
+            int tonKhoHienTai = (spct != null && spct.getSoLuongTon() != null) ? spct.getSoLuongTon() : 0;
+            if (spct != null && tonKhoHienTai > 0) {
+                int soLuongTru = Math.min(tonKhoHienTai, soLuongYeuCau);
+                boolean truOk = banHangRepo.dieuChinhTonKhoKhiGioHang(spct.getMaSPCT(), soLuongTru);
+                if (truOk) {
+                    SanPhamChiTiet spctMoi = banHangRepo.getBienTheById(spct.getMaSPCT());
+                    String anhFinal = (anhChon != null && !anhChon.isBlank())
+                            ? anhChon.trim()
+                            : resolveAnhByMau(request, spctMoi != null ? spctMoi : spct);
 
-                GioHangItem existing = findItem(gioHang, spct.getMaSPCT());
-                if (existing != null) {
-                    existing.setSoLuong(Math.min(tonKho, existing.getSoLuong() + soLuong));
-                    existing.setAnhMau(anhFinal);
+                    GioHangItem existing = findItem(gioHang, spct.getMaSPCT());
+                    if (existing != null) {
+                        existing.setSoLuong(existing.getSoLuong() + soLuongTru);
+                        existing.setAnhMau(anhFinal);
+                        if (spctMoi != null) {
+                            existing.setSanPhamChiTiet(spctMoi);
+                        }
+                    } else {
+                        gioHang.add(new GioHangItem(spctMoi != null ? spctMoi : spct, soLuongTru, anhFinal));
+                    }
                 } else {
-                    gioHang.add(new GioHangItem(spct, Math.min(tonKho, soLuong), anhFinal));
+                    response.sendRedirect(request.getContextPath() + "/BanHang?error=tonkho");
+                    return;
                 }
             }
             response.sendRedirect(request.getContextPath() + "/BanHang");
@@ -182,17 +193,51 @@ public class BanHangServlet extends HttpServlet {
 
         if ("updateQty".equals(action)) {
             int maSPCT = parseIntSafe(request.getParameter("maSPCT"));
-            int soLuong = parseIntSafe(request.getParameter("soLuong"));
+            int soLuongMoiYeuCau = parseIntSafe(request.getParameter("soLuong"));
             Iterator<GioHangItem> it = gioHang.iterator();
             while (it.hasNext()) {
                 GioHangItem item = it.next();
                 if (item.getSanPhamChiTiet().getMaSPCT() == maSPCT) {
-                    if (soLuong <= 0) {
+                    int slCu = item.getSoLuong();
+                    if (soLuongMoiYeuCau <= 0) {
+                        boolean hoanOk = banHangRepo.dieuChinhTonKhoKhiGioHang(maSPCT, -slCu);
+                        if (!hoanOk) {
+                            response.sendRedirect(request.getContextPath() + "/BanHang?error=tonkho");
+                            return;
+                        }
                         it.remove();
                     } else {
-                        int tonKho = item.getSanPhamChiTiet().getSoLuongTon() != null
-                                ? item.getSanPhamChiTiet().getSoLuongTon() : 0;
-                        item.setSoLuong(Math.min(Math.max(1, tonKho), soLuong));
+                        int delta = soLuongMoiYeuCau - slCu;
+                        if (delta == 0) {
+                            break;
+                        }
+                        if (delta > 0) {
+                            SanPhamChiTiet spctDB = banHangRepo.getBienTheById(maSPCT);
+                            int tonKhoConLai = (spctDB != null && spctDB.getSoLuongTon() != null)
+                                    ? spctDB.getSoLuongTon() : 0;
+                            int deltaThucTe = Math.min(tonKhoConLai, delta);
+                            if (deltaThucTe <= 0) {
+                                response.sendRedirect(request.getContextPath() + "/BanHang?error=tonkho");
+                                return;
+                            }
+                            boolean truOk = banHangRepo.dieuChinhTonKhoKhiGioHang(maSPCT, deltaThucTe);
+                            if (!truOk) {
+                                response.sendRedirect(request.getContextPath() + "/BanHang?error=tonkho");
+                                return;
+                            }
+                            item.setSoLuong(slCu + deltaThucTe);
+                        } else {
+                            boolean hoanOk = banHangRepo.dieuChinhTonKhoKhiGioHang(maSPCT, delta);
+                            if (!hoanOk) {
+                                response.sendRedirect(request.getContextPath() + "/BanHang?error=tonkho");
+                                return;
+                            }
+                            item.setSoLuong(soLuongMoiYeuCau);
+                        }
+                        SanPhamChiTiet spctMoi = banHangRepo.getBienTheById(maSPCT);
+                        if (spctMoi != null) {
+                            item.setSanPhamChiTiet(spctMoi);
+                        }
                     }
                     break;
                 }
@@ -203,7 +248,19 @@ public class BanHangServlet extends HttpServlet {
 
         if ("removeItem".equals(action)) {
             int maSPCT = parseIntSafe(request.getParameter("maSPCT"));
-            gioHang.removeIf(item -> item.getSanPhamChiTiet().getMaSPCT() == maSPCT);
+            Iterator<GioHangItem> it = gioHang.iterator();
+            while (it.hasNext()) {
+                GioHangItem item = it.next();
+                if (item.getSanPhamChiTiet().getMaSPCT() == maSPCT) {
+                    boolean hoanOk = banHangRepo.dieuChinhTonKhoKhiGioHang(maSPCT, -item.getSoLuong());
+                    if (!hoanOk) {
+                        response.sendRedirect(request.getContextPath() + "/BanHang?error=tonkho");
+                        return;
+                    }
+                    it.remove();
+                    break;
+                }
+            }
             response.sendRedirect(request.getContextPath() + "/BanHang");
             return;
         }
@@ -268,6 +325,14 @@ public class BanHangServlet extends HttpServlet {
             if (!maGiamGiaClean.isEmpty()) {
                 MaGiamGia voucher = banHangRepo.findMaGiamGiaByCode(maGiamGiaClean);
                 tienGiam = (voucher != null) ? banHangRepo.tinhTienGiam(voucher, tamTinh, daTungMua) : 0.0;
+                System.out.println("DEBUG voucher code=" + maGiamGiaClean
+                        + ", found=" + (voucher != null)
+                        + ", status=" + (voucher != null ? voucher.getTrangThai() : "null")
+                        + ", ton=" + (voucher != null ? voucher.getSoLuongTon() : "null")
+                        + ", pct=" + (voucher != null ? voucher.getPhanTramGiam() : "null")
+                        + ", tamTinh=" + tamTinh
+                        + ", daTungMua=" + daTungMua
+                        + ", tienGiam=" + tienGiam);
                 if (voucher == null || tienGiam <= 0) {
                     response.sendRedirect(request.getContextPath() + "/BanHang?error=voucher");
                     return;
@@ -275,11 +340,15 @@ public class BanHangServlet extends HttpServlet {
             }
 
             double giaTriDonHang = Math.max(0.0, tamTinh - tienGiam);
-            double tienKhachDua = parseDoubleSafe(request.getParameter("tienKhachDua"));
+            String rawTienKhachDua = request.getParameter("tienKhachDua");
+            boolean daNhapTienKhach = rawTienKhachDua != null && !rawTienKhachDua.trim().isEmpty();
+            double tienKhachDua = parseDoubleSafe(rawTienKhachDua);
 
-            if ("Tiền mặt".equalsIgnoreCase(phuongThucClean) && tienKhachDua > 0 && tienKhachDua < giaTriDonHang) {
-                response.sendRedirect(request.getContextPath() + "/BanHang?error=tienkhach");
-                return;
+            if ("Tiền mặt".equalsIgnoreCase(phuongThucClean) && giaTriDonHang > 0) {
+                if (!daNhapTienKhach || tienKhachDua < giaTriDonHang) {
+                    response.sendRedirect(request.getContextPath() + "/BanHang?error=tienkhach");
+                    return;
+                }
             }
 
             double tienThua = "Tiền mặt".equalsIgnoreCase(phuongThucClean)
@@ -296,7 +365,7 @@ public class BanHangServlet extends HttpServlet {
                 chiTiets.add(hdct);
             }
 
-            boolean ok = banHangRepo.thanhToan(hd, chiTiets, maGiamGiaClean);
+            boolean ok = banHangRepo.thanhToan(hd, chiTiets, maGiamGiaClean, true);
             if (ok) {
                 gioHang.clear();
                 session.setAttribute("doanhThuVuaBan", giaTriDonHang);

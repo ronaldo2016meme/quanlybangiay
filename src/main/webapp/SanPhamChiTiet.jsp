@@ -153,12 +153,23 @@
             border-color: #2563eb;
             color: #ffffff;
         }
-        .option-btn:disabled,
-        .option-btn.sold-out {
+        .option-btn:disabled {
             background-color: #f1f5f9;
             border-color: #e2e8f0;
             color: #94a3b8;
             cursor: not-allowed;
+            text-decoration: line-through;
+        }
+        .option-btn.sold-out:not(:disabled) {
+            background-color: #fef2f2;
+            border-color: #fecaca;
+            color: #b91c1c;
+            text-decoration: line-through;
+        }
+        .option-btn.sold-out.active:not(:disabled) {
+            background-color: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff;
             text-decoration: line-through;
         }
         .stock-info {
@@ -281,7 +292,6 @@
             <c:if test="${param.updated == '1'}">
                 <div class="alert-success">Cập nhật biến thể sản phẩm thành công!</div>
             </c:if>
-
             <c:set var="targetMaSP" value="${fn:trim(param.maSP)}" />
             <c:set var="sanPhamChon" value="${null}" />
             <c:forEach items="${listSanPhamChiTiet}" var="item">
@@ -289,7 +299,6 @@
                     <c:set var="sanPhamChon" value="${item.sanPham}" />
                 </c:if>
             </c:forEach>
-
             <c:choose>
                 <c:when test="${not empty sanPhamChon}">
                     <div class="detail-layout">
@@ -308,19 +317,15 @@
                             <div class="product-price" id="priceDisplay">Liên hệ</div>
                             <div class="sub-price" id="importPriceDisplay"></div>
                             <div class="product-desc">${sanPhamChon.moTa}</div>
-
                             <div class="option-block">
                                 <span class="option-label">Chọn Size:</span>
                                 <div class="option-list" id="sizeList"></div>
                             </div>
-
                             <div class="option-block">
                                 <span class="option-label">Chọn Màu:</span>
                                 <div class="option-list" id="colorList"></div>
                             </div>
-
                             <div class="stock-info" id="stockStatus"></div>
-
                             <c:if test="${isQuanLy}">
                                 <form action="${pageContext.request.contextPath}/SanPhamChiTiet" method="POST" enctype="multipart/form-data" id="addVariantForm" class="edit-variant-box">
                                     <input type="hidden" name="action" value="add">
@@ -385,7 +390,6 @@
                                     </div>
                                     <button type="submit" class="btn-primary">Thêm biến thể</button>
                                 </form>
-
                                 <form action="${pageContext.request.contextPath}/SanPhamChiTiet" method="POST" enctype="multipart/form-data" id="editVariantForm" class="edit-variant-box">
                                     <input type="hidden" name="action" value="update">
                                     <input type="hidden" name="maSP" value="${sanPhamChon.maSP}">
@@ -453,13 +457,12 @@
                             </c:if>
                         </div>
                     </div>
-
                     <script>
                         const imgBasePath = "${pageContext.request.contextPath}/img/";
                         const defaultImage = "${sanPhamChon.anh}";
                         const currentProductId = "${not empty sanPhamChon ? sanPhamChon.maSP : param.maSP}".trim();
                         const productNameLower = "${fn:toLowerCase(sanPhamChon.tenSP)}";
-
+                        const isQuanLyUser = ${isQuanLy ? 'true' : 'false'};
                         const sizeNameMap = {
                             "1": "39",
                             "2": "40",
@@ -468,7 +471,6 @@
                             "5": "43",
                             "6": "44"
                         };
-
                         const colorNameMap = {
                             "1": "Đỏ",
                             "2": "Xanh",
@@ -476,7 +478,6 @@
                             "4": "Trắng",
                             "5": "Vàng Gold"
                         };
-
                         const productImageSets = [
                             {
                                 match: () => productNameLower.includes("mercurial") || productNameLower.includes("cr7"),
@@ -527,10 +528,8 @@
                                 }
                             }
                         ];
-
                         const customColorImages = {};
                         const uploadedColorExt = {};
-
                         const variants = [
                             <c:set var="firstItem" value="${true}" />
                             <c:forEach items="${listSanPhamChiTiet}" var="spct">
@@ -559,14 +558,12 @@
                             const tenMau = colorNameMap[String(v.maMau || "").trim()] || String(v.maMau || "").trim();
                             return { ...v, tenSize, tenMau };
                         });
-
                         const sizeListEl = document.getElementById("sizeList");
                         const colorListEl = document.getElementById("colorList");
                         const shoeImageEl = document.getElementById("shoeImage");
                         const priceDisplayEl = document.getElementById("priceDisplay");
                         const importPriceDisplayEl = document.getElementById("importPriceDisplay");
                         const stockStatusEl = document.getElementById("stockStatus");
-
                         let currentSize = null;
                         let currentColor = null;
 
@@ -599,18 +596,6 @@
                                 return matchedSet.colors[colorKey];
                             }
                             return (fallbackFile || defaultImage || "AH9.png").trim();
-                        }
-
-                        function resolveColorFileName(maMau, tenMau, fallbackFile) {
-                            const mauKeyId = String(maMau || "").trim();
-                            if (mauKeyId && customColorImages[mauKeyId] && !customColorImages[mauKeyId].startsWith("data:")) {
-                                return customColorImages[mauKeyId];
-                            }
-                            const uploadedList = buildUploadedColorCandidates(mauKeyId);
-                            if (uploadedList.length > 0) {
-                                return uploadedList[0];
-                            }
-                            return getPresetColorFileName(mauKeyId, tenMau, fallbackFile);
                         }
 
                         function setShoeImageWithFallback(candidates, index) {
@@ -744,14 +729,16 @@
                                 const sizeVariants = variants.filter(v => v.tenSize === sz);
                                 const allSoldOut = sizeVariants.every(isOutOfStock);
                                 if (allSoldOut) {
-                                    btn.disabled = true;
                                     btn.classList.add("sold-out");
+                                    if (!isQuanLyUser) {
+                                        btn.disabled = true;
+                                    }
                                 }
-                                if (sz === currentSize && !allSoldOut) {
+                                if (sz === currentSize) {
                                     btn.classList.add("active");
                                 }
                                 btn.addEventListener("click", () => {
-                                    if (allSoldOut) return;
+                                    if (allSoldOut && !isQuanLyUser) return;
                                     currentSize = sz;
                                     renderSizes();
                                     renderColors();
@@ -778,14 +765,16 @@
                                     : variants.find(v => v.tenMau === col);
                                 const soldOut = !matched || isOutOfStock(matched);
                                 if (soldOut) {
-                                    btn.disabled = true;
                                     btn.classList.add("sold-out");
+                                    if (!matched || !isQuanLyUser) {
+                                        btn.disabled = true;
+                                    }
                                 }
-                                if (col === currentColor && !soldOut) {
+                                if (col === currentColor) {
                                     btn.classList.add("active");
                                 }
                                 btn.addEventListener("click", () => {
-                                    if (soldOut) return;
+                                    if (!matched || (soldOut && !isQuanLyUser)) return;
                                     currentColor = col;
                                     setShoeImage(matched);
                                     renderColors();
@@ -814,7 +803,11 @@
                                 if (editGiaBanEl) editGiaBanEl.value = variant.giaBan != null ? variant.giaBan : 0;
                                 if (editGiaNhapEl) editGiaNhapEl.value = variant.giaNhap != null ? variant.giaNhap : 0;
                                 if (editSoLuongTonEl) editSoLuongTonEl.value = variant.soLuongTon != null ? variant.soLuongTon : 0;
-                                if (editTrangThaiEl) editTrangThaiEl.value = variant.trangThai || "Còn hàng";
+                                if (editTrangThaiEl) {
+                                    editTrangThaiEl.value = (variant.soLuongTon > 0 && (variant.trangThai || "").toLowerCase().includes("hết hàng"))
+                                        ? "Còn hàng"
+                                        : (variant.trangThai || "Còn hàng");
+                                }
                                 if (saveVariantBtnEl) saveVariantBtnEl.disabled = false;
                                 syncFormColorPreview("edit");
                             } else {
@@ -839,7 +832,9 @@
                             }
                             if (!exactMatch || isOutOfStock(exactMatch)) {
                                 stockStatusEl.className = "stock-info stock-out";
-                                stockStatusEl.textContent = "Trạng thái: Hết hàng (không thể chọn)";
+                                stockStatusEl.textContent = exactMatch
+                                    ? ("Size " + exactMatch.tenSize + " - Màu " + exactMatch.tenMau + " | Trạng thái: Hết hàng (Tồn kho: " + exactMatch.soLuongTon + ")")
+                                    : "Trạng thái: Hết hàng (không có biến thể này)";
                             } else {
                                 stockStatusEl.className = "stock-info stock-ok";
                                 stockStatusEl.textContent =
@@ -848,6 +843,32 @@
                                     " | Tồn kho: " + exactMatch.soLuongTon;
                             }
                             syncEditForm(exactMatch);
+                        }
+
+                        const editTonInputEl = document.getElementById("editSoLuongTon");
+                        const editTrangThaiSelectEl = document.getElementById("editTrangThai");
+                        if (editTonInputEl && editTrangThaiSelectEl) {
+                            editTonInputEl.addEventListener("input", function () {
+                                const ton = parseInt(this.value || "0", 10);
+                                if (ton > 0 && editTrangThaiSelectEl.value === "Hết hàng") {
+                                    editTrangThaiSelectEl.value = "Còn hàng";
+                                } else if (ton <= 0 && editTrangThaiSelectEl.value === "Còn hàng") {
+                                    editTrangThaiSelectEl.value = "Hết hàng";
+                                }
+                            });
+                        }
+
+                        const addTonInputEl = document.getElementById("addSoLuongTon");
+                        const addTrangThaiSelectEl = document.getElementById("addTrangThai");
+                        if (addTonInputEl && addTrangThaiSelectEl) {
+                            addTonInputEl.addEventListener("input", function () {
+                                const ton = parseInt(this.value || "0", 10);
+                                if (ton > 0 && addTrangThaiSelectEl.value === "Hết hàng") {
+                                    addTrangThaiSelectEl.value = "Còn hàng";
+                                } else if (ton <= 0 && addTrangThaiSelectEl.value === "Còn hàng") {
+                                    addTrangThaiSelectEl.value = "Hết hàng";
+                                }
+                            });
                         }
 
                         const firstAvailable = variants.find(v => !isOutOfStock(v));
