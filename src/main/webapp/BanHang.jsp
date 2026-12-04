@@ -13,20 +13,31 @@
         body {
             font-family: Arial, sans-serif;
             margin: 0;
-            background-color: #eef2f6;
-            color: #132232;
+            background-color: #f4f8f7;
+            color: #102a27;
             display: flex;
             min-height: 100vh;
         }
         .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
         .topbar {
-            background-color: #ffffff; padding: 14px 28px; border-bottom: 1px solid #dce3ec;
-            display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+            background-color: #ffffff;
+            padding: 14px 28px;
+            border-bottom: 1px solid #d5e5e2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
         }
-        .topbar h2 { margin: 0; font-size: 18px; color: #132232; }
+        .topbar h2 { margin: 0; font-size: 18px; color: #115E59; }
         .revenue-pill {
-            background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
-            padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+            background: #f0fdfa;
+            border: 1px solid #99f6e4;
+            color: #0F766E;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
         }
         .container { max-width: 1420px; width: 100%; margin: 20px auto; padding: 0 24px; }
         .pos-grid {
@@ -39,12 +50,19 @@
             background: #ffffff;
             border-radius: 12px;
             padding: 20px;
-            box-shadow: 0 4px 14px rgba(19, 34, 50, 0.06);
+            box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06);
+            border: 1px solid #dcebe8;
         }
         .search-bar { display: flex; gap: 8px; margin-bottom: 16px; }
         .search-bar input {
-            flex: 1; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px;
+            flex: 1;
+            padding: 9px 12px;
+            border: 1px solid #b8d4cf;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #102a27;
         }
+        .search-bar input:focus { outline: none; border-color: #0F766E; }
         .shoe-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
@@ -52,17 +70,22 @@
         }
         .shoe-card {
             background: #ffffff;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #dcebe8;
             border-radius: 10px;
             padding: 12px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .shoe-card:hover {
+            border-color: #5eead4;
+            box-shadow: 0 6px 16px rgba(15, 118, 110, 0.08);
         }
         .shoe-img-wrap {
             width: 100%;
             aspect-ratio: 1 / 1;
-            background-color: #f4f4f4;
+            background-color: #f6faf9;
             border-radius: 8px;
             display: flex;
             align-items: center;
@@ -77,69 +100,133 @@
             padding: 10px;
             display: block;
         }
-        .shoe-status-out { color: #d9381e; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+        .shoe-status-out { color: #dc2626; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
         .shoe-status-in { color: #15803d; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
-        .shoe-title { font-size: 14px; font-weight: 700; color: #111111; margin: 0 0 6px; line-height: 1.35; }
-        .shoe-price { font-size: 14px; font-weight: 700; color: #111111; margin: 8px 0 10px; }
+        .shoe-title { font-size: 14px; font-weight: 700; color: #102a27; margin: 0 0 6px; line-height: 1.35; }
+        .shoe-price { font-size: 14px; font-weight: 700; color: #0F766E; margin: 8px 0 10px; }
         .variant-selectors { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
         .variant-select {
-            width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px;
-            font-size: 12px; background-color: #ffffff; color: #132232;
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #b8d4cf;
+            border-radius: 6px;
+            font-size: 12px;
+            background-color: #ffffff;
+            color: #102a27;
         }
+        .variant-select:focus { outline: none; border-color: #0F766E; }
         .stepper-box { display: flex; align-items: center; gap: 6px; }
         .stepper-btn {
-            width: 30px; height: 30px; border: 1px solid #cbd5e1; background-color: #f8fafc;
-            color: #132232; border-radius: 6px; font-size: 15px; font-weight: 700; cursor: pointer; line-height: 1;
+            width: 30px;
+            height: 30px;
+            border: 1px solid #b8d4cf;
+            background-color: #f0fdfa;
+            color: #115E59;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            line-height: 1;
         }
-        .stepper-btn:hover:not(:disabled) { background-color: #e2e8f0; }
+        .stepper-btn:hover:not(:disabled) { background-color: #ccfbf1; }
         .stepper-btn:disabled { opacity: 0.45; cursor: not-allowed; }
         .stepper-qty {
-            width: 42px; height: 30px; text-align: center; border: 1px solid #cbd5e1;
-            border-radius: 6px; font-size: 13px; font-weight: 600;
+            width: 42px;
+            height: 30px;
+            text-align: center;
+            border: 1px solid #b8d4cf;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #102a27;
         }
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-        th { background-color: #132232; color: #ffffff; font-weight: 600; }
+        th, td { padding: 10px 8px; border-bottom: 1px solid #dcebe8; text-align: left; }
+        th { background-color: #115E59; color: #ffffff; font-weight: 600; }
         .cart-thumb {
-            width: 46px; height: 46px; object-fit: contain; background: #f4f4f4;
-            border-radius: 6px; border: 1px solid #e2e8f0; display: block;
+            width: 46px;
+            height: 46px;
+            object-fit: contain;
+            background: #f6faf9;
+            border-radius: 6px;
+            border: 1px solid #dcebe8;
+            display: block;
         }
         .btn-primary {
-            padding: 7px 12px; background-color: #2563eb; color: #ffffff; border: none;
-            border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px;
+            padding: 7px 12px;
+            background-color: #0F766E;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
         }
-        .btn-primary:hover:not(:disabled) { background-color: #1d4ed8; }
-        .btn-primary:disabled { background-color: #94a3b8; cursor: not-allowed; }
+        .btn-primary:hover:not(:disabled) { background-color: #115E59; }
+        .btn-primary:disabled { background-color: #99b8b4; cursor: not-allowed; }
         .btn-danger {
-            padding: 5px 10px; background-color: #dc2626; color: #ffffff; border: none;
-            border-radius: 6px; cursor: pointer; font-size: 12px;
+            padding: 5px 10px;
+            background-color: #dc2626;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
         }
         .btn-print {
-            padding: 8px 14px; background-color: #132232; color: #ffffff; border: none;
-            border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px;
-            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 14px;
+            background-color: #115E59;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
-        .btn-print:hover { background-color: #1e354f; }
-        .qty-input { width: 52px; padding: 5px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; }
-        .summary-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 13px; }
+        .btn-print:hover { background-color: #0F766E; }
+        .btn-close-modal {
+            padding: 7px 12px;
+            background-color: #e2e8f0;
+            color: #102a27;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .btn-close-modal:hover { background-color: #cbd5e1; }
+        .qty-input {
+            width: 52px;
+            padding: 5px 6px;
+            border: 1px solid #b8d4cf;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #102a27;
+        }
+        .summary-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid #dcebe8; font-size: 13px; }
         .summary-line { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
         .total-row {
-            margin-top: 8px; padding-top: 10px; border-top: 1px solid #e2e8f0;
-            display: flex; justify-content: space-between; align-items: center;
-            font-size: 16px; font-weight: 700; color: #132232;
-        }
-        .cash-box {
-            margin-top: 10px;
+            margin-top: 8px;
             padding-top: 10px;
-            border-top: 1px dashed #cbd5e1;
+            border-top: 1px solid #dcebe8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 700;
+            color: #115E59;
         }
+        .cash-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #b8d4cf; }
         .qr-box {
             display: none;
             margin-bottom: 12px;
             padding: 12px;
-            border: 1px dashed #2563eb;
+            border: 1px dashed #0F766E;
             border-radius: 10px;
-            background: #f8fafc;
+            background: #f0fdfa;
             text-align: center;
         }
         .qr-box img {
@@ -149,36 +236,41 @@
             background: #ffffff;
             padding: 6px;
             border-radius: 8px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #dcebe8;
             display: inline-block;
         }
         .alert-ok {
-            background: #dcfce7; border: 1px solid #86efac; color: #166534;
-            padding: 12px 16px; border-radius: 10px; margin-bottom: 16px;
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-            font-size: 13px; font-weight: 600;
+            background: #dcfce7;
+            border: 1px solid #86efac;
+            color: #166534;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
         }
         .alert-err {
-            background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b;
-            padding: 12px 16px; border-radius: 10px; margin-bottom: 16px;
-            font-size: 13px; font-weight: 600;
-        }
-        .receipt-box {
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 12px;
-            padding: 24px;
-            max-width: 780px;
-            margin: 0 auto 20px;
-            box-shadow: 0 4px 14px rgba(19, 34, 50, 0.06);
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            font-weight: 600;
         }
         .receipt-header {
             text-align: center;
-            border-bottom: 1px dashed #94a3b8;
+            border-bottom: 1px dashed #99b8b4;
             padding-bottom: 14px;
             margin-bottom: 14px;
         }
-        .receipt-header h3 { margin: 0 0 4px; font-size: 20px; letter-spacing: 0.5px; }
+        .receipt-header h3 { margin: 0 0 4px; font-size: 20px; letter-spacing: 0.5px; color: #115E59; }
         .receipt-meta {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -192,23 +284,48 @@
             gap: 10px;
             margin-top: 16px;
         }
-        .sdt-combobox {
-            position: relative;
-            width: 100%;
+        .invoice-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(16, 42, 39, 0.55);
+            z-index: 1200;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
         }
+        .invoice-modal-backdrop.show { display: flex; }
+        .invoice-modal-card {
+            background: #ffffff;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 780px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 22px 24px;
+            box-shadow: 0 16px 40px rgba(16, 42, 39, 0.25);
+            border: 1px solid #b8d4cf;
+        }
+        .invoice-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #dcebe8;
+        }
+        .invoice-modal-header h4 { margin: 0; font-size: 16px; color: #115E59; }
+        .sdt-combobox { position: relative; width: 100%; }
         .sdt-combobox-input {
             width: 100%;
             padding: 8px 10px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             font-size: 13px;
             background: #ffffff;
-            color: #132232;
+            color: #102a27;
         }
-        .sdt-combobox-input:focus {
-            outline: none;
-            border-color: #2563eb;
-        }
+        .sdt-combobox-input:focus { outline: none; border-color: #0F766E; }
         .sdt-suggest-list {
             display: none;
             position: absolute;
@@ -218,63 +335,48 @@
             max-height: 210px;
             overflow-y: auto;
             background: #ffffff;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
-            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+            box-shadow: 0 10px 24px rgba(17, 94, 89, 0.12);
             z-index: 600;
         }
-        .sdt-suggest-list.open {
-            display: block;
-        }
+        .sdt-suggest-list.open { display: block; }
         .sdt-suggest-item {
             padding: 8px 10px;
             cursor: pointer;
-            border-bottom: 1px solid #f1f5f9;
+            border-bottom: 1px solid #eef6f4;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
             font-size: 12px;
         }
-        .sdt-suggest-item:last-child {
-            border-bottom: none;
-        }
-        .sdt-suggest-item:hover,
-        .sdt-suggest-item.selected {
-            background-color: #eff6ff;
-        }
-        .sdt-suggest-phone {
-            font-weight: 700;
-            color: #1d4ed8;
-            font-size: 13px;
-        }
-        .sdt-suggest-name {
-            font-weight: 600;
-            color: #132232;
-            text-align: right;
-        }
-        .sdt-suggest-addr {
-            color: #64748b;
-            font-size: 11px;
-        }
-        .sdt-suggest-empty {
-            padding: 8px 10px;
-            font-size: 12px;
-            color: #64748b;
-        }
+        .sdt-suggest-item:last-child { border-bottom: none; }
+        .sdt-suggest-item:hover, .sdt-suggest-item.selected { background-color: #f0fdfa; }
+        .sdt-suggest-phone { font-weight: 700; color: #0F766E; font-size: 13px; }
+        .sdt-suggest-name { font-weight: 600; color: #102a27; text-align: right; }
+        .sdt-suggest-addr { color: #52736f; font-size: 11px; }
+        .sdt-suggest-empty { padding: 8px 10px; font-size: 12px; color: #52736f; }
         @media (max-width: 1024px) { .pos-grid { grid-template-columns: 1fr; } }
         @media print {
             body { background: #ffffff !important; display: block !important; }
-            .sidebar, .topbar, .pos-grid, .alert-ok, .alert-err, .receipt-actions {
+            .sidebar, .topbar, .pos-grid, .alert-ok, .alert-err, .receipt-actions, .invoice-modal-header {
                 display: none !important;
             }
             .main-wrapper, .container { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
-            .receipt-box {
+            .invoice-modal-backdrop {
+                position: static !important;
+                display: block !important;
+                background: none !important;
+                padding: 0 !important;
+            }
+            .invoice-modal-card {
                 box-shadow: none !important;
                 border: none !important;
                 max-width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
                 padding: 0 !important;
-                margin: 0 !important;
             }
         }
     </style>
@@ -307,80 +409,93 @@
                 </div>
                 <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
                     <c:if test="${not empty chiTietHoaDonVuaBan}">
-                        <button type="button" class="btn-print" onclick="inHoaDon()">In hóa đơn</button>
+                        <button type="button" class="btn-print" onclick="openInvoicePopup()">Xem hóa đơn (Popup)</button>
                     </c:if>
                     <a href="${pageContext.request.contextPath}/HoaDon" style="color:#166534; font-weight:bold; text-decoration:underline;">Xem danh sách hóa đơn →</a>
                     <a href="${pageContext.request.contextPath}/DoanhThu" style="color:#166534; font-weight:bold; text-decoration:underline;">Xem thống kê doanh thu →</a>
                 </div>
             </div>
+
             <c:if test="${not empty chiTietHoaDonVuaBan}">
-                <div id="receiptPrintArea" class="receipt-box">
-                    <div class="receipt-header">
-                        <h3>AH9 SHOES</h3>
-                        <div style="font-size:12px;color:#475569;">HÓA ĐƠN BÁN HÀNG</div>
-                        <c:if test="${not empty maHoaDonVuaBan}">
-                            <div style="font-size:13px;font-weight:700;margin-top:4px;">Mã hóa đơn: #${maHoaDonVuaBan}</div>
-                        </c:if>
-                        <c:if test="${not empty ngayLapHoaDonVuaBan}">
-                            <div style="font-size:12px;color:#64748b;margin-top:2px;">Ngày lập: ${ngayLapHoaDonVuaBan}</div>
-                        </c:if>
-                    </div>
-                    <div class="receipt-meta">
-                        <div><strong>Khách hàng:</strong> ${not empty hoaDonVuaBan.hoTen ? hoaDonVuaBan.hoTen : 'Khách lẻ'}</div>
-                        <div><strong>SĐT:</strong> ${not empty hoaDonVuaBan.sdt ? hoaDonVuaBan.sdt : '-'}</div>
-                        <div><strong>Phương thức:</strong> ${not empty hoaDonVuaBan.phuongThucThanhToan ? hoaDonVuaBan.phuongThucThanhToan : 'Tiền mặt'}</div>
-                        <div><strong>Nhân viên:</strong> ${not empty hoaDonVuaBan.nhanVien ? hoaDonVuaBan.nhanVien.hoTen : 'Quầy POS'}</div>
-                    </div>
-                    <table>
-                        <thead>
-                        <tr>
-                            <th>Sản phẩm</th>
-                            <th>Size / Màu</th>
-                            <th>SL</th>
-                            <th>Đơn giá</th>
-                            <th>Thành tiền</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <c:forEach items="${chiTietHoaDonVuaBan}" var="ct">
-                            <tr>
-                                <td>${ct.sanPhamChiTiet.sanPham.tenSP}</td>
-                                <td>Size ${ct.sanPhamChiTiet.size.tenSize} - ${ct.sanPhamChiTiet.mauSac.tenMau}</td>
-                                <td>${ct.soLuong}</td>
-                                <td><fmt:formatNumber value="${ct.donGia}" type="number" groupingUsed="true"/>₫</td>
-                                <td><fmt:formatNumber value="${ct.donGia * ct.soLuong}" type="number" groupingUsed="true"/>₫</td>
-                            </tr>
-                        </c:forEach>
-                        </tbody>
-                    </table>
-                    <div class="summary-box">
-                        <div class="summary-line">
-                            <span>Giảm giá:</span>
-                            <strong>-<fmt:formatNumber value="${not empty tienGiamVuaBan ? tienGiamVuaBan : 0}" type="number" groupingUsed="true"/>₫</strong>
+                <div id="invoicePopupModal" class="invoice-modal-backdrop show">
+                    <div class="invoice-modal-card">
+                        <div class="invoice-modal-header">
+                            <h4>Hóa Đơn Bán Hàng #${maHoaDonVuaBan}</h4>
+                            <button type="button" class="btn-close-modal" onclick="closeInvoicePopup()">Đóng</button>
                         </div>
-                        <div class="total-row">
-                            <span>Thành tiền thanh toán:</span>
-                            <span><fmt:formatNumber value="${not empty doanhThuVuaBan ? doanhThuVuaBan : 0}" type="number" groupingUsed="true"/>₫</span>
+
+                        <div id="receiptPrintArea">
+                            <div class="receipt-header">
+                                <h3>AH9 SHOES</h3>
+                                <div style="font-size:12px;color:#475569;">HÓA ĐƠN BÁN HÀNG</div>
+                                <c:if test="${not empty maHoaDonVuaBan}">
+                                    <div style="font-size:13px;font-weight:700;margin-top:4px;">Mã hóa đơn: #${maHoaDonVuaBan}</div>
+                                </c:if>
+                                <c:if test="${not empty ngayLapHoaDonVuaBan}">
+                                    <div style="font-size:12px;color:#64748b;margin-top:2px;">Ngày lập: ${ngayLapHoaDonVuaBan}</div>
+                                </c:if>
+                            </div>
+                            <div class="receipt-meta">
+                                <div><strong>Khách hàng:</strong> ${not empty hoaDonVuaBan.hoTen ? hoaDonVuaBan.hoTen : 'Khách lẻ'}</div>
+                                <div><strong>SĐT:</strong> ${not empty hoaDonVuaBan.sdt ? hoaDonVuaBan.sdt : '-'}</div>
+                                <div><strong>Phương thức:</strong> ${not empty hoaDonVuaBan.phuongThucThanhToan ? hoaDonVuaBan.phuongThucThanhToan : 'Tiền mặt'}</div>
+                                <div><strong>Nhân viên:</strong> ${not empty hoaDonVuaBan.nhanVien ? hoaDonVuaBan.nhanVien.hoTen : 'Quầy POS'}</div>
+                            </div>
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th>Size / Màu</th>
+                                    <th>SL</th>
+                                    <th>Đơn giá</th>
+                                    <th>Thành tiền</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <c:forEach items="${chiTietHoaDonVuaBan}" var="ct">
+                                    <tr>
+                                        <td>${ct.sanPhamChiTiet.sanPham.tenSP}</td>
+                                        <td>Size ${ct.sanPhamChiTiet.size.tenSize} - ${ct.sanPhamChiTiet.mauSac.tenMau}</td>
+                                        <td>${ct.soLuong}</td>
+                                        <td><fmt:formatNumber value="${ct.donGia}" type="number" groupingUsed="true"/>₫</td>
+                                        <td><fmt:formatNumber value="${ct.donGia * ct.soLuong}" type="number" groupingUsed="true"/>₫</td>
+                                    </tr>
+                                </c:forEach>
+                                </tbody>
+                            </table>
+                            <div class="summary-box">
+                                <div class="summary-line">
+                                    <span>Giảm giá:</span>
+                                    <strong>-<fmt:formatNumber value="${not empty tienGiamVuaBan ? tienGiamVuaBan : 0}" type="number" groupingUsed="true"/>₫</strong>
+                                </div>
+                                <div class="total-row">
+                                    <span>Thành tiền thanh toán:</span>
+                                    <span><fmt:formatNumber value="${not empty doanhThuVuaBan ? doanhThuVuaBan : 0}" type="number" groupingUsed="true"/>₫</span>
+                                </div>
+                                <c:if test="${not empty tienKhachDuaVuaBan and tienKhachDuaVuaBan > 0}">
+                                    <div class="summary-line" style="margin-top:6px;">
+                                        <span>Tiền khách đưa:</span>
+                                        <strong><fmt:formatNumber value="${tienKhachDuaVuaBan}" type="number" groupingUsed="true"/>₫</strong>
+                                    </div>
+                                </c:if>
+                                <c:if test="${not empty tienThuaVuaBan and tienThuaVuaBan > 0}">
+                                    <div class="summary-line">
+                                        <span>Tiền thừa:</span>
+                                        <strong><fmt:formatNumber value="${tienThuaVuaBan}" type="number" groupingUsed="true"/>₫</strong>
+                                    </div>
+                                </c:if>
+                            </div>
                         </div>
-                        <c:if test="${not empty tienKhachDuaVuaBan and tienKhachDuaVuaBan > 0}">
-                            <div class="summary-line" style="margin-top:6px;">
-                                <span>Tiền khách đưa:</span>
-                                <strong><fmt:formatNumber value="${tienKhachDuaVuaBan}" type="number" groupingUsed="true"/>₫</strong>
-                            </div>
-                        </c:if>
-                        <c:if test="${not empty tienThuaVuaBan and tienThuaVuaBan > 0}">
-                            <div class="summary-line">
-                                <span>Tiền thừa:</span>
-                                <strong><fmt:formatNumber value="${tienThuaVuaBan}" type="number" groupingUsed="true"/>₫</strong>
-                            </div>
-                        </c:if>
-                    </div>
-                    <div class="receipt-actions">
-                        <button type="button" class="btn-print" onclick="inHoaDon()">In hóa đơn / Lưu PDF</button>
+
+                        <div class="receipt-actions">
+                            <button type="button" class="btn-close-modal" onclick="closeInvoicePopup()">Đóng</button>
+                            <button type="button" class="btn-print" onclick="inHoaDon()">In hóa đơn / Lưu PDF</button>
+                        </div>
                     </div>
                 </div>
             </c:if>
         </c:if>
+
         <c:if test="${not empty param.error}">
             <div class="alert-err">
                 <c:choose>
@@ -391,6 +506,7 @@
                 </c:choose>
             </div>
         </c:if>
+
         <div class="pos-grid">
             <div class="card-box">
                 <form action="${pageContext.request.contextPath}/BanHang" method="GET" class="search-bar">
@@ -448,16 +564,17 @@
                             </form>
                             <div class="js-variants-data" style="display:none;">
                                 <c:forEach items="${grp.bienThes}" var="bt">
-                                   <span data-mau="${bt.mauSac.maMau}"
-                                         data-size="${bt.size.maSize}"
-                                         data-gia="${bt.giaBan}"
-                                         data-ton="${bt.soLuongTon}"></span>
+                                    <span data-mau="${bt.mauSac.maMau}"
+                                          data-size="${bt.size.maSize}"
+                                          data-gia="${bt.giaBan}"
+                                          data-ton="${bt.soLuongTon}"></span>
                                 </c:forEach>
                             </div>
                         </div>
                     </c:forEach>
                 </div>
             </div>
+
             <div class="card-box">
                 <h3 style="margin-top:0;">Giỏ Hàng (${fn:length(gioHang)})</h3>
                 <table>
@@ -509,6 +626,7 @@
                     </c:if>
                     </tbody>
                 </table>
+
                 <form action="${pageContext.request.contextPath}/BanHang" method="POST" onsubmit="return validateCheckoutForm();" style="margin-top:14px;">
                     <input type="hidden" name="action" value="checkout">
                     <input type="hidden" id="maKhInput" name="maKH" value="">
@@ -602,8 +720,8 @@
                         <div class="total-row">
                             <span>Tổng tiền:</span>
                             <span id="tongThanhToanText" style="color:#2563eb;">
-                               <fmt:formatNumber value="${not empty tongThanhToan ? tongThanhToan : tongTien}" type="number" groupingUsed="true"/>₫
-                           </span>
+                                <fmt:formatNumber value="${not empty tongThanhToan ? tongThanhToan : tongTien}" type="number" groupingUsed="true"/>₫
+                            </span>
                         </div>
                         <div id="cashPaymentSection" class="cash-box">
                             <div style="margin-bottom:8px;">
@@ -629,6 +747,7 @@
         </div>
     </div>
 </div>
+
 <script>
     const ctxPath = "${pageContext.request.contextPath}";
     const QR_CONFIG = {
@@ -845,9 +964,7 @@
         }).join("");
         listEl.classList.add("open");
     }
-    function openSdtSuggestions() {
-        renderSdtSuggestions();
-    }
+    function openSdtSuggestions() { renderSdtSuggestions(); }
     function closeSdtSuggestions() {
         const listEl = document.getElementById("sdtSuggestList");
         if (listEl) listEl.classList.remove("open");
@@ -868,6 +985,10 @@
         const combo = document.getElementById("sdtCombobox");
         if (combo && !combo.contains(e.target)) {
             closeSdtSuggestions();
+        }
+        const invoiceModal = document.getElementById("invoicePopupModal");
+        if (invoiceModal && e.target === invoiceModal) {
+            closeInvoicePopup();
         }
     });
     function updateTienThua() {
@@ -1107,6 +1228,14 @@
             btn.textContent = "Đang xử lý thanh toán...";
         }
         return true;
+    }
+    function openInvoicePopup() {
+        const modal = document.getElementById("invoicePopupModal");
+        if (modal) modal.classList.add("show");
+    }
+    function closeInvoicePopup() {
+        const modal = document.getElementById("invoicePopupModal");
+        if (modal) modal.classList.remove("show");
     }
     function inHoaDon() {
         window.print();

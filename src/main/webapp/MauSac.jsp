@@ -8,12 +8,12 @@
     <meta charset="UTF-8">
     <title>Quản Lý Màu Sắc - AH9 Shoes</title>
     <style>
-        * { box-sizing: border-box; } /* Tính cả viền và padding cho khung đỡ bị lệch */
+        *, *::before, *::after { box-sizing: border-box; } /* Tính cả viền và padding cho khung đỡ bị lệch */
         body {
             font-family: Arial, sans-serif;
             margin: 0;
-            background-color: #eef2f6; /* Màu nền xám nhạt cho phần nội dung bên phải */
-            color: #132232;
+            background-color: #f4f8f7; /* Màu nền xanh ngọc nhạt cho phần nội dung bên phải */
+            color: #102a27;
             display: flex; /* Chia trang làm 2 cột: menu trái và nội dung phải */
             min-height: 100vh; /* Cao hết màn hình */
         }
@@ -22,11 +22,12 @@
             flex: 1; /* Chiếm phần diện tích còn lại bên phải */
             display: flex;
             flex-direction: column;
+            min-width: 0;
         }
         .topbar {
             background-color: #ffffff;
             padding: 14px 28px;
-            border-bottom: 1px solid #dce3ec;
+            border-bottom: 1px solid #d5e5e2;
             display: flex;
             justify-content: space-between; /* Tiêu đề bên trái, tổng số màu bên phải */
             align-items: center;
@@ -34,7 +35,7 @@
         .topbar h2 {
             margin: 0;
             font-size: 18px;
-            color: #132232;
+            color: #115E59;
         }
         .container {
             max-width: 1100px;
@@ -48,13 +49,14 @@
             background: #ffffff;
             border-radius: 12px;
             padding: 20px;
-            box-shadow: 0 4px 14px rgba(19, 34, 50, 0.06); /* Đổ bóng nhẹ cho nổi khối */
+            box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06); /* Đổ bóng nhẹ cho nổi khối */
+            border: 1px solid #dcebe8;
             margin-bottom: 20px;
         }
         .card-box h3 {
             margin: 0 0 14px;
             font-size: 16px;
-            color: #132232;
+            color: #115E59;
         }
         .form-row {
             display: flex; /* Xếp ô nhập tên màu và nút bấm nằm ngang */
@@ -71,15 +73,20 @@
             font-size: 13px;
             font-weight: 600;
             margin-bottom: 6px;
-            color: #334155;
+            color: #264642;
         }
         .form-group input {
             width: 100%;
             padding: 9px 12px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             font-size: 14px;
-            color: #132232;
+            color: #102a27;
+            background-color: #ffffff;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #0F766E;
         }
         .toolbar {
             display: flex;
@@ -90,14 +97,20 @@
         }
         .toolbar input {
             padding: 9px 12px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             font-size: 14px;
             min-width: 240px;
+            color: #102a27;
+            background-color: #ffffff;
+        }
+        .toolbar input:focus {
+            outline: none;
+            border-color: #0F766E;
         }
         .btn-primary {
             padding: 9px 16px;
-            background-color: #2563eb; /* Nút màu xanh dương */
+            background-color: #0F766E; /* Nút màu xanh ngọc chủ đạo */
             color: #ffffff;
             border: none;
             border-radius: 8px;
@@ -108,7 +121,7 @@
             display: inline-block;
         }
         .btn-primary:hover {
-            background-color: #1d4ed8; /* Đậm màu hơn khi rê chuột */
+            background-color: #115E59; /* Đậm màu hơn khi rê chuột */
         }
 
         /* Bảng danh sách màu sắc */
@@ -123,19 +136,19 @@
         th, td {
             padding: 12px 14px;
             text-align: left;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #dcebe8;
         }
         thead th {
-            background-color: #132232; /* Đầu bảng màu xanh đen giống menu */
+            background-color: #115E59; /* Đầu bảng màu xanh ngọc giống menu */
             color: #ffffff;
             font-weight: 600;
         }
         tbody tr:hover {
-            background-color: #f8fafc; /* Đổi màu nhẹ khi rê chuột qua từng dòng */
+            background-color: #f4faf8; /* Đổi màu nhẹ khi rê chuột qua từng dòng */
         }
         .empty-row {
             text-align: center;
-            color: #64748b;
+            color: #52736f;
             padding: 28px !important;
         }
     </style>

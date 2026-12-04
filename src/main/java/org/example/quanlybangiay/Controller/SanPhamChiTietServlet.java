@@ -56,46 +56,68 @@ public class SanPhamChiTietServlet extends HttpServlet {
         String maSP = request.getParameter("maSP");
 
         if ("add".equals(action)) {
-            String maMauStr = request.getParameter("maMau");
-            String maSizeStr = request.getParameter("maSize");
+            String[] maMauArr = request.getParameterValues("maMau");
+            String[] maSizeArr = request.getParameterValues("maSize");
             String giaBanStr = request.getParameter("giaBan");
             String giaNhapStr = request.getParameter("giaNhap");
             String soLuongTonStr = request.getParameter("soLuongTon");
             String trangThai = request.getParameter("trangThai");
 
+            int addedCount = 0;
+
             if (maSP != null && !maSP.isBlank()
-                    && maMauStr != null && !maMauStr.isBlank()
-                    && maSizeStr != null && !maSizeStr.isBlank()) {
+                    && maMauArr != null && maMauArr.length > 0
+                    && maSizeArr != null && maSizeArr.length > 0) {
 
                 int maSpInt = Integer.parseInt(maSP.trim());
-                int maMauInt = Integer.parseInt(maMauStr.trim());
-                int maSizeInt = Integer.parseInt(maSizeStr.trim());
+                double giaBanVal = (giaBanStr != null && !giaBanStr.isBlank()) ? Double.parseDouble(giaBanStr.trim()) : 0.0;
+                double giaNhapVal = (giaNhapStr != null && !giaNhapStr.isBlank()) ? Double.parseDouble(giaNhapStr.trim()) : 0.0;
+                int soLuongTonVal = (soLuongTonStr != null && !soLuongTonStr.isBlank()) ? Integer.parseInt(soLuongTonStr.trim()) : 0;
+                String trangThaiVal = (trangThai != null && !trangThai.isBlank()) ? trangThai.trim() : "Còn hàng";
 
                 SanPham sp = new SanPham();
                 sp.setMaSP(maSpInt);
 
-                MauSac mauSac = new MauSac();
-                mauSac.setMaMau(maMauInt);
+                for (String rawMauId : maMauArr) {
+                    if (rawMauId == null || rawMauId.isBlank()) {
+                        continue;
+                    }
+                    int maMauInt = Integer.parseInt(rawMauId.trim());
 
-                Size size = new Size();
-                size.setMaSize(maSizeInt);
+                    MauSac mauSac = new MauSac();
+                    mauSac.setMaMau(maMauInt);
 
-                SanPhamChiTiet spct = new SanPhamChiTiet();
-                spct.setSanPham(sp);
-                spct.setMauSac(mauSac);
-                spct.setSize(size);
-                spct.setGiaBan((giaBanStr != null && !giaBanStr.isBlank()) ? Double.parseDouble(giaBanStr.trim()) : 0.0);
-                spct.setGiaNhap((giaNhapStr != null && !giaNhapStr.isBlank()) ? Double.parseDouble(giaNhapStr.trim()) : 0.0);
-                spct.setSoLuongTon((soLuongTonStr != null && !soLuongTonStr.isBlank()) ? Integer.parseInt(soLuongTonStr.trim()) : 0);
-                spct.setTrangThai((trangThai != null && !trangThai.isBlank()) ? trangThai.trim() : "Còn hàng");
+                    // Lưu ảnh theo màu cho từng màu được chọn (nếu có upload file)
+                    saveUploadedColorImage(request, maSpInt, maMauInt);
 
-                saveUploadedColorImage(request, maSpInt, maMauInt);
+                    for (String rawSizeId : maSizeArr) {
+                        if (rawSizeId == null || rawSizeId.isBlank()) {
+                            continue;
+                        }
+                        int maSizeInt = Integer.parseInt(rawSizeId.trim());
 
-                sanPhamChiTietRepo.addSanPhamChiTiet(spct);
+                        Size size = new Size();
+                        size.setMaSize(maSizeInt);
+
+                        SanPhamChiTiet spct = new SanPhamChiTiet();
+                        spct.setSanPham(sp);
+                        spct.setMauSac(mauSac);
+                        spct.setSize(size);
+                        spct.setGiaBan(giaBanVal);
+                        spct.setGiaNhap(giaNhapVal);
+                        spct.setSoLuongTon(soLuongTonVal);
+                        spct.setTrangThai(trangThaiVal);
+
+                        sanPhamChiTietRepo.addSanPhamChiTiet(spct);
+                        addedCount++;
+                    }
+                }
             }
 
             String redirectUrl = request.getContextPath() + "/SanPhamChiTiet"
-                    + ((maSP != null && !maSP.isBlank()) ? ("?maSP=" + maSP.trim() + "&added=1") : "?added=1");
+                    + ((maSP != null && !maSP.isBlank())
+                    ? ("?maSP=" + maSP.trim() + "&added=1&addedCount=" + addedCount)
+                    : ("?added=1&addedCount=" + addedCount));
             response.sendRedirect(redirectUrl);
             return;
         }

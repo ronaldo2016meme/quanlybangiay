@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%@ include file="slidebar.jspf" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -15,85 +16,6 @@
             color: #132232;
             display: flex;
             min-height: 100vh;
-        }
-        .sidebar {
-            width: 245px;
-            background-color: #132232;
-            color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            flex-shrink: 0;
-        }
-        .sidebar-brand {
-            padding: 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            text-align: center;
-        }
-        .logo-box {
-            background-color: #ffffff;
-            border-radius: 12px;
-            padding: 8px 12px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 10px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-        }
-        .logo-box img {
-            height: 54px;
-            width: auto;
-            display: block;
-            object-fit: contain;
-        }
-        .sidebar-brand .logo-text {
-            font-size: 18px;
-            font-weight: 800;
-            letter-spacing: 1px;
-        }
-        .sidebar-brand .sub-text {
-            font-size: 12px;
-            color: #9fb3c8;
-            margin-top: 3px;
-        }
-        .menu-list {
-            list-style: none;
-            padding: 12px 0;
-            margin: 0;
-            flex: 1;
-        }
-        .menu-list a {
-            display: block;
-            padding: 12px 22px;
-            color: #cbd5e1;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
-            border-left: 3px solid transparent;
-            transition: 0.2s;
-        }
-        .menu-list a:hover,
-        .menu-list a.active {
-            background-color: rgba(37, 99, 235, 0.22);
-            color: #ffffff;
-            border-left-color: #2563eb;
-        }
-        .sidebar-footer {
-            padding: 16px 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 13px;
-            line-height: 1.5;
-        }
-        .sidebar-footer .role-badge {
-            color: #9fb3c8;
-            font-size: 12px;
-        }
-        .sidebar-footer .logout-link {
-            display: inline-block;
-            margin-top: 8px;
-            color: #60a5fa;
-            text-decoration: none;
-            font-weight: bold;
         }
         .main-wrapper {
             flex: 1;
@@ -306,53 +228,6 @@
 
 <c:set var="chucVu" value="${fn:toLowerCase(sessionScope.userLogin.tenChucVu)}" />
 <c:set var="isQuanLy" value="${fn:contains(chucVu, 'quản lý') or fn:contains(chucVu, 'quan ly') or fn:contains(chucVu, 'admin')}" />
-
-<aside class="sidebar">
-    <div>
-        <div class="sidebar-brand">
-            <div class="logo-box">
-                <img src="${pageContext.request.contextPath}/img/AH9.png" alt="Logo AH9 Shoes">
-            </div>
-            <div class="logo-text">AH9 SHOES</div>
-            <div class="sub-text">QUẢN LÝ BÁN GIÀY</div>
-        </div>
-        <ul class="menu-list">
-            <c:choose>
-                <c:when test="${isQuanLy}">
-                    <li><a href="${pageContext.request.contextPath}/index.jsp?view=thongke">Thống kê doanh thu</a></li>
-                    <li><a href="${pageContext.request.contextPath}/index.jsp?view=banhang">Trang bán hàng</a></li>
-                    <li><a href="${pageContext.request.contextPath}/HoaDon">Hóa đơn</a></li>
-                    <li><a href="${pageContext.request.contextPath}/KhachHang" class="active">Khách hàng</a></li>
-                    <li><a href="${pageContext.request.contextPath}/SanPham">Sản phẩm</a></li>
-                    <li><a href="${pageContext.request.contextPath}/NhanVien">Nhân viên</a></li>
-                    <li><a href="${pageContext.request.contextPath}/MaGiamGia">Mã giảm giá</a></li>
-                    <li><a href="${pageContext.request.contextPath}/DanhMucSanPham">Danh mục</a></li>
-                </c:when>
-                <c:otherwise>
-                    <li><a href="${pageContext.request.contextPath}/index.jsp?view=banhang">Bán hàng</a></li>
-                    <li><a href="${pageContext.request.contextPath}/KhachHang" class="active">Khách hàng</a></li>
-                    <li><a href="${pageContext.request.contextPath}/HoaDon">Hóa đơn</a></li>
-                    <li><a href="${pageContext.request.contextPath}/SanPham">Sản phẩm</a></li>
-                    <li><a href="${pageContext.request.contextPath}/MaGiamGia">Mã giảm giá</a></li>
-                </c:otherwise>
-            </c:choose>
-        </ul>
-    </div>
-    <div class="sidebar-footer">
-        <c:choose>
-            <c:when test="${not empty sessionScope.userLogin}">
-                <div>Nhân viên: <strong>${sessionScope.userLogin.hoTen}</strong></div>
-                <div class="role-badge">Chức vụ: ${sessionScope.userLogin.tenChucVu}</div>
-                <a class="logout-link" href="${pageContext.request.contextPath}/logout">Đăng xuất →</a>
-            </c:when>
-            <c:otherwise>
-                <div>Chưa đăng nhập</div>
-                <a class="logout-link" href="${pageContext.request.contextPath}/login">Đăng nhập →</a>
-            </c:otherwise>
-        </c:choose>
-    </div>
-</aside>
-
 <div class="main-wrapper">
     <div class="topbar">
         <h2>Quản Lý Khách Hàng</h2>

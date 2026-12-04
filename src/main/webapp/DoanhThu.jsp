@@ -10,12 +10,12 @@
     <title>Thống Kê Doanh Thu - AH9 Shoes</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
         body {
             font-family: Arial, sans-serif;
             margin: 0;
-            background-color: #eef2f6;
-            color: #132232;
+            background-color: #f4f8f7;
+            color: #102a27;
             display: flex;
             min-height: 100vh;
         }
@@ -29,7 +29,7 @@
         .topbar {
             background-color: #ffffff;
             padding: 14px 28px;
-            border-bottom: 1px solid #dce3ec;
+            border-bottom: 1px solid #d5e5e2;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -39,7 +39,7 @@
         .topbar h2 {
             margin: 0;
             font-size: 18px;
-            color: #132232;
+            color: #115E59;
         }
         .container {
             max-width: 1320px;
@@ -57,37 +57,38 @@
             background: #ffffff;
             border-radius: 12px;
             padding: 18px 20px;
-            box-shadow: 0 4px 14px rgba(19, 34, 50, 0.06);
-            border-left: 4px solid #2563eb;
+            box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06);
+            border: 1px solid #dcebe8;
+            border-left: 4px solid #0F766E;
         }
         .stat-label {
             font-size: 13px;
             font-weight: 600;
-            color: #64748b;
+            color: #52736f;
             margin-bottom: 8px;
         }
         .stat-value {
             font-size: 22px;
             font-weight: 800;
-            color: #132232;
+            color: #115E59;
         }
         .stat-sub {
             font-size: 12px;
-            color: #64748b;
+            color: #52736f;
             margin-top: 6px;
         }
         .stat-breakdown {
             margin-top: 10px;
             padding-top: 8px;
-            border-top: 1px dashed #e2e8f0;
+            border-top: 1px dashed #d5e5e2;
             font-size: 12.5px;
-            color: #334155;
+            color: #264642;
             display: flex;
             flex-direction: column;
             gap: 4px;
         }
         .stat-breakdown span strong {
-            color: #132232;
+            color: #102a27;
         }
         .two-col-grid {
             display: grid;
@@ -99,7 +100,8 @@
             background: #ffffff;
             border-radius: 12px;
             padding: 20px;
-            box-shadow: 0 4px 14px rgba(19, 34, 50, 0.06);
+            box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06);
+            border: 1px solid #dcebe8;
             margin-bottom: 20px;
         }
         .two-col-grid .card-box {
@@ -108,7 +110,7 @@
         .card-box h3 {
             margin: 0 0 14px;
             font-size: 16px;
-            color: #132232;
+            color: #115E59;
         }
         .filter-form {
             display: flex;
@@ -121,20 +123,25 @@
             font-size: 13px;
             font-weight: 600;
             margin-bottom: 6px;
-            color: #334155;
+            color: #264642;
         }
         .filter-group input,
         .filter-group select {
             padding: 9px 12px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             font-size: 14px;
-            color: #132232;
+            color: #102a27;
             background-color: #ffffff;
+        }
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #0F766E;
         }
         .btn-primary {
             padding: 9px 16px;
-            background-color: #2563eb;
+            background-color: #0F766E;
             color: #ffffff;
             border: none;
             border-radius: 8px;
@@ -145,7 +152,7 @@
             display: inline-block;
         }
         .btn-primary:hover {
-            background-color: #1d4ed8;
+            background-color: #115E59;
         }
         .btn-success {
             padding: 9px 14px;
@@ -159,17 +166,23 @@
             text-decoration: none;
             display: inline-block;
         }
+        .btn-success:hover {
+            background-color: #166534;
+        }
         .btn-secondary {
             padding: 9px 14px;
-            background-color: #e2e8f0;
-            color: #132232;
-            border: none;
+            background-color: #e6f2ef;
+            color: #115E59;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
             font-size: 14px;
             text-decoration: none;
             display: inline-block;
+        }
+        .btn-secondary:hover {
+            background-color: #d2eae4;
         }
         .table-wrap {
             overflow-x: auto;
@@ -182,20 +195,20 @@
         th, td {
             padding: 11px 12px;
             text-align: left;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #dcebe8;
             white-space: nowrap;
         }
         thead th {
-            background-color: #132232;
+            background-color: #115E59;
             color: #ffffff;
             font-weight: 600;
         }
         tbody tr:hover {
-            background-color: #f8fafc;
+            background-color: #f4faf8;
         }
         .empty-row {
             text-align: center;
-            color: #64748b;
+            color: #52736f;
             padding: 28px !important;
         }
         .chart-wrap {

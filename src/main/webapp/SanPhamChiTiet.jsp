@@ -8,12 +8,12 @@
     <meta charset="UTF-8">
     <title>Chi Tiết Sản Phẩm - AH9 Shoes</title>
     <style>
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
         body {
             font-family: Arial, sans-serif;
             margin: 0;
-            background-color: #eef2f6;
-            color: #132232;
+            background-color: #f4f8f7;
+            color: #102a27;
             display: flex;
             min-height: 100vh;
         }
@@ -27,7 +27,7 @@
         .topbar {
             background-color: #ffffff;
             padding: 14px 28px;
-            border-bottom: 1px solid #dce3ec;
+            border-bottom: 1px solid #d5e5e2;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -36,7 +36,7 @@
         .topbar h2 {
             margin: 0;
             font-size: 18px;
-            color: #132232;
+            color: #115E59;
         }
         .container {
             max-width: 1280px;
@@ -48,7 +48,8 @@
             background: #ffffff;
             border-radius: 12px;
             padding: 24px;
-            box-shadow: 0 4px 14px rgba(19, 34, 50, 0.06);
+            box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06);
+            border: 1px solid #dcebe8;
         }
         .alert-success {
             background-color: #dcfce7;
@@ -70,8 +71,8 @@
         .shoe-img-box {
             width: 100%;
             aspect-ratio: 1 / 1;
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background-color: #f6faf9;
+            border: 1px solid #dcebe8;
             border-radius: 12px;
             display: flex;
             align-items: center;
@@ -89,30 +90,30 @@
             margin: 0 0 8px;
             font-size: 22px;
             font-weight: 700;
-            color: #132232;
+            color: #102a27;
         }
         .product-sub {
             font-size: 14px;
-            color: #64748b;
+            color: #52736f;
             margin-bottom: 12px;
         }
         .product-price {
             font-size: 20px;
             font-weight: 700;
-            color: #2563eb;
+            color: #0F766E;
             margin-bottom: 6px;
         }
         .sub-price {
             font-size: 13px;
-            color: #64748b;
+            color: #52736f;
             margin-bottom: 14px;
         }
         .product-desc {
             font-size: 14px;
             line-height: 1.55;
-            color: #334155;
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
+            color: #264642;
+            background-color: #f4faf8;
+            border: 1px solid #dcebe8;
             border-radius: 8px;
             padding: 12px;
             margin-bottom: 18px;
@@ -125,7 +126,7 @@
             display: block;
             font-size: 13px;
             font-weight: 700;
-            color: #132232;
+            color: #115E59;
             margin-bottom: 8px;
         }
         .option-list {
@@ -135,27 +136,28 @@
         }
         .option-btn {
             padding: 8px 14px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             background-color: #ffffff;
-            color: #132232;
+            color: #102a27;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             transition: 0.15s;
         }
         .option-btn:hover:not(:disabled) {
-            border-color: #2563eb;
-            color: #2563eb;
+            border-color: #0F766E;
+            color: #0F766E;
+            background-color: #f4faf8;
         }
         .option-btn.active {
-            background-color: #2563eb;
-            border-color: #2563eb;
+            background-color: #0F766E;
+            border-color: #0F766E;
             color: #ffffff;
         }
         .option-btn:disabled {
-            background-color: #f1f5f9;
-            border-color: #e2e8f0;
+            background-color: #eef3f2;
+            border-color: #dce5e3;
             color: #94a3b8;
             cursor: not-allowed;
             text-decoration: line-through;
@@ -178,19 +180,93 @@
             margin-bottom: 16px;
             line-height: 1.5;
         }
-        .stock-ok { color: #15803d; }
+        .stock-ok { color: #0F766E; }
         .stock-out { color: #dc2626; }
         /* Khung form thêm & sửa biến thể cho Quản lý */
         .edit-variant-box {
             margin-top: 16px;
             padding-top: 16px;
-            border-top: 1px solid #e2e8f0;
+            border-top: 1px solid #dcebe8;
         }
         .edit-variant-title {
             font-size: 14px;
             font-weight: 700;
-            color: #132232;
+            color: #115E59;
             margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .multi-select-box {
+            background-color: #f4faf8;
+            border: 1px solid #dcebe8;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        .multi-select-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .multi-select-header label {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #115E59;
+            margin: 0;
+        }
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .btn-mini {
+            padding: 4px 9px;
+            border-radius: 6px;
+            border: 1px solid #b8d4cf;
+            background-color: #ffffff;
+            color: #115E59;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-mini:hover {
+            background-color: #ccfbf1;
+            border-color: #0F766E;
+        }
+        .chip-checkbox-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .select-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border: 1px solid #b8d4cf;
+            border-radius: 8px;
+            background-color: #ffffff;
+            color: #102a27;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+        .select-chip:has(input:checked) {
+            background-color: #ccfbf1;
+            border-color: #0F766E;
+            color: #115E59;
+        }
+        .select-chip input[type="checkbox"] {
+            accent-color: #0F766E;
+            margin: 0;
+            cursor: pointer;
         }
         .edit-variant-grid {
             display: grid;
@@ -202,18 +278,23 @@
             display: block;
             font-size: 12px;
             font-weight: 600;
-            color: #334155;
+            color: #264642;
             margin-bottom: 4px;
         }
         .edit-field input,
         .edit-field select {
             width: 100%;
             padding: 8px 10px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             font-size: 13px;
-            color: #132232;
+            color: #102a27;
             background-color: #ffffff;
+        }
+        .edit-field input:focus,
+        .edit-field select:focus {
+            outline: none;
+            border-color: #0F766E;
         }
         .color-img-row {
             display: flex;
@@ -221,8 +302,8 @@
             gap: 12px;
             margin-bottom: 12px;
             padding: 10px 12px;
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background-color: #f4faf8;
+            border: 1px solid #dcebe8;
             border-radius: 8px;
         }
         .color-img-thumb {
@@ -230,14 +311,14 @@
             height: 56px;
             object-fit: contain;
             background-color: #ffffff;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             padding: 4px;
             flex-shrink: 0;
         }
         .btn-primary {
             padding: 9px 16px;
-            background-color: #2563eb;
+            background-color: #0F766E;
             color: #ffffff;
             border: none;
             border-radius: 8px;
@@ -246,7 +327,7 @@
             font-size: 13px;
         }
         .btn-primary:hover:not(:disabled) {
-            background-color: #1d4ed8;
+            background-color: #115E59;
         }
         .btn-primary:disabled {
             background-color: #94a3b8;
@@ -254,9 +335,9 @@
         }
         .btn-secondary {
             padding: 8px 14px;
-            background-color: #e2e8f0;
-            color: #132232;
-            border: none;
+            background-color: #e6f2ef;
+            color: #115E59;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
@@ -264,9 +345,12 @@
             text-decoration: none;
             display: inline-block;
         }
+        .btn-secondary:hover {
+            background-color: #d2eae4;
+        }
         .empty-box {
             text-align: center;
-            color: #64748b;
+            color: #52736f;
             padding: 28px;
         }
         @media (max-width: 860px) {
@@ -287,7 +371,12 @@
     <div class="container">
         <div class="card-box">
             <c:if test="${param.added == '1'}">
-                <div class="alert-success">Thêm biến thể sản phẩm chi tiết thành công!</div>
+                <div class="alert-success">
+                    Thêm biến thể sản phẩm chi tiết thành công!
+                    <c:if test="${not empty param.addedCount and param.addedCount != '0'}">
+                        (Đã tạo ${param.addedCount} biến thể)
+                    </c:if>
+                </div>
             </c:if>
             <c:if test="${param.updated == '1'}">
                 <div class="alert-success">Cập nhật biến thể sản phẩm thành công!</div>
@@ -326,41 +415,73 @@
                                 <div class="option-list" id="colorList"></div>
                             </div>
                             <div class="stock-info" id="stockStatus"></div>
+
                             <c:if test="${isQuanLy}">
-                                <form action="${pageContext.request.contextPath}/SanPhamChiTiet" method="POST" enctype="multipart/form-data" id="addVariantForm" class="edit-variant-box">
+                                <form action="${pageContext.request.contextPath}/SanPhamChiTiet" method="POST" enctype="multipart/form-data" id="addVariantForm" class="edit-variant-box" onsubmit="return validateMultiAddForm();">
                                     <input type="hidden" name="action" value="add">
                                     <input type="hidden" name="maSP" value="${sanPhamChon.maSP}">
                                     <input type="hidden" name="anhMau" id="addAnhMauHidden" value="">
                                     <div class="edit-variant-title">
-                                        Thêm Biến Thể Mới (#${sanPhamChon.maSP})
+                                        <span>Thêm Nhiều Biến Thể Nhanh (#${sanPhamChon.maSP})</span>
+                                        <span id="comboSummaryLabel" style="font-size:12px;color:#0F766E;">0 màu × 0 size = 0 biến thể</span>
                                     </div>
+
+                                    <div class="multi-select-box">
+                                        <div class="multi-select-header">
+                                            <label>Chọn 1 hoặc nhiều Màu sắc:</label>
+                                            <div class="quick-actions">
+                                                <button type="button" class="btn-mini" onclick="toggleAllColors(true)">Chọn tất cả màu</button>
+                                                <button type="button" class="btn-mini" onclick="toggleAllColors(false)">Bỏ chọn màu</button>
+                                            </div>
+                                        </div>
+                                        <div class="chip-checkbox-grid" id="addColorCheckboxGroup">
+                                            <c:forEach items="${listMauSac}" var="ms">
+                                                <label class="select-chip">
+                                                    <input type="checkbox"
+                                                           name="maMau"
+                                                           value="${ms.maMau}"
+                                                           data-color-name="${fn:escapeXml(fn:trim(ms.tenMau))}"
+                                                           onchange="handleMultiColorChange()">
+                                                    <span>${ms.tenMau}</span>
+                                                </label>
+                                            </c:forEach>
+                                        </div>
+                                    </div>
+
+                                    <div class="multi-select-box">
+                                        <div class="multi-select-header">
+                                            <label>Chọn 1 hoặc nhiều Size:</label>
+                                            <div class="quick-actions">
+                                                <button type="button" class="btn-mini" onclick="selectCommonSizes()">Size 39–43</button>
+                                                <button type="button" class="btn-mini" onclick="toggleAllSizes(true)">Chọn tất cả size</button>
+                                                <button type="button" class="btn-mini" onclick="toggleAllSizes(false)">Bỏ chọn size</button>
+                                            </div>
+                                        </div>
+                                        <div class="chip-checkbox-grid" id="addSizeCheckboxGroup">
+                                            <c:forEach items="${listSize}" var="sz">
+                                                <label class="select-chip">
+                                                    <input type="checkbox"
+                                                           name="maSize"
+                                                           value="${sz.maSize}"
+                                                           data-size-label="${fn:escapeXml(fn:trim(sz.tenSize))}"
+                                                           onchange="updateComboSummary()">
+                                                    <span>Size ${sz.tenSize}</span>
+                                                </label>
+                                            </c:forEach>
+                                        </div>
+                                    </div>
+
                                     <div class="edit-variant-grid">
                                         <div class="edit-field">
-                                            <label for="addMaSize">Size</label>
-                                            <select name="maSize" id="addMaSize" required>
-                                                <c:forEach items="${listSize}" var="sz">
-                                                    <option value="${sz.maSize}">Size ${sz.tenSize}</option>
-                                                </c:forEach>
-                                            </select>
-                                        </div>
-                                        <div class="edit-field">
-                                            <label for="addMaMau">Màu sắc</label>
-                                            <select name="maMau" id="addMaMau" onchange="syncFormColorPreview('add')" required>
-                                                <c:forEach items="${listMauSac}" var="ms">
-                                                    <option value="${ms.maMau}">${ms.tenMau}</option>
-                                                </c:forEach>
-                                            </select>
-                                        </div>
-                                        <div class="edit-field">
-                                            <label for="addGiaBan">Giá bán (₫)</label>
+                                            <label for="addGiaBan">Giá bán chung (₫)</label>
                                             <input type="number" name="giaBan" id="addGiaBan" min="0" step="any" required>
                                         </div>
                                         <div class="edit-field">
-                                            <label for="addGiaNhap">Giá nhập (₫)</label>
+                                            <label for="addGiaNhap">Giá nhập chung (₫)</label>
                                             <input type="number" name="giaNhap" id="addGiaNhap" min="0" step="any" required>
                                         </div>
                                         <div class="edit-field">
-                                            <label for="addSoLuongTon">Tồn kho</label>
+                                            <label for="addSoLuongTon">Tồn kho mỗi biến thể</label>
                                             <input type="number" name="soLuongTon" id="addSoLuongTon" min="0" required>
                                         </div>
                                         <div class="edit-field">
@@ -372,6 +493,7 @@
                                             </select>
                                         </div>
                                     </div>
+
                                     <div class="color-img-row">
                                         <img id="addColorPreview"
                                              src="${pageContext.request.contextPath}/img/${not empty sanPhamChon.anh ? sanPhamChon.anh : 'AH9.png'}"
@@ -379,17 +501,18 @@
                                              class="color-img-thumb"
                                              onerror="this.src='${pageContext.request.contextPath}/img/AH9.png';">
                                         <div style="flex:1; min-width:180px;">
-                                            <label for="addAnhMauFile" style="display:block;font-size:12px;font-weight:700;color:#132232;margin-bottom:4px;">
-                                                Ảnh theo màu
+                                            <label for="addAnhMauFile" style="display:block;font-size:12px;font-weight:700;color:#115E59;margin-bottom:4px;">
+                                                Ảnh theo màu (<span id="addPreviewColorName">-</span>)
                                             </label>
                                             <input type="file" name="anhMauFile" id="addAnhMauFile" accept="image/*" onchange="handleColorFileSelect('add', this)" style="font-size:12px;">
-                                            <small id="addColorImgName" style="display:block;color:#64748b;margin-top:3px;">
+                                            <small id="addColorImgName" style="display:block;color:#52736f;margin-top:3px;">
                                                 Tự động theo màu hoặc chọn tệp ảnh riêng cho màu này
                                             </small>
                                         </div>
                                     </div>
-                                    <button type="submit" class="btn-primary">Thêm biến thể</button>
+                                    <button type="submit" id="btnAddMultiVariant" class="btn-primary">Lưu các biến thể đã chọn</button>
                                 </form>
+
                                 <form action="${pageContext.request.contextPath}/SanPhamChiTiet" method="POST" enctype="multipart/form-data" id="editVariantForm" class="edit-variant-box">
                                     <input type="hidden" name="action" value="update">
                                     <input type="hidden" name="maSP" value="${sanPhamChon.maSP}">
@@ -443,11 +566,11 @@
                                              class="color-img-thumb"
                                              onerror="this.src='${pageContext.request.contextPath}/img/AH9.png';">
                                         <div style="flex:1; min-width:180px;">
-                                            <label for="editAnhMauFile" style="display:block;font-size:12px;font-weight:700;color:#132232;margin-bottom:4px;">
+                                            <label for="editAnhMauFile" style="display:block;font-size:12px;font-weight:700;color:#115E59;margin-bottom:4px;">
                                                 Ảnh theo màu
                                             </label>
                                             <input type="file" name="anhMauFile" id="editAnhMauFile" accept="image/*" onchange="handleColorFileSelect('edit', this)" style="font-size:12px;">
-                                            <small id="editColorImgName" style="display:block;color:#64748b;margin-top:3px;">
+                                            <small id="editColorImgName" style="display:block;color:#52736f;margin-top:3px;">
                                                 Chọn tệp ảnh để cập nhật ảnh cho màu này
                                             </small>
                                         </div>
@@ -469,7 +592,8 @@
                             "3": "41",
                             "4": "42",
                             "5": "43",
-                            "6": "44"
+                            "6": "44",
+                            "7": "45"
                         };
                         const colorNameMap = {
                             "1": "Đỏ",
@@ -540,6 +664,8 @@
                                 maSP: "${spct.sanPham.maSP}",
                                 maMau: "${spct.mauSac.maMau}",
                                 maSize: "${spct.size.maSize}",
+                                tenSizeDb: "${fn:escapeXml(fn:trim(spct.size.tenSize))}",
+                                tenMauDb: "${fn:escapeXml(fn:trim(spct.mauSac.tenMau))}",
                                 giaBan: ${spct.giaBan != null ? spct.giaBan : 0},
                                 giaNhap: ${spct.giaNhap != null ? spct.giaNhap : 0},
                                 soLuongTon: ${spct.soLuongTon != null ? spct.soLuongTon : 0},
@@ -552,12 +678,75 @@
                             </c:forEach>
                         ].map(v => {
                             const rawSize = String(v.maSize || "").trim();
-                            const tenSize = /^39|40|41|42|43|44$/.test(rawSize)
-                                ? rawSize
-                                : (sizeNameMap[rawSize] || rawSize);
-                            const tenMau = colorNameMap[String(v.maMau || "").trim()] || String(v.maMau || "").trim();
+                            const tenSize = String(v.tenSizeDb || "").trim()
+                                || sizeNameMap[rawSize]
+                                || rawSize;
+                            const rawMau = String(v.maMau || "").trim();
+                            const tenMau = String(v.tenMauDb || "").trim()
+                                || colorNameMap[rawMau]
+                                || rawMau;
                             return { ...v, tenSize, tenMau };
                         });
+
+                        function getColorCheckboxes() {
+                            return Array.from(document.querySelectorAll('#addColorCheckboxGroup input[name="maMau"]'));
+                        }
+                        function getSizeCheckboxes() {
+                            return Array.from(document.querySelectorAll('#addSizeCheckboxGroup input[name="maSize"]'));
+                        }
+                        function updateComboSummary() {
+                            const colorCount = getColorCheckboxes().filter(cb => cb.checked).length;
+                            const sizeCount = getSizeCheckboxes().filter(cb => cb.checked).length;
+                            const total = colorCount * sizeCount;
+                            const summaryEl = document.getElementById("comboSummaryLabel");
+                            const btnEl = document.getElementById("btnAddMultiVariant");
+                            if (summaryEl) {
+                                summaryEl.textContent = colorCount + " màu × " + sizeCount + " size = " + total + " biến thể";
+                            }
+                            if (btnEl) {
+                                btnEl.textContent = total > 0
+                                    ? ("Lưu " + total + " biến thể đã chọn")
+                                    : "Lưu các biến thể đã chọn";
+                            }
+                        }
+                        function handleMultiColorChange() {
+                            syncFormColorPreview("add");
+                            updateComboSummary();
+                        }
+                        function toggleAllColors(checked) {
+                            getColorCheckboxes().forEach(cb => {
+                                cb.checked = checked;
+                            });
+                            handleMultiColorChange();
+                        }
+                        function toggleAllSizes(checked) {
+                            getSizeCheckboxes().forEach(cb => {
+                                cb.checked = checked;
+                            });
+                            updateComboSummary();
+                        }
+                        function selectCommonSizes() {
+                            const common = ["39", "40", "41", "42", "43"];
+                            getSizeCheckboxes().forEach(cb => {
+                                const label = String(cb.getAttribute("data-size-label") || cb.value || "").trim();
+                                cb.checked = common.includes(label);
+                            });
+                            updateComboSummary();
+                        }
+                        function validateMultiAddForm() {
+                            const colorCount = getColorCheckboxes().filter(cb => cb.checked).length;
+                            const sizeCount = getSizeCheckboxes().filter(cb => cb.checked).length;
+                            if (colorCount === 0) {
+                                alert("Vui lòng chọn ít nhất 1 màu sắc!");
+                                return false;
+                            }
+                            if (sizeCount === 0) {
+                                alert("Vui lòng chọn ít nhất 1 size!");
+                                return false;
+                            }
+                            return true;
+                        }
+
                         const sizeListEl = document.getElementById("sizeList");
                         const colorListEl = document.getElementById("colorList");
                         const shoeImageEl = document.getElementById("shoeImage");
@@ -566,17 +755,14 @@
                         const stockStatusEl = document.getElementById("stockStatus");
                         let currentSize = null;
                         let currentColor = null;
-
                         function isOutOfStock(v) {
                             const st = (v.trangThai || "").toLowerCase();
                             return v.soLuongTon <= 0 || st.includes("hết hàng") || st.includes("het hang") || st.includes("ngừng");
                         }
-
                         function formatVND(amount) {
                             if (!amount || amount <= 0) return "Liên hệ";
                             return Number(amount).toLocaleString("vi-VN") + " ₫";
                         }
-
                         function buildUploadedColorCandidates(maMau) {
                             const id = String(maMau || "").trim();
                             if (!currentProductId || !id) return [];
@@ -587,7 +773,6 @@
                                 return "sp_" + currentProductId + "_mau_" + id + ext;
                             });
                         }
-
                         function getPresetColorFileName(maMau, tenMau, fallbackFile) {
                             const mauKeyId = String(maMau || "").trim();
                             const colorKey = String(tenMau || colorNameMap[mauKeyId] || "").toLowerCase().trim();
@@ -597,7 +782,6 @@
                             }
                             return (fallbackFile || defaultImage || "AH9.png").trim();
                         }
-
                         function setShoeImageWithFallback(candidates, index) {
                             if (!shoeImageEl) return;
                             if (index >= candidates.length) {
@@ -619,7 +803,6 @@
                                 ? item
                                 : (imgBasePath + item + "?t=" + Date.now());
                         }
-
                         function setShoeImage(srcOrVariant) {
                             if (!shoeImageEl) return;
                             if (typeof srcOrVariant === "string") {
@@ -646,20 +829,55 @@
                             if (fallbackFile && !candidates.includes(fallbackFile)) candidates.push(fallbackFile);
                             setShoeImageWithFallback(candidates, 0);
                         }
-
+                        function getSelectedAddColorInfo() {
+                            const checkedColors = getColorCheckboxes().filter(cb => cb.checked);
+                            if (checkedColors.length > 0) {
+                                const firstCb = checkedColors[0];
+                                return {
+                                    maMau: String(firstCb.value || "").trim(),
+                                    tenMau: String(firstCb.getAttribute("data-color-name") || colorNameMap[firstCb.value] || firstCb.value || "").trim()
+                                };
+                            }
+                            const firstCb = getColorCheckboxes()[0];
+                            if (firstCb) {
+                                return {
+                                    maMau: String(firstCb.value || "").trim(),
+                                    tenMau: String(firstCb.getAttribute("data-color-name") || colorNameMap[firstCb.value] || firstCb.value || "").trim()
+                                };
+                            }
+                            return { maMau: "", tenMau: "" };
+                        }
                         function syncFormColorPreview(mode) {
                             const prefix = mode === "edit" ? "edit" : "add";
-                            const mauSelect = document.getElementById(prefix + "MaMau");
+                            let maMau = "";
+                            let tenMau = "";
+                            if (prefix === "edit") {
+                                const mauSelect = document.getElementById("editMaMau");
+                                if (!mauSelect) return;
+                                maMau = String(mauSelect.value || "").trim();
+                                tenMau = mauSelect.options[mauSelect.selectedIndex]
+                                    ? mauSelect.options[mauSelect.selectedIndex].textContent.trim()
+                                    : (colorNameMap[maMau] || maMau);
+                            } else {
+                                const info = getSelectedAddColorInfo();
+                                maMau = info.maMau;
+                                tenMau = info.tenMau;
+                                const previewColorLabel = document.getElementById("addPreviewColorName");
+                                if (previewColorLabel) {
+                                    previewColorLabel.textContent = tenMau || "-";
+                                }
+                            }
+
                             const previewImg = document.getElementById(prefix + "ColorPreview");
                             const hiddenInput = document.getElementById(prefix + "AnhMauHidden");
                             const labelEl = document.getElementById(prefix + "ColorImgName");
-                            if (!mauSelect || !previewImg) return;
-                            const maMau = String(mauSelect.value || "").trim();
-                            const tenMau = colorNameMap[maMau] || (mauSelect.options[mauSelect.selectedIndex] ? mauSelect.options[mauSelect.selectedIndex].textContent.trim() : "");
+                            if (!previewImg) return;
+
                             const presetFile = getPresetColorFileName(maMau, tenMau, defaultImage);
                             const uploadedList = buildUploadedColorCandidates(maMau);
                             const displayFile = uploadedList[0] || presetFile || defaultImage || "AH9.png";
                             if (hiddenInput) hiddenInput.value = displayFile;
+
                             if (maMau && customColorImages[maMau] && customColorImages[maMau].startsWith("data:")) {
                                 previewImg.onerror = null;
                                 previewImg.src = customColorImages[maMau];
@@ -679,13 +897,13 @@
                                 }
                             }
                             if (labelEl) {
-                                labelEl.textContent = "Ảnh áp dụng cho màu " + tenMau + ": " + displayFile;
+                                labelEl.textContent = tenMau
+                                    ? ("Ảnh áp dụng cho màu " + tenMau + ": " + displayFile)
+                                    : ("Ảnh mặc định: " + displayFile);
                             }
                         }
-
                         function handleColorFileSelect(mode, fileInput) {
                             const prefix = mode === "edit" ? "edit" : "add";
-                            const mauSelect = document.getElementById(prefix + "MaMau");
                             const previewImg = document.getElementById(prefix + "ColorPreview");
                             const hiddenInput = document.getElementById(prefix + "AnhMauHidden");
                             const labelEl = document.getElementById(prefix + "ColorImgName");
@@ -694,7 +912,13 @@
                                 return;
                             }
                             const file = fileInput.files[0];
-                            const maMau = mauSelect ? String(mauSelect.value || "").trim() : "";
+                            let maMau = "";
+                            if (prefix === "edit") {
+                                const mauSelect = document.getElementById("editMaMau");
+                                maMau = mauSelect ? String(mauSelect.value || "").trim() : "";
+                            } else {
+                                maMau = getSelectedAddColorInfo().maMau;
+                            }
                             const dotIdx = file.name.lastIndexOf(".");
                             if (dotIdx >= 0 && maMau) {
                                 uploadedColorExt[maMau] = file.name.slice(dotIdx).toLowerCase();
@@ -713,7 +937,6 @@
                             };
                             reader.readAsDataURL(file);
                         }
-
                         function renderSizes() {
                             const sizes = [...new Set(variants.map(v => v.tenSize))];
                             sizeListEl.innerHTML = "";
@@ -747,7 +970,6 @@
                                 sizeListEl.appendChild(btn);
                             });
                         }
-
                         function renderColors() {
                             const colors = [...new Set(variants.map(v => v.tenMau))];
                             colorListEl.innerHTML = "";
@@ -783,7 +1005,6 @@
                                 colorListEl.appendChild(btn);
                             });
                         }
-
                         function syncEditForm(variant) {
                             const editMaSPCTEl = document.getElementById("editMaSPCT");
                             if (!editMaSPCTEl) return;
@@ -816,7 +1037,6 @@
                                 if (saveVariantBtnEl) saveVariantBtnEl.disabled = true;
                             }
                         }
-
                         function updateSelection() {
                             const exactMatch = variants.find(v => v.tenSize === currentSize && v.tenMau === currentColor) || null;
                             if (exactMatch) {
@@ -844,7 +1064,6 @@
                             }
                             syncEditForm(exactMatch);
                         }
-
                         const editTonInputEl = document.getElementById("editSoLuongTon");
                         const editTrangThaiSelectEl = document.getElementById("editTrangThai");
                         if (editTonInputEl && editTrangThaiSelectEl) {
@@ -857,7 +1076,6 @@
                                 }
                             });
                         }
-
                         const addTonInputEl = document.getElementById("addSoLuongTon");
                         const addTrangThaiSelectEl = document.getElementById("addTrangThai");
                         if (addTonInputEl && addTrangThaiSelectEl) {
@@ -870,7 +1088,6 @@
                                 }
                             });
                         }
-
                         const firstAvailable = variants.find(v => !isOutOfStock(v));
                         if (firstAvailable) {
                             currentSize = firstAvailable.tenSize;
@@ -883,6 +1100,7 @@
                         renderColors();
                         updateSelection();
                         syncFormColorPreview("add");
+                        updateComboSummary();
                     </script>
                 </c:when>
                 <c:otherwise>

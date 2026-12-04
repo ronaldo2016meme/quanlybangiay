@@ -13,8 +13,8 @@
         body {
             font-family: Arial, sans-serif;
             margin: 0;
-            background-color: #eef2f6;
-            color: #132232;
+            background-color: #f4f8f7;
+            color: #102a27;
             display: flex;
             min-height: 100vh;
         }
@@ -33,7 +33,7 @@
         .topbar {
             background-color: #ffffff;
             padding: 14px 28px;
-            border-bottom: 1px solid #dce3ec;
+            border-bottom: 1px solid #d5e5e2;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -41,7 +41,7 @@
         .topbar h2 {
             margin: 0;
             font-size: 18px;
-            color: #132232;
+            color: #115E59;
         }
         .container {
             max-width: 1320px;
@@ -53,13 +53,14 @@
             background: #ffffff;
             border-radius: 12px;
             padding: 20px;
-            box-shadow: 0 4px 14px rgba(19, 34, 50, 0.06);
+            box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06);
+            border: 1px solid #dcebe8;
             margin-bottom: 20px;
         }
         .card-box h3 {
             margin: 0 0 14px;
             font-size: 16px;
-            color: #132232;
+            color: #115E59;
         }
         .toolbar {
             display: flex;
@@ -71,14 +72,20 @@
         .toolbar input,
         .toolbar select {
             padding: 9px 12px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             font-size: 14px;
+            color: #102a27;
             background-color: #ffffff;
+        }
+        .toolbar input:focus,
+        .toolbar select:focus {
+            outline: none;
+            border-color: #0F766E;
         }
         .btn-primary {
             padding: 8px 14px;
-            background-color: #2563eb;
+            background-color: #0F766E;
             color: #ffffff;
             border: none;
             border-radius: 8px;
@@ -89,13 +96,13 @@
             display: inline-block;
         }
         .btn-primary:hover {
-            background-color: #1d4ed8;
+            background-color: #115E59;
         }
         .btn-secondary {
             padding: 7px 12px;
-            background-color: #e2e8f0;
-            color: #132232;
-            border: none;
+            background-color: #e6f2ef;
+            color: #115E59;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
@@ -104,7 +111,7 @@
             display: inline-block;
         }
         .btn-secondary:hover {
-            background-color: #cbd5e1;
+            background-color: #d2eae4;
         }
         .table-wrap {
             overflow-x: auto;
@@ -117,27 +124,27 @@
         th, td {
             padding: 12px;
             text-align: left;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #dcebe8;
         }
         thead th {
-            background-color: #132232;
+            background-color: #115E59;
             color: #ffffff;
             font-weight: 600;
             white-space: nowrap;
         }
         tbody tr:hover {
-            background-color: #f8fafc;
+            background-color: #f4faf8;
         }
         .empty-row {
             text-align: center;
-            color: #64748b;
+            color: #52736f;
             padding: 28px !important;
         }
         .modal-backdrop {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.55);
+            background: rgba(16, 42, 39, 0.55);
             z-index: 1000;
             align-items: center;
             justify-content: center;
@@ -151,7 +158,8 @@
             width: 100%;
             border-radius: 12px;
             padding: 20px 22px;
-            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+            box-shadow: 0 12px 32px rgba(17, 94, 89, 0.22);
+            border: 1px solid #dcebe8;
         }
         .modal-card-lg {
             max-width: 900px;
@@ -164,20 +172,20 @@
             align-items: flex-start;
             margin-bottom: 14px;
             padding-bottom: 12px;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #dcebe8;
             gap: 12px;
         }
         .modal-header h4 {
             margin: 0;
             font-size: 16px;
-            color: #132232;
+            color: #115E59;
         }
         .detail-meta-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
             gap: 10px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background: #f4faf8;
+            border: 1px solid #dcebe8;
             border-radius: 10px;
             padding: 12px 14px;
             margin-bottom: 14px;
@@ -185,12 +193,12 @@
         }
         .detail-meta-item span {
             display: block;
-            color: #64748b;
+            color: #52736f;
             font-size: 12px;
             margin-bottom: 2px;
         }
         .detail-meta-item strong {
-            color: #132232;
+            color: #102a27;
             font-size: 14px;
         }
     </style>

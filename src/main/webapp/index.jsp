@@ -29,12 +29,12 @@
     <meta charset="UTF-8">
     <title>Trang Chủ - Quản Lý Bán Giày</title>
     <style>
-        * { box-sizing: border-box; } /* Tính cả viền và padding cho khung không bị lệch */
+        *, *::before, *::after { box-sizing: border-box; } /* Tính cả viền và padding cho khung không bị lệch */
         body {
             font-family: Arial, sans-serif;
             margin: 0;
-            background-color: #eef2f6;
-            color: #132232;
+            background-color: #f4f8f7;
+            color: #102a27;
             display: flex;
             min-height: 100vh;
         }
@@ -43,11 +43,12 @@
             flex: 1;
             display: flex;
             flex-direction: column;
+            min-width: 0;
         }
         .topbar {
             background-color: #ffffff;
             padding: 14px 28px;
-            border-bottom: 1px solid #dce3ec;
+            border-bottom: 1px solid #d5e5e2;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -55,7 +56,7 @@
         .topbar h2 {
             margin: 0;
             font-size: 18px;
-            color: #132232;
+            color: #115E59;
         }
         .container {
             max-width: 1200px;
@@ -75,42 +76,44 @@
             background: #ffffff;
             border-radius: 12px;
             padding: 18px 20px;
-            box-shadow: 0 4px 14px rgba(19, 34, 50, 0.06);
-            border-top: 4px solid #2563eb;
+            box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06);
+            border: 1px solid #dcebe8;
+            border-top: 4px solid #0F766E;
         }
         .stat-label {
             font-size: 13px;
-            color: #64748b;
+            color: #52736f;
             margin-bottom: 8px;
         }
         .stat-value {
             font-size: 22px;
             font-weight: 800;
-            color: #132232;
+            color: #115E59;
         }
         .stat-sub {
             font-size: 12px;
-            color: #2563eb;
+            color: #0F766E;
             margin-top: 6px;
         }
         .panel-box {
             background: #ffffff;
             border-radius: 12px;
             padding: 20px;
-            box-shadow: 0 4px 14px rgba(19, 34, 50, 0.06);
+            box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06);
+            border: 1px solid #dcebe8;
             margin-bottom: 20px;
         }
         .panel-box h3 {
             margin: 0 0 12px;
             font-size: 16px;
-            color: #132232;
+            color: #115E59;
         }
         .alert-deny {
             background: #ffffff;
             border-left: 4px solid #dc2626;
             padding: 20px;
             border-radius: 12px;
-            box-shadow: 0 4px 14px rgba(19, 34, 50, 0.06);
+            box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06);
             color: #991b1b;
             font-weight: 600;
         }
@@ -120,7 +123,8 @@
             background: #ffffff;
             padding: 16px;
             border-radius: 12px;
-            box-shadow: 0 4px 14px rgba(19, 34, 50, 0.06);
+            box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06);
+            border: 1px solid #dcebe8;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -130,14 +134,19 @@
         }
         .toolbar input, .toolbar select {
             padding: 9px 12px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             font-size: 14px;
-            color: #132232;
+            color: #102a27;
+            background-color: #ffffff;
+        }
+        .toolbar input:focus, .toolbar select:focus {
+            outline: none;
+            border-color: #0F766E;
         }
         .btn-primary {
             padding: 9px 16px;
-            background-color: #2563eb;
+            background-color: #0F766E;
             color: #ffffff;
             border: none;
             border-radius: 8px;
@@ -147,7 +156,7 @@
             text-decoration: none;
         }
         .btn-primary:hover {
-            background-color: #1d4ed8;
+            background-color: #115E59;
         }
         .grid {
             display: grid;
@@ -158,7 +167,8 @@
             background: #ffffff;
             border-radius: 12px;
             padding: 18px;
-            box-shadow: 0 4px 14px rgba(19, 34, 50, 0.06);
+            box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06);
+            border: 1px solid #dcebe8;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -167,24 +177,24 @@
             font-size: 16px;
             font-weight: bold;
             margin: 0 0 8px;
-            color: #132232;
+            color: #102a27;
         }
         .product-meta {
             font-size: 13px;
-            color: #64748b;
+            color: #52736f;
             margin-bottom: 12px;
             line-height: 1.5;
         }
         .price {
             font-size: 17px;
             font-weight: bold;
-            color: #2563eb;
+            color: #0F766E;
             margin-bottom: 12px;
         }
         .btn-buy {
             display: block;
             text-align: center;
-            background-color: #2563eb;
+            background-color: #0F766E;
             color: #ffffff;
             text-decoration: none;
             padding: 10px;
@@ -193,15 +203,16 @@
             font-size: 14px;
         }
         .btn-buy:hover {
-            background-color: #1d4ed8;
+            background-color: #115E59;
         }
         .empty-box {
             background: #ffffff;
             padding: 36px;
             border-radius: 12px;
+            border: 1px solid #dcebe8;
             text-align: center;
-            color: #64748b;
-            box-shadow: 0 4px 14px rgba(19, 34, 50, 0.06);
+            color: #52736f;
+            box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06);
         }
     </style>
 </head>

@@ -8,12 +8,12 @@
     <meta charset="UTF-8">
     <title>Quản Lý Danh Mục Sản Phẩm - AH9 Shoes</title>
     <style>
-        * { box-sizing: border-box; } /* Tính gọn viền và padding vào kích thước thẻ */
+        *, *::before, *::after { box-sizing: border-box; } /* Tính gọn viền và padding vào kích thước thẻ */
         body {
             font-family: Arial, sans-serif;
             margin: 0;
-            background-color: #eef2f6; /* Màu nền xám xanh nhạt */
-            color: #132232;
+            background-color: #f4f8f7; /* Màu nền xanh ngọc nhạt */
+            color: #102a27;
             display: flex; /* Chia 2 cột: menu trái và nội dung phải */
             min-height: 100vh;
         }
@@ -28,7 +28,7 @@
         .topbar {
             background-color: #ffffff;
             padding: 14px 28px;
-            border-bottom: 1px solid #dce3ec;
+            border-bottom: 1px solid #d5e5e2;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -36,7 +36,7 @@
         .topbar h2 {
             margin: 0;
             font-size: 18px;
-            color: #132232;
+            color: #115E59;
         }
         .container {
             max-width: 1200px;
@@ -50,13 +50,14 @@
             background: #ffffff;
             border-radius: 12px;
             padding: 20px;
-            box-shadow: 0 4px 14px rgba(19, 34, 50, 0.06);
+            box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06);
+            border: 1px solid #dcebe8;
             margin-bottom: 20px;
         }
         .card-box h3 {
             margin: 0 0 14px;
             font-size: 16px;
-            color: #132232;
+            color: #115E59;
         }
         .form-grid {
             display: grid;
@@ -69,15 +70,20 @@
             font-size: 13px;
             font-weight: 600;
             margin-bottom: 6px;
-            color: #334155;
+            color: #264642;
         }
         .form-group input {
             width: 100%;
             padding: 9px 12px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             font-size: 14px;
-            color: #132232;
+            color: #102a27;
+            background-color: #ffffff;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #0F766E;
         }
         .toolbar {
             display: flex;
@@ -88,14 +94,20 @@
         }
         .toolbar input {
             padding: 9px 12px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             font-size: 14px;
             min-width: 240px;
+            color: #102a27;
+            background-color: #ffffff;
+        }
+        .toolbar input:focus {
+            outline: none;
+            border-color: #0F766E;
         }
         .btn-primary {
             padding: 9px 16px;
-            background-color: #2563eb; /* Nút xanh dương chủ đạo */
+            background-color: #0F766E; /* Nút xanh ngọc chủ đạo */
             color: #ffffff;
             border: none;
             border-radius: 8px;
@@ -106,19 +118,22 @@
             display: inline-block;
         }
         .btn-primary:hover {
-            background-color: #1d4ed8;
+            background-color: #115E59;
         }
         .btn-secondary {
             padding: 9px 14px;
-            background-color: #e2e8f0;
-            color: #132232;
-            border: none;
+            background-color: #e6f2ef;
+            color: #115E59;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
             font-size: 14px;
             text-decoration: none;
             display: inline-block;
+        }
+        .btn-secondary:hover {
+            background-color: #d2eae4;
         }
         .btn-action {
             padding: 6px 10px;
@@ -130,8 +145,11 @@
             display: inline-block;
         }
         .btn-edit {
-            background-color: #dbeafe;
-            color: #1d4ed8;
+            background-color: #ccfbf1;
+            color: #115E59;
+        }
+        .btn-edit:hover {
+            background-color: #99f6e4;
         }
 
         /* Bảng danh sách danh mục */
@@ -146,19 +164,19 @@
         th, td {
             padding: 12px 14px;
             text-align: left;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #dcebe8;
         }
         thead th {
-            background-color: #132232; /* Header bảng cùng tông xanh đen với sidebar */
+            background-color: #115E59; /* Header bảng cùng tông xanh ngọc với sidebar */
             color: #ffffff;
             font-weight: 600;
         }
         tbody tr:hover {
-            background-color: #f8fafc;
+            background-color: #f4faf8;
         }
         .empty-row {
             text-align: center;
-            color: #64748b;
+            color: #52736f;
             padding: 28px !important;
         }
     </style>

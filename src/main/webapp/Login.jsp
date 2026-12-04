@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <style>
         body {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            background: linear-gradient(135deg, #115E59 0%, #0F766E 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -30,7 +30,7 @@
             max-width: 420px;
             background: #ffffff;
             border-radius: 16px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 15px 35px rgba(17, 94, 89, 0.28);
             padding: 2.25rem;
         }
         .brand-logo {
@@ -41,13 +41,21 @@
             margin: 0 auto 0.75rem;
         }
         .btn-login {
-            background-color: #2563eb;
+            background-color: #0F766E;
             border: none;
             padding: 0.75rem;
             font-weight: 600;
+            color: #ffffff;
         }
         .btn-login:hover {
-            background-color: #1d4ed8;
+            background-color: #115E59;
+            color: #ffffff;
+        }
+        .btn-login:focus,
+        .btn-login:active {
+            background-color: #0d4b47 !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.28) !important;
         }
     </style>
 </head>

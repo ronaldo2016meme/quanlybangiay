@@ -8,12 +8,12 @@
     <meta charset="UTF-8">
     <title>Quản Lý Nhân Viên - AH9 Shoes</title>
     <style>
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
         body {
             font-family: Arial, sans-serif;
             margin: 0;
-            background-color: #eef2f6;
-            color: #132232;
+            background-color: #f4f8f7;
+            color: #102a27;
             display: flex;
             min-height: 100vh;
         }
@@ -26,7 +26,7 @@
         .topbar {
             background-color: #ffffff;
             padding: 14px 28px;
-            border-bottom: 1px solid #dce3ec;
+            border-bottom: 1px solid #d5e5e2;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -34,7 +34,7 @@
         .topbar h2 {
             margin: 0;
             font-size: 18px;
-            color: #132232;
+            color: #115E59;
         }
         .container {
             max-width: 1280px;
@@ -46,13 +46,14 @@
             background: #ffffff;
             border-radius: 12px;
             padding: 20px;
-            box-shadow: 0 4px 14px rgba(19, 34, 50, 0.06);
+            box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06);
+            border: 1px solid #dcebe8;
             margin-bottom: 20px;
         }
         .card-box h3 {
             margin: 0;
             font-size: 16px;
-            color: #132232;
+            color: #115E59;
         }
         .form-grid {
             display: grid;
@@ -65,16 +66,20 @@
             font-size: 13px;
             font-weight: 600;
             margin-bottom: 6px;
-            color: #334155;
+            color: #264642;
         }
         .form-group input, .form-group select {
             width: 100%;
             padding: 9px 12px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             font-size: 14px;
-            color: #132232;
+            color: #102a27;
             background: #ffffff;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #0F766E;
         }
         .toolbar {
             display: flex;
@@ -85,14 +90,20 @@
         }
         .toolbar input {
             padding: 9px 12px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             font-size: 14px;
             min-width: 240px;
+            color: #102a27;
+            background: #ffffff;
+        }
+        .toolbar input:focus {
+            outline: none;
+            border-color: #0F766E;
         }
         .btn-primary {
             padding: 9px 16px;
-            background-color: #2563eb;
+            background-color: #0F766E;
             color: #ffffff;
             border: none;
             border-radius: 8px;
@@ -103,13 +114,13 @@
             display: inline-block;
         }
         .btn-primary:hover {
-            background-color: #1d4ed8;
+            background-color: #115E59;
         }
         .btn-secondary {
             padding: 9px 14px;
-            background-color: #e2e8f0;
-            color: #132232;
-            border: none;
+            background-color: #e6f2ef;
+            color: #115E59;
+            border: 1px solid #b8d4cf;
             border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
@@ -118,7 +129,7 @@
             display: inline-block;
         }
         .btn-secondary:hover {
-            background-color: #cbd5e1;
+            background-color: #d2eae4;
         }
         .btn-action {
             padding: 6px 10px;
@@ -127,13 +138,13 @@
             font-weight: bold;
             text-decoration: none;
             display: inline-block;
-            background-color: #dbeafe;
-            color: #1d4ed8;
+            background-color: #ccfbf1;
+            color: #115E59;
             border: none;
             cursor: pointer;
         }
         .btn-action:hover {
-            background-color: #bfdbfe;
+            background-color: #99f6e4;
         }
         .table-wrap {
             overflow-x: auto;
@@ -146,20 +157,20 @@
         th, td {
             padding: 11px 12px;
             text-align: left;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #dcebe8;
             white-space: nowrap;
         }
         thead th {
-            background-color: #132232;
+            background-color: #115E59;
             color: #ffffff;
             font-weight: 600;
         }
         tbody tr:hover {
-            background-color: #f8fafc;
+            background-color: #f4faf8;
         }
         .empty-row {
             text-align: center;
-            color: #64748b;
+            color: #52736f;
             padding: 28px !important;
         }
 
@@ -168,7 +179,7 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(19, 34, 50, 0.55);
+            background: rgba(16, 42, 39, 0.55);
             z-index: 1000;
             align-items: center;
             justify-content: center;
@@ -184,12 +195,12 @@
             max-width: 820px;
             max-height: 90vh;
             overflow-y: auto;
-            box-shadow: 0 20px 45px rgba(19, 34, 50, 0.28);
-            border: 1px solid #e2e8f0;
+            box-shadow: 0 20px 45px rgba(17, 94, 89, 0.25);
+            border: 1px solid #dcebe8;
         }
         .modal-header {
             padding: 16px 20px;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #dcebe8;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -197,19 +208,19 @@
         .modal-header h3 {
             margin: 0;
             font-size: 16px;
-            color: #132232;
+            color: #115E59;
         }
         .modal-close {
             background: transparent;
             border: none;
             font-size: 22px;
             line-height: 1;
-            color: #64748b;
+            color: #52736f;
             cursor: pointer;
             padding: 2px 6px;
         }
         .modal-close:hover {
-            color: #132232;
+            color: #102a27;
         }
         .modal-body {
             padding: 20px;
@@ -219,7 +230,7 @@
             justify-content: flex-end;
             gap: 10px;
             padding-top: 10px;
-            border-top: 1px solid #e2e8f0;
+            border-top: 1px solid #dcebe8;
         }
     </style>
 </head>
