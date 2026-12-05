@@ -163,7 +163,7 @@
             font-size: 12px;
         }
         .btn-primary:hover:not(:disabled) { background-color: #115E59; }
-        .btn-primary:disabled { background-color: #99b8b4; cursor: not-allowed; }
+        .btn-primary:disabled { background-color: #99b8b4; cursor: not-allowed; opacity: 0.65; }
         .btn-danger {
             padding: 5px 10px;
             background-color: #dc2626;
@@ -423,7 +423,6 @@
                             <h4>Hóa Đơn Bán Hàng #${maHoaDonVuaBan}</h4>
                             <button type="button" class="btn-close-modal" onclick="closeInvoicePopup()">Đóng</button>
                         </div>
-
                         <div id="receiptPrintArea">
                             <div class="receipt-header">
                                 <h3>AH9 SHOES</h3>
@@ -486,7 +485,6 @@
                                 </c:if>
                             </div>
                         </div>
-
                         <div class="receipt-actions">
                             <button type="button" class="btn-close-modal" onclick="closeInvoicePopup()">Đóng</button>
                             <button type="button" class="btn-print" onclick="inHoaDon()">In hóa đơn / Lưu PDF</button>
@@ -502,6 +500,7 @@
                     <c:when test="${param.error == 'kh'}">Không tìm thấy khách hàng với số điện thoại vừa nhập!</c:when>
                     <c:when test="${param.error == 'voucher'}">Mã giảm giá không tồn tại, đã hết hạn, hết lượt hoặc không áp dụng cho khách hàng này!</c:when>
                     <c:when test="${param.error == 'tienkhach'}">Vui lòng nhập tiền khách đưa đủ hoặc lớn hơn tổng tiền thanh toán!</c:when>
+                    <c:when test="${param.error == 'chuyenkhoan'}">Vui lòng quét mã QR và xác nhận chuyển khoản thành công trước khi thanh toán!</c:when>
                     <c:otherwise>Thanh toán thất bại (kiểm tra lại tồn kho, SĐT khách hàng, mã giảm giá hoặc dữ liệu hóa đơn).</c:otherwise>
                 </c:choose>
             </div>
@@ -630,6 +629,7 @@
                 <form action="${pageContext.request.contextPath}/BanHang" method="POST" onsubmit="return validateCheckoutForm();" style="margin-top:14px;">
                     <input type="hidden" name="action" value="checkout">
                     <input type="hidden" id="maKhInput" name="maKH" value="">
+                    <input type="hidden" id="chuyenKhoanThanhCongInput" name="chuyenKhoanThanhCong" value="false">
                     <div style="margin-bottom:10px;">
                         <label for="sdtKhInput" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">SĐT khách hàng (tùy chọn)</label>
                         <div class="sdt-combobox" id="sdtCombobox">
@@ -697,7 +697,7 @@
                         </select>
                     </div>
                     <div id="qrPaymentBox" class="qr-box">
-                        <div style="font-size:12px;font-weight:700;color:#1e40af;margin-bottom:8px;">Quét mã QR chuyển khoản</div>
+                        <div style="font-size:12px;font-weight:700;color:#115E59;margin-bottom:8px;">Quét mã QR chuyển khoản</div>
                         <img id="qrCodeImg"
                              src=""
                              alt="Mã QR chuyển khoản"
@@ -705,8 +705,22 @@
                         <div id="qrFallbackText" style="display:none;font-size:12px;color:#991b1b;margin-top:6px;">
                             Không tải được ảnh QR. Kiểm tra lại kết nối hoặc cấu hình tài khoản ngân hàng.
                         </div>
-                        <div id="qrAmountText" style="font-size:12px;color:#132232;margin-top:8px;font-weight:600;"></div>
-                        <div id="qrContentText" style="font-size:11px;color:#475569;margin-top:2px;"></div>
+                        <div id="qrAmountText" style="font-size:12px;color:#102a27;margin-top:8px;font-weight:600;"></div>
+                        <div id="qrContentText" style="font-size:11px;color:#52736f;margin-top:2px;"></div>
+
+                        <div id="qrTransferStatus"
+                             style="margin-top:10px;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">
+                            Trạng thái: Chờ quét mã và xác nhận chuyển khoản...
+                        </div>
+
+                        <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+                            <button type="button" id="btnConfirmTransfer" class="btn-primary" onclick="confirmTransferSuccess()">
+                                Xác nhận đã chuyển thành công
+                            </button>
+                            <button type="button" id="btnResetTransfer" class="btn-close-modal" onclick="resetTransferConfirmation()">
+                                Đặt lại
+                            </button>
+                        </div>
                     </div>
                     <div class="summary-box">
                         <div class="summary-line">
@@ -719,7 +733,7 @@
                         </div>
                         <div class="total-row">
                             <span>Tổng tiền:</span>
-                            <span id="tongThanhToanText" style="color:#2563eb;">
+                            <span id="tongThanhToanText" style="color:#0F766E;">
                                 <fmt:formatNumber value="${not empty tongThanhToan ? tongThanhToan : tongTien}" type="number" groupingUsed="true"/>₫
                             </span>
                         </div>
@@ -735,7 +749,7 @@
                             </div>
                             <div class="summary-line" style="margin-bottom:0;">
                                 <span>Tiền thừa:</span>
-                                <strong id="tienThuaText" style="color:#1d4ed8;">0₫</strong>
+                                <strong id="tienThuaText" style="color:#0F766E;">0₫</strong>
                             </div>
                         </div>
                     </div>
@@ -747,12 +761,11 @@
         </div>
     </div>
 </div>
-
 <script>
     const ctxPath = "${pageContext.request.contextPath}";
     const QR_CONFIG = {
         bankId: "MB",
-        accountNo: "0123456789",
+        accountNo: "16605102009",
         accountName: "AH9 SHOES",
         template: "compact2"
     };
@@ -917,6 +930,9 @@
     const rawTamTinh = Number("${not empty tongTien ? tongTien : 0}") || 0;
     let currentThanhToan = rawTamTinh;
     let lastMatchedSdt = "";
+    let isTransferConfirmed = false;
+    let lastQrAmount = null;
+
     function normalizePhone(raw) {
         return String(raw || "").replace(/\D+/g, "").trim();
     }
@@ -1013,7 +1029,7 @@
             tienThuaEl.style.color = "#b91c1c";
             tienThuaEl.textContent = "Thiếu " + formatVnd(canTra - khachDua);
         } else {
-            tienThuaEl.style.color = "#1d4ed8";
+            tienThuaEl.style.color = "#0F766E";
             tienThuaEl.textContent = formatVnd(khachDua > 0 ? khachDua - canTra : 0);
         }
     }
@@ -1099,6 +1115,52 @@
             + "&addInfo=" + addInfo
             + "&accountName=" + accName;
     }
+    function syncTransferHiddenField() {
+        const hiddenEl = document.getElementById("chuyenKhoanThanhCongInput");
+        if (hiddenEl) {
+            hiddenEl.value = isTransferConfirmed ? "true" : "false";
+        }
+    }
+    function updateCheckoutButtonAvailability() {
+        const btn = document.getElementById("btnCheckout");
+        const ptttEl = document.getElementById("phuongThucSelect");
+        if (!btn) return;
+        if (CART_ITEM_COUNT <= 0) {
+            btn.disabled = true;
+            return;
+        }
+        const isTransfer = ptttEl && ptttEl.value === "Chuyển khoản";
+        btn.disabled = isTransfer ? !isTransferConfirmed : false;
+    }
+    function renderTransferStatusUi() {
+        const statusEl = document.getElementById("qrTransferStatus");
+        if (!statusEl) return;
+        if (isTransferConfirmed) {
+            statusEl.style.background = "#dcfce7";
+            statusEl.style.color = "#166534";
+            statusEl.style.borderColor = "#86efac";
+            statusEl.textContent = "Chuyển khoản thành công! Bạn có thể bấm nút Thanh toán.";
+        } else {
+            statusEl.style.background = "#fef3c7";
+            statusEl.style.color = "#92400e";
+            statusEl.style.borderColor = "#fcd34d";
+            statusEl.textContent = "Trạng thái: Chờ quét mã và xác nhận chuyển khoản...";
+        }
+    }
+    function confirmTransferSuccess() {
+        const ptttEl = document.getElementById("phuongThucSelect");
+        if (!ptttEl || ptttEl.value !== "Chuyển khoản") return;
+        isTransferConfirmed = true;
+        syncTransferHiddenField();
+        renderTransferStatusUi();
+        updateCheckoutButtonAvailability();
+    }
+    function resetTransferConfirmation() {
+        isTransferConfirmed = false;
+        syncTransferHiddenField();
+        renderTransferStatusUi();
+        updateCheckoutButtonAvailability();
+    }
     function toggleQrBox() {
         const selectEl = document.getElementById("phuongThucSelect");
         const qrBox = document.getElementById("qrPaymentBox");
@@ -1111,6 +1173,10 @@
         qrBox.style.display = isTransfer ? "block" : "none";
         if (isTransfer) {
             const amountInt = Math.max(0, Math.round(Number(currentThanhToan) || 0));
+            if (lastQrAmount !== null && lastQrAmount !== amountInt) {
+                isTransferConfirmed = false;
+            }
+            lastQrAmount = amountInt;
             if (qrImg) {
                 if (qrFallback) qrFallback.style.display = "none";
                 qrImg.style.display = "inline-block";
@@ -1122,8 +1188,15 @@
             if (qrContentText) {
                 qrContentText.textContent = "Nội dung: AH9 SHOES " + amountInt;
             }
+            syncTransferHiddenField();
+            renderTransferStatusUi();
+        } else {
+            isTransferConfirmed = false;
+            lastQrAmount = null;
+            syncTransferHiddenField();
         }
         updateTienThua();
+        updateCheckoutButtonAvailability();
     }
     function applyVoucher() {
         const selectEl = document.getElementById("maGiamGiaSelect");
@@ -1210,9 +1283,15 @@
             return false;
         }
         applyVoucher();
+        syncTransferHiddenField();
         const ptttEl = document.getElementById("phuongThucSelect");
-        const khachDuaInput = document.getElementById("tienKhachDuaInput");
         const isTransfer = ptttEl && ptttEl.value === "Chuyển khoản";
+        if (isTransfer && !isTransferConfirmed) {
+            alert("Vui lòng quét mã QR và xác nhận chuyển khoản thành công trước khi bấm Thanh toán.");
+            updateCheckoutButtonAvailability();
+            return false;
+        }
+        const khachDuaInput = document.getElementById("tienKhachDuaInput");
         const rawVal = khachDuaInput ? khachDuaInput.value.trim() : "";
         const khachDua = rawVal === "" ? 0 : Number(rawVal);
         if (!isTransfer && currentThanhToan > 0) {

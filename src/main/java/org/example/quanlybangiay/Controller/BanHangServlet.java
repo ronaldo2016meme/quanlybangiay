@@ -325,14 +325,6 @@ public class BanHangServlet extends HttpServlet {
             if (!maGiamGiaClean.isEmpty()) {
                 MaGiamGia voucher = banHangRepo.findMaGiamGiaByCode(maGiamGiaClean);
                 tienGiam = (voucher != null) ? banHangRepo.tinhTienGiam(voucher, tamTinh, daTungMua) : 0.0;
-                System.out.println("DEBUG voucher code=" + maGiamGiaClean
-                        + ", found=" + (voucher != null)
-                        + ", status=" + (voucher != null ? voucher.getTrangThai() : "null")
-                        + ", ton=" + (voucher != null ? voucher.getSoLuongTon() : "null")
-                        + ", pct=" + (voucher != null ? voucher.getPhanTramGiam() : "null")
-                        + ", tamTinh=" + tamTinh
-                        + ", daTungMua=" + daTungMua
-                        + ", tienGiam=" + tienGiam);
                 if (voucher == null || tienGiam <= 0) {
                     response.sendRedirect(request.getContextPath() + "/BanHang?error=voucher");
                     return;
@@ -340,6 +332,14 @@ public class BanHangServlet extends HttpServlet {
             }
 
             double giaTriDonHang = Math.max(0.0, tamTinh - tienGiam);
+            String daXacNhanCk = request.getParameter("chuyenKhoanThanhCong");
+            boolean ckThanhCong = "true".equalsIgnoreCase(daXacNhanCk != null ? daXacNhanCk.trim() : "");
+
+            if ("Chuyển khoản".equalsIgnoreCase(phuongThucClean) && giaTriDonHang > 0 && !ckThanhCong) {
+                response.sendRedirect(request.getContextPath() + "/BanHang?error=chuyenkhoan");
+                return;
+            }
+
             String rawTienKhachDua = request.getParameter("tienKhachDua");
             boolean daNhapTienKhach = rawTienKhachDua != null && !rawTienKhachDua.trim().isEmpty();
             double tienKhachDua = parseDoubleSafe(rawTienKhachDua);
