@@ -9,6 +9,10 @@
     <title>Quản Lý Sản Phẩm - AH9 Shoes</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; }
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
         body {
             font-family: Arial, sans-serif;
             margin: 0;
@@ -23,6 +27,8 @@
             display: flex;
             flex-direction: column;
             min-width: 0;
+            max-width: 100%;
+            overflow-x: hidden;
         }
         .topbar {
             background-color: #ffffff;
@@ -44,6 +50,7 @@
             width: 100%;
             margin: 24px auto;
             padding: 0 24px;
+            overflow-x: hidden;
         }
         .card-box {
             background: #ffffff;
@@ -52,6 +59,8 @@
             box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06);
             border: 1px solid #dcebe8;
             margin-bottom: 20px;
+            max-width: 100%;
+            overflow-x: hidden;
         }
         .card-box h3 {
             margin: 0;
@@ -71,18 +80,54 @@
             gap: 8px;
             flex-wrap: wrap;
         }
+        .search-form {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .search-input-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            min-width: 250px;
+            max-width: 100%;
+        }
         .toolbar input {
-            padding: 9px 12px;
+            width: 100%;
+            padding: 9px 30px 9px 12px;
             border: 1px solid #b8d4cf;
             border-radius: 8px;
             font-size: 14px;
-            min-width: 240px;
             color: #102a27;
             background-color: #ffffff;
         }
         .toolbar input:focus {
             outline: none;
             border-color: #0F766E;
+        }
+        .clear-search-btn {
+            position: absolute;
+            right: 7px;
+            width: 20px;
+            height: 20px;
+            border: none;
+            background: transparent;
+            color: #64748b;
+            font-size: 16px;
+            line-height: 1;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .clear-search-btn.show {
+            display: inline-flex;
+        }
+        .clear-search-btn:hover {
+            background: #e2e8f0;
+            color: #102a27;
         }
         .btn-primary {
             padding: 9px 16px;
@@ -124,27 +169,37 @@
             background-color: #ccfbf1;
             color: #115E59;
             margin-right: 4px;
+            margin-bottom: 2px;
             border: none;
             cursor: pointer;
         }
         .btn-action:hover {
             background-color: #99f6e4;
         }
-        /* Bảng danh sách sản phẩm */
+
+        /* Bảng danh sách sản phẩm: chỉ cuộn dọc, không cuộn ngang */
         .table-wrap {
-            overflow-x: auto;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+            border: 1px solid #dcebe8;
+            border-radius: 10px;
         }
         table {
             width: 100%;
+            max-width: 100%;
+            table-layout: fixed;
             border-collapse: collapse;
-            font-size: 14px;
+            font-size: 13px;
         }
         th, td {
-            padding: 11px 12px;
+            padding: 10px 8px;
             text-align: left;
             border-bottom: 1px solid #dcebe8;
-            white-space: nowrap;
             vertical-align: middle;
+            white-space: normal;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
         }
         thead th {
             background-color: #115E59;
@@ -154,6 +209,14 @@
         tbody tr:hover {
             background-color: #f4faf8;
         }
+        .col-ma { width: 64px; }
+        .col-anh { width: 66px; }
+        .col-ten { width: auto; }
+        .col-ngay { width: 105px; }
+        .col-ncc { width: 15%; }
+        .col-tt { width: 120px; }
+        .col-thao-tac { width: 120px; }
+
         .thumb-img {
             width: 44px;
             height: 44px;
@@ -168,6 +231,54 @@
             text-align: center;
             color: #52736f;
             padding: 28px !important;
+        }
+
+        /* Phân trang */
+        .pagination-bar {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid #dcebe8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .pagination-info {
+            font-size: 13px;
+            color: #52736f;
+            font-weight: 600;
+        }
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .page-btn {
+            min-width: 32px;
+            height: 32px;
+            padding: 0 10px;
+            border: 1px solid #b8d4cf;
+            background: #ffffff;
+            color: #115E59;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .page-btn:hover:not(:disabled):not(.active) {
+            background: #f0fdfa;
+            border-color: #0F766E;
+        }
+        .page-btn.active {
+            background: #0F766E;
+            color: #ffffff;
+            border-color: #0F766E;
+        }
+        .page-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
         }
 
         /* ================= POP-UP (MODAL) THÊM / SỬA SẢN PHẨM ================= */
@@ -304,8 +415,15 @@
                     <h3 style="margin-right: 8px;">Danh Sách Sản Phẩm</h3>
                     <button type="button" class="btn-primary" onclick="openAddModal()">+ Thêm sản phẩm</button>
                 </div>
-                <form action="${pageContext.request.contextPath}/SanPham" method="GET" style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <input type="text" name="keyword" value="${param.keyword}" placeholder="Tìm tên sản phẩm hoặc danh mục...">
+                <form action="${pageContext.request.contextPath}/SanPham" method="GET" id="spFilterForm" class="search-form">
+                    <div class="search-input-box">
+                        <input type="text" id="spKeywordInput" name="keyword" value="${param.keyword}"
+                               placeholder="Tìm kiếm"
+                               autocomplete="off"
+                               oninput="handleSpSearch()">
+                        <button type="button" id="spClearBtn" class="clear-search-btn ${not empty param.keyword ? 'show' : ''}"
+                                title="Xóa tìm kiếm" onclick="clearSpSearch()">×</button>
+                    </div>
                     <button type="submit" class="btn-primary">Tìm kiếm</button>
                 </form>
             </div>
@@ -313,24 +431,22 @@
                 <table>
                     <thead>
                     <tr>
-                        <th>Mã SP</th>
-                        <th>Ảnh</th>
-                        <th>Tên sản phẩm</th>
-                        <th>Mô tả</th>
-                        <th>Ngày tạo</th>
-                        <th>Ngày cập nhật</th>
-                        <th>Danh mục</th>
-                        <th>Chất liệu</th>
-                        <th>Nhà cung cấp</th>
-                        <th>Trạng thái</th>
-                        <th>Thao tác</th>
+                        <th class="col-ma">Mã SP</th>
+                        <th class="col-anh">Ảnh</th>
+                        <th class="col-ten">Tên sản phẩm</th>
+                        <th class="col-ngay">Ngày tạo</th>
+                        <th class="col-ngay">Ngày cập nhật</th>
+                        <th class="col-ncc">Nhà cung cấp</th>
+                        <th class="col-tt">Trạng thái</th>
+                        <th class="col-thao-tac">Thao tác</th>
                     </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="spTableBody">
                     <c:choose>
                         <c:when test="${not empty listSanPham}">
                             <c:forEach items="${listSanPham}" var="sp">
-                                <tr>
+                                <tr class="js-sp-row"
+                                    data-search="${fn:escapeXml(sp.maSP)} ${fn:escapeXml(sp.tenSP)} ${fn:escapeXml(sp.moTa)} ${fn:escapeXml(sp.danhMucSanPham.tenDanhMuc)} ${fn:escapeXml(sp.chatLieu.tenChatLieu)} ${fn:escapeXml(sp.nhaCungCap.tenNCC)} ${fn:escapeXml(sp.trangThai)}">
                                     <td>${sp.maSP}</td>
                                     <td>
                                         <c:if test="${not empty sp.anh}">
@@ -340,12 +456,9 @@
                                                  onerror="this.style.display='none'">
                                         </c:if>
                                     </td>
-                                    <td>${sp.tenSP}</td>
-                                    <td>${sp.moTa}</td>
+                                    <td><strong>${sp.tenSP}</strong></td>
                                     <td>${sp.ngayTao}</td>
                                     <td>${sp.ngayCapNhat}</td>
-                                    <td>${sp.danhMucSanPham.tenDanhMuc}</td>
-                                    <td>${sp.chatLieu.tenChatLieu}</td>
                                     <td>${sp.nhaCungCap.tenNCC}</td>
                                     <td>${sp.trangThai}</td>
                                     <td>
@@ -364,21 +477,29 @@
                                     </td>
                                 </tr>
                             </c:forEach>
+                            <tr id="jsSpEmptyRow" style="display:none;">
+                                <td colspan="8" class="empty-row">Không tìm thấy sản phẩm phù hợp.</td>
+                            </tr>
                         </c:when>
                         <c:otherwise>
                             <tr>
-                                <td colspan="11" class="empty-row">Chưa có dữ liệu sản phẩm.</td>
+                                <td colspan="8" class="empty-row">Chưa có dữ liệu sản phẩm.</td>
                             </tr>
                         </c:otherwise>
                     </c:choose>
                     </tbody>
                 </table>
             </div>
+
+            <div class="pagination-bar" id="spPaginationBar" style="display:none;">
+                <div class="pagination-info" id="spPaginationInfo"></div>
+                <div class="pagination-controls" id="spPaginationControls"></div>
+            </div>
         </div>
     </div>
 </div>
 
-<!-- POP-UP THÊM / SỬA SẢN PHẨM -->
+<!-- POP-UP THÊM / SỬA SẢN PHẨM (VẪN GIỮ ĐỦ DANH MỤC, CHẤT LIỆU, MÔ TẢ KHI THÊM / SỬA) -->
 <div id="sanPhamModal" class="modal-backdrop" onclick="handleModalBackdropClick(event)">
     <div class="modal-dialog" onclick="event.stopPropagation()">
         <div class="modal-header">
@@ -588,6 +709,135 @@
             thuocTinhSubmenu.classList.toggle("open");
         });
     }
+
+    /* Phân trang & Tìm kiếm real-time (5 sản phẩm / trang, chỉ cuộn dọc) */
+    const SP_ITEMS_PER_PAGE = 5;
+    let spCurrentPage = 1;
+
+    function normalizeSpText(str) {
+        return String(str || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/Đ/g, "D")
+            .toLowerCase()
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    function getMatchedSpRows() {
+        const allRows = Array.from(document.querySelectorAll("#spTableBody .js-sp-row"));
+        const kwInput = document.getElementById("spKeywordInput");
+        const q = normalizeSpText(kwInput ? kwInput.value : "");
+        if (!q) {
+            return { allRows, matchedRows: allRows, queryRaw: "" };
+        }
+        const matchedRows = allRows.filter(row => {
+            const blob = normalizeSpText((row.dataset.search || "") + " " + row.textContent);
+            return blob.includes(q);
+        });
+        return { allRows, matchedRows, queryRaw: (kwInput ? kwInput.value.trim() : "") };
+    }
+
+    function renderSpPagination() {
+        const { allRows, matchedRows, queryRaw } = getMatchedSpRows();
+        const barEl = document.getElementById("spPaginationBar");
+        const infoEl = document.getElementById("spPaginationInfo");
+        const ctrlEl = document.getElementById("spPaginationControls");
+        const emptyRowEl = document.getElementById("jsSpEmptyRow");
+
+        allRows.forEach(row => {
+            row.style.display = "none";
+        });
+
+        const total = matchedRows.length;
+        if (total === 0) {
+            if (barEl) barEl.style.display = "none";
+            if (emptyRowEl) {
+                emptyRowEl.cells[0].textContent = queryRaw
+                    ? "Không tìm thấy sản phẩm khớp với \"" + queryRaw + "\"."
+                    : "Không tìm thấy sản phẩm phù hợp.";
+                emptyRowEl.style.display = "";
+            }
+            return;
+        }
+        if (emptyRowEl) emptyRowEl.style.display = "none";
+
+        const totalPages = Math.max(1, Math.ceil(total / SP_ITEMS_PER_PAGE));
+        if (spCurrentPage < 1) spCurrentPage = 1;
+        if (spCurrentPage > totalPages) spCurrentPage = totalPages;
+
+        const startIdx = (spCurrentPage - 1) * SP_ITEMS_PER_PAGE;
+        const endIdx = Math.min(startIdx + SP_ITEMS_PER_PAGE, total);
+
+        matchedRows.slice(startIdx, endIdx).forEach(row => {
+            row.style.display = "";
+        });
+
+        if (barEl && infoEl && ctrlEl) {
+            barEl.style.display = "flex";
+            infoEl.textContent = "Hiển thị " + (startIdx + 1) + "–" + endIdx + " / " + total + " sản phẩm (Trang " + spCurrentPage + "/" + totalPages + ")";
+
+            if (totalPages <= 1) {
+                ctrlEl.innerHTML = "";
+                return;
+            }
+
+            let html = "<button type='button' class='page-btn' onclick='goToSpPage(" + (spCurrentPage - 1) + ")' " + (spCurrentPage === 1 ? "disabled" : "") + ">‹ Trước</button>";
+            for (let p = 1; p <= totalPages; p++) {
+                if (p === 1 || p === totalPages || Math.abs(p - spCurrentPage) <= 1) {
+                    html += "<button type='button' class='page-btn" + (p === spCurrentPage ? " active" : "") + "' onclick='goToSpPage(" + p + ")'>" + p + "</button>";
+                } else if (p === spCurrentPage - 2 || p === spCurrentPage + 2) {
+                    html += "<span style='padding:0 4px;color:#52736f;font-weight:700;'>...</span>";
+                }
+            }
+            html += "<button type='button' class='page-btn' onclick='goToSpPage(" + (spCurrentPage + 1) + ")' " + (spCurrentPage === totalPages ? "disabled" : "") + ">Sau ›</button>";
+            ctrlEl.innerHTML = html;
+        }
+    }
+
+    function goToSpPage(page) {
+        spCurrentPage = page;
+        renderSpPagination();
+    }
+
+    function syncSpClearButton() {
+        const kwInput = document.getElementById("spKeywordInput");
+        const clearBtn = document.getElementById("spClearBtn");
+        if (!kwInput || !clearBtn) return;
+        if (kwInput.value.length > 0) {
+            clearBtn.classList.add("show");
+        } else {
+            clearBtn.classList.remove("show");
+        }
+    }
+
+    function handleSpSearch() {
+        spCurrentPage = 1;
+        syncSpClearButton();
+        renderSpPagination();
+    }
+
+    function clearSpSearch() {
+        const kwInput = document.getElementById("spKeywordInput");
+        if (!kwInput) return;
+        kwInput.value = "";
+        spCurrentPage = 1;
+        syncSpClearButton();
+        renderSpPagination();
+        kwInput.focus();
+    }
+
+    const spFilterForm = document.getElementById("spFilterForm");
+    if (spFilterForm) {
+        spFilterForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            handleSpSearch();
+        });
+    }
+
+    syncSpClearButton();
+    renderSpPagination();
 </script>
 </body>
 </html>

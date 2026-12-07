@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.temporal.IsoFields;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -63,6 +64,30 @@ public class DoanhThuRepo {
 
         public int getSoLuongBan() {
             return soLuongBan;
+        }
+
+        public double getDoanhThu() {
+            return doanhThu;
+        }
+    }
+
+    public static class KyDoanhThu {
+        private final String ky;
+        private final int soHoaDon;
+        private final double doanhThu;
+
+        public KyDoanhThu(String ky, int soHoaDon, double doanhThu) {
+            this.ky = ky;
+            this.soHoaDon = soHoaDon;
+            this.doanhThu = doanhThu;
+        }
+
+        public String getKy() {
+            return ky;
+        }
+
+        public int getSoHoaDon() {
+            return soHoaDon;
         }
 
         public double getDoanhThu() {
@@ -197,6 +222,69 @@ public class DoanhThuRepo {
         }
 
         result.sort(Comparator.comparingDouble(NhanVienDoanhThu::getDoanhThu).reversed());
+        return result;
+    }
+
+    public List<KyDoanhThu> tinhDoanhThuTheoTuan(List<HoaDon> danhSach) {
+        return gomNhomTheoKy(danhSach, "TUAN");
+    }
+
+    public List<KyDoanhThu> tinhDoanhThuTheoThang(List<HoaDon> danhSach) {
+        return gomNhomTheoKy(danhSach, "THANG");
+    }
+
+    public List<KyDoanhThu> tinhDoanhThuTheoQuy(List<HoaDon> danhSach) {
+        return gomNhomTheoKy(danhSach, "QUY");
+    }
+
+    public List<KyDoanhThu> tinhDoanhThuTheoNam(List<HoaDon> danhSach) {
+        return gomNhomTheoKy(danhSach, "NAM");
+    }
+
+    private List<KyDoanhThu> gomNhomTheoKy(List<HoaDon> danhSach, String loaiKy) {
+        if (danhSach == null || danhSach.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        Map<String, int[]> countMap = new LinkedHashMap<>();
+        Map<String, Double> revMap = new LinkedHashMap<>();
+
+        for (HoaDon hd : danhSach) {
+            if (hd == null || hd.getNgayLap() == null) continue;
+            LocalDate date = hd.getNgayLap().toLocalDate();
+            String key;
+
+            switch (loaiKy) {
+                case "TUAN": {
+                    int week = date.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
+                    int weekYear = date.get(IsoFields.WEEK_BASED_YEAR);
+                    key = String.format("Tuần %02d/%d", week, weekYear);
+                    break;
+                }
+                case "THANG":
+                    key = String.format("Tháng %02d/%d", date.getMonthValue(), date.getYear());
+                    break;
+                case "QUY": {
+                    int quarter = date.get(IsoFields.QUARTER_OF_YEAR);
+                    key = String.format("Quý %d/%d", quarter, date.getYear());
+                    break;
+                }
+                case "NAM":
+                default:
+                    key = String.format("Năm %d", date.getYear());
+                    break;
+            }
+
+            countMap.computeIfAbsent(key, k -> new int[1])[0] += 1;
+            revMap.put(key, revMap.getOrDefault(key, 0.0) + tinhThucThuHoaDon(hd));
+        }
+
+        List<KyDoanhThu> result = new ArrayList<>();
+        for (Map.Entry<String, Double> entry : revMap.entrySet()) {
+            String ky = entry.getKey();
+            int soHD = countMap.containsKey(ky) ? countMap.get(ky)[0] : 0;
+            result.add(new KyDoanhThu(ky, soHD, entry.getValue()));
+        }
         return result;
     }
 

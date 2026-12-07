@@ -24,6 +24,10 @@
 <c:set var="isThuocTinh" value="${isDanhMuc or isMauSac or isSize or isNhaCungCap or isChatLieu}" />
 
 <style>
+    html, body {
+        max-width: 100%;
+        overflow-x: hidden;
+    }
     /* Giữ cố định thanh menu bên trái khi cuộn trang */
     .sidebar {
         position: fixed;
@@ -37,13 +41,16 @@
         flex-direction: column;
         justify-content: space-between;
         overflow-y: auto;
+        overflow-x: hidden;
         z-index: 100;
     }
-    /* Đẩy phần nội dung chính sang phải để chỉ cuộn phần nội dung */
+    /* Đẩy phần nội dung chính sang phải và khóa tràn ngang */
     .main-wrapper {
         margin-left: 245px;
         flex: 1;
         min-width: 0;
+        max-width: calc(100vw - 245px);
+        overflow-x: hidden;
         display: flex;
         flex-direction: column;
     }
@@ -179,6 +186,12 @@
     .sidebar-footer .logout-link:hover {
         color: #ffffff;
         text-decoration: underline;
+    }
+    @media (max-width: 900px) {
+        .main-wrapper {
+            margin-left: 0;
+            max-width: 100%;
+        }
     }
 </style>
 

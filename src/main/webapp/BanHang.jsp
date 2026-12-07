@@ -10,6 +10,10 @@
     <title>Bán Hàng - AH9 Shoes</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; }
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
         body {
             font-family: Arial, sans-serif;
             margin: 0;
@@ -18,112 +22,210 @@
             display: flex;
             min-height: 100vh;
         }
-        .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
         .topbar {
             background-color: #ffffff;
-            padding: 14px 28px;
+            padding: 10px 22px;
             border-bottom: 1px solid #d5e5e2;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
         }
-        .topbar h2 { margin: 0; font-size: 18px; color: #115E59; }
+        .topbar h2 { margin: 0; font-size: 17px; color: #115E59; }
         .revenue-pill {
             background: #f0fdfa;
             border: 1px solid #99f6e4;
             color: #0F766E;
-            padding: 7px 14px;
+            padding: 5px 12px;
             border-radius: 999px;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 700;
         }
-        .container { max-width: 1420px; width: 100%; margin: 20px auto; padding: 0 24px; }
+        .container { max-width: 1400px; width: 100%; margin: 12px auto; padding: 0 18px; }
         .pos-grid {
             display: grid;
             grid-template-columns: 1.85fr 1fr;
-            gap: 22px;
+            gap: 16px;
             align-items: start;
         }
         .card-box {
             background: #ffffff;
             border-radius: 12px;
-            padding: 20px;
+            padding: 14px 16px;
             box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06);
             border: 1px solid #dcebe8;
+            min-width: 0;
         }
-        .search-bar { display: flex; gap: 8px; margin-bottom: 16px; }
-        .search-bar input {
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .search-input-wrap {
+            position: relative;
             flex: 1;
-            padding: 9px 12px;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+        }
+        .search-bar input {
+            width: 100%;
+            padding: 7px 30px 7px 10px;
             border: 1px solid #b8d4cf;
             border-radius: 8px;
             font-size: 13px;
             color: #102a27;
+            min-width: 0;
         }
         .search-bar input:focus { outline: none; border-color: #0F766E; }
-        .shoe-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
-            gap: 18px;
+        .clear-search-btn {
+            position: absolute;
+            right: 6px;
+            width: 20px;
+            height: 20px;
+            border: none;
+            background: transparent;
+            color: #64748b;
+            font-size: 15px;
+            line-height: 1;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .clear-search-btn.show { display: inline-flex; }
+        .clear-search-btn:hover { background: #e2e8f0; color: #102a27; }
+
+        /* Danh sách sản phẩm hàng ngang thu gọn vừa trang */
+        .shoe-list {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #dcebe8;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #ffffff;
         }
         .shoe-card {
             background: #ffffff;
-            border: 1px solid #dcebe8;
-            border-radius: 10px;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            border-bottom: 1px solid #e6f0ee;
+            padding: 6px 10px;
+            transition: background-color 0.14s ease;
+        }
+        .shoe-card:last-child {
+            border-bottom: none;
         }
         .shoe-card:hover {
-            border-color: #5eead4;
-            box-shadow: 0 6px 16px rgba(15, 118, 110, 0.08);
+            background-color: #f3fbf9;
+        }
+        .shoe-row-form {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+        .shoe-row-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1 1 auto;
+            min-width: 0;
         }
         .shoe-img-wrap {
-            width: 100%;
-            aspect-ratio: 1 / 1;
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
             background-color: #f6faf9;
-            border-radius: 8px;
+            border-radius: 6px;
+            border: 1px solid #e2efec;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            margin-bottom: 10px;
         }
         .shoe-img-wrap img {
             width: 100%;
             height: 100%;
             object-fit: contain;
-            padding: 10px;
+            padding: 2px;
             display: block;
         }
-        .shoe-status-out { color: #dc2626; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
-        .shoe-status-in { color: #15803d; font-size: 12px; font-weight: 700; margin-bottom: 4px; }
-        .shoe-title { font-size: 14px; font-weight: 700; color: #102a27; margin: 0 0 6px; line-height: 1.35; }
-        .shoe-price { font-size: 14px; font-weight: 700; color: #0F766E; margin: 8px 0 10px; }
-        .variant-selectors { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+        .shoe-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+        .shoe-status-out {
+            display: inline-block;
+            color: #dc2626;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+        .shoe-status-in {
+            display: inline-block;
+            color: #15803d;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+        .shoe-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #102a27;
+            margin: 0;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .shoe-row-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .variant-selectors {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
         .variant-select {
-            width: 100%;
-            padding: 6px 8px;
+            width: auto;
+            min-width: 72px;
+            max-width: 88px;
+            height: 26px;
+            padding: 2px 5px;
             border: 1px solid #b8d4cf;
             border-radius: 6px;
-            font-size: 12px;
+            font-size: 11.5px;
             background-color: #ffffff;
             color: #102a27;
         }
         .variant-select:focus { outline: none; border-color: #0F766E; }
-        .stepper-box { display: flex; align-items: center; gap: 6px; }
+        .shoe-price {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #0F766E;
+            margin: 0 2px;
+            min-width: 76px;
+            text-align: right;
+            white-space: nowrap;
+        }
+        .stepper-box { display: flex; align-items: center; gap: 3px; }
         .stepper-btn {
-            width: 30px;
-            height: 30px;
+            width: 24px;
+            height: 24px;
             border: 1px solid #b8d4cf;
             background-color: #f0fdfa;
             color: #115E59;
             border-radius: 6px;
-            font-size: 15px;
+            font-size: 13px;
             font-weight: 700;
             cursor: pointer;
             line-height: 1;
@@ -131,21 +233,77 @@
         .stepper-btn:hover:not(:disabled) { background-color: #ccfbf1; }
         .stepper-btn:disabled { opacity: 0.45; cursor: not-allowed; }
         .stepper-qty {
-            width: 42px;
-            height: 30px;
+            width: 30px;
+            height: 24px;
             text-align: center;
             border: 1px solid #b8d4cf;
             border-radius: 6px;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 600;
             color: #102a27;
         }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { padding: 10px 8px; border-bottom: 1px solid #dcebe8; text-align: left; }
+        .realtime-empty {
+            text-align: center;
+            color: #64748b;
+            padding: 24px 12px;
+            font-size: 13px;
+        }
+
+        /* Phân trang */
+        .pagination-bar {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #dcebe8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .pagination-info {
+            font-size: 12px;
+            color: #52736f;
+            font-weight: 600;
+        }
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .page-btn {
+            min-width: 28px;
+            height: 28px;
+            padding: 0 8px;
+            border: 1px solid #b8d4cf;
+            background: #ffffff;
+            color: #115E59;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .page-btn:hover:not(:disabled):not(.active) {
+            background: #f0fdfa;
+            border-color: #0F766E;
+        }
+        .page-btn.active {
+            background: #0F766E;
+            color: #ffffff;
+            border-color: #0F766E;
+        }
+        .page-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        th, td { padding: 7px 6px; border-bottom: 1px solid #dcebe8; text-align: left; }
         th { background-color: #115E59; color: #ffffff; font-weight: 600; }
         .cart-thumb {
-            width: 46px;
-            height: 46px;
+            width: 38px;
+            height: 38px;
             object-fit: contain;
             background: #f6faf9;
             border-radius: 6px;
@@ -153,11 +311,11 @@
             display: block;
         }
         .btn-primary {
-            padding: 7px 12px;
+            padding: 6px 10px;
             background-color: #0F766E;
             color: #ffffff;
             border: none;
-            border-radius: 8px;
+            border-radius: 7px;
             cursor: pointer;
             font-weight: bold;
             font-size: 12px;
@@ -165,7 +323,7 @@
         .btn-primary:hover:not(:disabled) { background-color: #115E59; }
         .btn-primary:disabled { background-color: #99b8b4; cursor: not-allowed; opacity: 0.65; }
         .btn-danger {
-            padding: 5px 10px;
+            padding: 4px 8px;
             background-color: #dc2626;
             color: #ffffff;
             border: none;
@@ -174,21 +332,21 @@
             font-size: 12px;
         }
         .btn-print {
-            padding: 8px 14px;
+            padding: 7px 12px;
             background-color: #115E59;
             color: #ffffff;
             border: none;
             border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
-            font-size: 13px;
+            font-size: 12.5px;
             display: inline-flex;
             align-items: center;
             gap: 6px;
         }
         .btn-print:hover { background-color: #0F766E; }
         .btn-close-modal {
-            padding: 7px 12px;
+            padding: 6px 11px;
             background-color: #e2e8f0;
             color: #102a27;
             border: none;
@@ -199,42 +357,42 @@
         }
         .btn-close-modal:hover { background-color: #cbd5e1; }
         .qty-input {
-            width: 52px;
-            padding: 5px 6px;
+            width: 44px;
+            padding: 4px 5px;
             border: 1px solid #b8d4cf;
             border-radius: 6px;
             font-size: 12px;
             color: #102a27;
         }
-        .summary-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid #dcebe8; font-size: 13px; }
-        .summary-line { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+        .summary-box { margin-top: 8px; padding-top: 8px; border-top: 1px solid #dcebe8; font-size: 12.5px; }
+        .summary-line { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
         .total-row {
-            margin-top: 8px;
-            padding-top: 10px;
+            margin-top: 6px;
+            padding-top: 8px;
             border-top: 1px solid #dcebe8;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 700;
             color: #115E59;
         }
-        .cash-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #b8d4cf; }
+        .cash-box { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #b8d4cf; }
         .qr-box {
             display: none;
-            margin-bottom: 12px;
-            padding: 12px;
+            margin-bottom: 10px;
+            padding: 10px;
             border: 1px dashed #0F766E;
             border-radius: 10px;
             background: #f0fdfa;
             text-align: center;
         }
         .qr-box img {
-            width: 176px;
-            height: 176px;
+            width: 156px;
+            height: 156px;
             object-fit: contain;
             background: #ffffff;
-            padding: 6px;
+            padding: 5px;
             border-radius: 8px;
             border: 1px solid #dcebe8;
             display: inline-block;
@@ -243,25 +401,25 @@
             background: #dcfce7;
             border: 1px solid #86efac;
             color: #166534;
-            padding: 12px 16px;
+            padding: 10px 14px;
             border-radius: 10px;
-            margin-bottom: 16px;
+            margin-bottom: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 8px;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 600;
         }
         .alert-err {
             background: #fee2e2;
             border: 1px solid #fca5a5;
             color: #991b1b;
-            padding: 12px 16px;
+            padding: 10px 14px;
             border-radius: 10px;
-            margin-bottom: 16px;
-            font-size: 13px;
+            margin-bottom: 12px;
+            font-size: 12.5px;
             font-weight: 600;
         }
         .receipt-header {
@@ -318,10 +476,10 @@
         .sdt-combobox { position: relative; width: 100%; }
         .sdt-combobox-input {
             width: 100%;
-            padding: 8px 10px;
+            padding: 7px 9px;
             border: 1px solid #b8d4cf;
             border-radius: 8px;
-            font-size: 13px;
+            font-size: 12.5px;
             background: #ffffff;
             color: #102a27;
         }
@@ -357,6 +515,10 @@
         .sdt-suggest-name { font-weight: 600; color: #102a27; text-align: right; }
         .sdt-suggest-addr { color: #52736f; font-size: 11px; }
         .sdt-suggest-empty { padding: 8px 10px; font-size: 12px; color: #52736f; }
+        @media (max-width: 1180px) {
+            .shoe-row-form { flex-wrap: wrap; }
+            .shoe-row-controls { width: 100%; justify-content: flex-end; }
+        }
         @media (max-width: 1024px) { .pos-grid { grid-template-columns: 1fr; } }
         @media print {
             body { background: #ffffff !important; display: block !important; }
@@ -508,59 +670,89 @@
 
         <div class="pos-grid">
             <div class="card-box">
-                <form action="${pageContext.request.contextPath}/BanHang" method="GET" class="search-bar">
-                    <input type="text" name="keyword" value="${param.keyword}" placeholder="Tìm tên giày, màu sắc, size...">
+                <form action="${pageContext.request.contextPath}/BanHang" method="GET" class="search-bar" id="productSearchForm">
+                    <div class="search-input-wrap">
+                        <input type="text" id="realtimeSearchInput" name="keyword" value="${param.keyword}"
+                               placeholder="Tìm kiếm"
+                               autocomplete="off"
+                               oninput="handleRealtimeSearch()">
+                        <button type="button" id="clearSearchBtn" class="clear-search-btn ${not empty param.keyword ? 'show' : ''}"
+                                title="Xóa tìm kiếm" onclick="clearRealtimeSearch()">×</button>
+                    </div>
                     <button type="submit" class="btn-primary">Tìm</button>
                 </form>
-                <div class="shoe-grid">
+
+                <div class="shoe-list" id="shoeListContainer">
                     <c:forEach items="${listNhomSanPham}" var="grp">
                         <c:set var="firstBt" value="${grp.bienThes[0]}" />
                         <c:set var="defaultImg" value="${not empty grp.anhMacDinh ? grp.anhMacDinh : 'AH9.png'}" />
-                        <div class="shoe-card" data-sp-id="${grp.maSP}" data-default-img="${defaultImg}">
-                            <form action="${pageContext.request.contextPath}/BanHang" method="POST">
+                        <c:set var="mauSearchText" value="" />
+                        <c:forEach items="${grp.listMau}" var="m">
+                            <c:set var="mauSearchText" value="${mauSearchText} ${m.tenMau}" />
+                        </c:forEach>
+                        <c:set var="sizeSearchText" value="" />
+                        <c:forEach items="${grp.listSize}" var="s">
+                            <c:set var="sizeSearchText" value="${sizeSearchText} ${s.tenSize} size ${s.tenSize}" />
+                        </c:forEach>
+                        <div class="shoe-card"
+                             data-sp-id="${grp.maSP}"
+                             data-default-img="${defaultImg}"
+                             data-search-base="${fn:escapeXml(grp.tenSP)} ${fn:escapeXml(mauSearchText)} ${fn:escapeXml(sizeSearchText)}">
+                            <form action="${pageContext.request.contextPath}/BanHang" method="POST" class="shoe-row-form js-add-cart-form">
                                 <input type="hidden" name="action" value="addToCart">
                                 <input type="hidden" name="maSP" value="${grp.maSP}">
                                 <input type="hidden" name="anhMau" class="js-anh-mau-input" value="${defaultImg}">
-                                <div class="shoe-img-wrap">
-                                    <img class="js-card-img"
-                                         src="${pageContext.request.contextPath}/img/${defaultImg}"
-                                         alt="${grp.tenSP}"
-                                         onerror="this.src='${pageContext.request.contextPath}/img/AH9.png';">
+
+                                <div class="shoe-row-left">
+                                    <div class="shoe-img-wrap">
+                                        <img class="js-card-img"
+                                             src="${pageContext.request.contextPath}/img/${defaultImg}"
+                                             alt="${grp.tenSP}"
+                                             onerror="this.src='${pageContext.request.contextPath}/img/AH9.png';">
+                                    </div>
+                                    <div class="shoe-info">
+                                        <div class="shoe-title" title="${grp.tenSP}">${grp.tenSP}</div>
+                                        <div class="js-status-text ${firstBt.soLuongTon <= 0 ? 'shoe-status-out' : 'shoe-status-in'}">
+                                            <c:choose>
+                                                <c:when test="${firstBt.soLuongTon <= 0}">Sold Out</c:when>
+                                                <c:otherwise>Còn ${firstBt.soLuongTon} đôi</c:otherwise>
+                                            </c:choose>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="js-status-text ${firstBt.soLuongTon <= 0 ? 'shoe-status-out' : 'shoe-status-in'}">
-                                    <c:choose>
-                                        <c:when test="${firstBt.soLuongTon <= 0}">Sold Out</c:when>
-                                        <c:otherwise>Còn ${firstBt.soLuongTon} đôi</c:otherwise>
-                                    </c:choose>
-                                </div>
-                                <div class="shoe-title">${grp.tenSP}</div>
-                                <div class="variant-selectors">
-                                    <select name="maMau" class="variant-select js-mau-select" onchange="syncCardVariant(this)">
-                                        <c:forEach items="${grp.listMau}" var="m">
-                                            <c:set var="mauLower" value="${fn:toLowerCase(m.tenMau)}" />
-                                            <option value="${m.maMau}" data-mau-name="${mauLower}">${m.tenMau}</option>
-                                        </c:forEach>
-                                    </select>
-                                    <select name="maSize" class="variant-select js-size-select" onchange="syncCardVariant(this)">
-                                        <c:forEach items="${grp.listSize}" var="s">
-                                            <option value="${s.maSize}">Size ${s.tenSize}</option>
-                                        </c:forEach>
-                                    </select>
-                                </div>
-                                <div class="shoe-price js-price-text">
-                                    <fmt:formatNumber value="${firstBt.giaBan}" type="number" groupingUsed="true"/>₫
-                                </div>
-                                <div class="stepper-box">
-                                    <button type="button" class="stepper-btn js-minus-btn" onclick="changeCardQty(this, -1)" ${firstBt.soLuongTon <= 0 ? 'disabled' : ''}>-</button>
-                                    <input type="number" name="soLuong"
-                                           value="${firstBt.soLuongTon > 0 ? 1 : 0}"
-                                           min="${firstBt.soLuongTon > 0 ? 1 : 0}"
-                                           max="${firstBt.soLuongTon}"
-                                           class="stepper-qty js-qty-input" readonly>
-                                    <button type="button" class="stepper-btn js-plus-btn" onclick="changeCardQty(this, 1)" ${firstBt.soLuongTon <= 0 ? 'disabled' : ''}>+</button>
-                                    <button type="submit" class="btn-primary js-add-btn" style="flex:1;height:30px;padding:0 8px;" ${firstBt.soLuongTon <= 0 ? 'disabled' : ''}>Thêm</button>
+
+                                <div class="shoe-row-controls">
+                                    <div class="variant-selectors">
+                                        <select name="maMau" class="variant-select js-mau-select" onchange="syncCardVariant(this)">
+                                            <c:forEach items="${grp.listMau}" var="m">
+                                                <c:set var="mauLower" value="${fn:toLowerCase(m.tenMau)}" />
+                                                <option value="${m.maMau}" data-mau-name="${mauLower}">${m.tenMau}</option>
+                                            </c:forEach>
+                                        </select>
+                                        <select name="maSize" class="variant-select js-size-select" onchange="syncCardVariant(this)">
+                                            <c:forEach items="${grp.listSize}" var="s">
+                                                <option value="${s.maSize}">Size ${s.tenSize}</option>
+                                            </c:forEach>
+                                        </select>
+                                    </div>
+
+                                    <div class="shoe-price js-price-text">
+                                        <fmt:formatNumber value="${firstBt.giaBan}" type="number" groupingUsed="true"/>₫
+                                    </div>
+
+                                    <div class="stepper-box">
+                                        <button type="button" class="stepper-btn js-minus-btn" onclick="changeCardQty(this, -1)" ${firstBt.soLuongTon <= 0 ? 'disabled' : ''}>-</button>
+                                        <input type="number" name="soLuong"
+                                               value="${firstBt.soLuongTon > 0 ? 1 : 0}"
+                                               min="${firstBt.soLuongTon > 0 ? 1 : 0}"
+                                               max="${firstBt.soLuongTon}"
+                                               class="stepper-qty js-qty-input" readonly>
+                                        <button type="button" class="stepper-btn js-plus-btn" onclick="changeCardQty(this, 1)" ${firstBt.soLuongTon <= 0 ? 'disabled' : ''}>+</button>
+                                        <button type="submit" class="btn-primary js-add-btn" style="height:24px;padding:0 9px;font-size:11.5px;" ${firstBt.soLuongTon <= 0 ? 'disabled' : ''}>Thêm</button>
+                                    </div>
                                 </div>
                             </form>
+
                             <div class="js-variants-data" style="display:none;">
                                 <c:forEach items="${grp.bienThes}" var="bt">
                                     <span data-mau="${bt.mauSac.maMau}"
@@ -571,11 +763,19 @@
                             </div>
                         </div>
                     </c:forEach>
+                    <div id="realtimeEmptyMsg" class="realtime-empty" style="${empty listNhomSanPham ? 'display:block;' : 'display:none;'}">
+                        Không tìm thấy sản phẩm phù hợp.
+                    </div>
+                </div>
+
+                <div class="pagination-bar" id="productPaginationBar" style="display:none;">
+                    <div class="pagination-info" id="paginationInfoText"></div>
+                    <div class="pagination-controls" id="paginationControls"></div>
                 </div>
             </div>
 
             <div class="card-box">
-                <h3 style="margin-top:0;">Giỏ Hàng (${fn:length(gioHang)})</h3>
+                <h3 style="margin:0 0 8px;font-size:15px;">Giỏ Hàng (${fn:length(gioHang)})</h3>
                 <table>
                     <thead>
                     <tr>
@@ -596,21 +796,21 @@
                                      onerror="this.src='${pageContext.request.contextPath}/img/AH9.png';">
                             </td>
                             <td>
-                                <strong>${item.sanPhamChiTiet.sanPham.tenSP}</strong><br>
-                                <small>Size ${item.sanPhamChiTiet.size.tenSize} - ${item.sanPhamChiTiet.mauSac.tenMau}</small>
+                                <strong style="font-size:12px;">${item.sanPhamChiTiet.sanPham.tenSP}</strong><br>
+                                <small style="color:#52736f;">Size ${item.sanPhamChiTiet.size.tenSize} - ${item.sanPhamChiTiet.mauSac.tenMau}</small>
                             </td>
                             <td>
-                                <form action="${pageContext.request.contextPath}/BanHang" method="POST" class="stepper-box" style="gap:3px;">
+                                <form action="${pageContext.request.contextPath}/BanHang" method="POST" class="stepper-box" style="gap:2px;">
                                     <input type="hidden" name="action" value="updateQty">
                                     <input type="hidden" name="maSPCT" value="${item.sanPhamChiTiet.maSPCT}">
-                                    <button type="button" class="stepper-btn" style="width:24px;height:24px;font-size:13px;" onclick="adjustCartQty(this, -1)">-</button>
+                                    <button type="button" class="stepper-btn" style="width:22px;height:22px;font-size:12px;" onclick="adjustCartQty(this, -1)">-</button>
                                     <input type="number" name="soLuong" value="${item.soLuong}" min="0"
                                            max="${item.sanPhamChiTiet.soLuongTon}" class="qty-input"
                                            onchange="this.form.submit()">
-                                    <button type="button" class="stepper-btn" style="width:24px;height:24px;font-size:13px;" onclick="adjustCartQty(this, 1)">+</button>
+                                    <button type="button" class="stepper-btn" style="width:22px;height:22px;font-size:12px;" onclick="adjustCartQty(this, 1)">+</button>
                                 </form>
                             </td>
-                            <td><fmt:formatNumber value="${item.thanhTien}" type="number" groupingUsed="true"/>₫</td>
+                            <td style="white-space:nowrap;"><fmt:formatNumber value="${item.thanhTien}" type="number" groupingUsed="true"/>₫</td>
                             <td>
                                 <form action="${pageContext.request.contextPath}/BanHang" method="POST" style="display:inline;">
                                     <input type="hidden" name="action" value="removeItem">
@@ -621,17 +821,17 @@
                         </tr>
                     </c:forEach>
                     <c:if test="${empty gioHang}">
-                        <tr><td colspan="5" style="text-align:center;color:#64748b;">Giỏ hàng đang trống</td></tr>
+                        <tr><td colspan="5" style="text-align:center;color:#64748b;padding:12px;">Giỏ hàng đang trống</td></tr>
                     </c:if>
                     </tbody>
                 </table>
 
-                <form action="${pageContext.request.contextPath}/BanHang" method="POST" onsubmit="return validateCheckoutForm();" style="margin-top:14px;">
+                <form action="${pageContext.request.contextPath}/BanHang" method="POST" onsubmit="return validateCheckoutForm();" style="margin-top:10px;">
                     <input type="hidden" name="action" value="checkout">
                     <input type="hidden" id="maKhInput" name="maKH" value="">
                     <input type="hidden" id="chuyenKhoanThanhCongInput" name="chuyenKhoanThanhCong" value="false">
-                    <div style="margin-bottom:10px;">
-                        <label for="sdtKhInput" style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">SĐT khách hàng (tùy chọn)</label>
+                    <div style="margin-bottom:8px;">
+                        <label for="sdtKhInput" style="font-size:11.5px;font-weight:600;display:block;margin-bottom:3px;">SĐT khách hàng (tùy chọn)</label>
                         <div class="sdt-combobox" id="sdtCombobox">
                             <input type="text" id="sdtKhInput" name="sdtKH" value="${param.sdtKH}"
                                    class="sdt-combobox-input"
@@ -641,28 +841,28 @@
                                    oninput="handleSdtInputChange()">
                             <div id="sdtSuggestList" class="sdt-suggest-list"></div>
                         </div>
-                        <div id="khachHangInfo" style="font-size:12px;margin-top:4px;font-weight:600;color:#475569;">
+                        <div id="khachHangInfo" style="font-size:11.5px;margin-top:3px;font-weight:600;color:#475569;">
                             Khách hàng: Khách lẻ
                         </div>
                     </div>
-                    <div id="extraKhFields" style="display:none; margin-bottom:12px; padding:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
-                        <div style="margin-bottom:8px;">
-                            <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Tên khách hàng</label>
+                    <div id="extraKhFields" style="display:none; margin-bottom:8px; padding:8px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
+                        <div style="margin-bottom:6px;">
+                            <label style="font-size:11.5px;font-weight:600;display:block;margin-bottom:3px;">Tên khách hàng</label>
                             <input type="text" id="tenKhInput" name="tenKH"
                                    placeholder="Nhập tên khách hàng"
-                                   style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#ffffff;">
+                                   style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12.5px;background:#ffffff;">
                         </div>
                         <div>
-                            <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Địa chỉ</label>
+                            <label style="font-size:11.5px;font-weight:600;display:block;margin-bottom:3px;">Địa chỉ</label>
                             <input type="text" id="diaChiKhInput" name="diaChiKH"
                                    placeholder="Nhập địa chỉ khách hàng"
-                                   style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#ffffff;">
+                                   style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12.5px;background:#ffffff;">
                         </div>
                     </div>
-                    <div style="margin-bottom:10px;">
-                        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Mã giảm giá</label>
+                    <div style="margin-bottom:8px;">
+                        <label style="font-size:11.5px;font-weight:600;display:block;margin-bottom:3px;">Mã giảm giá</label>
                         <select id="maGiamGiaSelect" name="maGiamGia" onchange="applyVoucher()"
-                                style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#ffffff;color:#132232;">
+                                style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12.5px;background:#ffffff;color:#132232;">
                             <option value="">-- Không áp dụng mã giảm giá --</option>
                             <c:forEach items="${listMaGiamGia}" var="v">
                                 <c:set var="tonMgg" value="${not empty v.soLuongTon ? v.soLuongTon : 0}" />
@@ -686,18 +886,18 @@
                                 </c:if>
                             </c:forEach>
                         </select>
-                        <div id="voucherMsg" style="font-size:12px;margin-top:4px;color:#64748b;">Chưa áp dụng mã giảm giá.</div>
+                        <div id="voucherMsg" style="font-size:11.5px;margin-top:2px;color:#64748b;">Chưa áp dụng mã giảm giá.</div>
                     </div>
-                    <div style="margin-bottom:10px;">
-                        <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">Phương thức thanh toán</label>
+                    <div style="margin-bottom:8px;">
+                        <label style="font-size:11.5px;font-weight:600;display:block;margin-bottom:3px;">Phương thức thanh toán</label>
                         <select id="phuongThucSelect" name="phuongThucThanhToan" onchange="toggleQrBox()"
-                                style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#ffffff;color:#132232;">
+                                style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12.5px;background:#ffffff;color:#132232;">
                             <option value="Tiền mặt">Tiền mặt</option>
                             <option value="Chuyển khoản">Chuyển khoản</option>
                         </select>
                     </div>
                     <div id="qrPaymentBox" class="qr-box">
-                        <div style="font-size:12px;font-weight:700;color:#115E59;margin-bottom:8px;">Quét mã QR chuyển khoản</div>
+                        <div style="font-size:12px;font-weight:700;color:#115E59;margin-bottom:6px;">Quét mã QR chuyển khoản</div>
                         <img id="qrCodeImg"
                              src=""
                              alt="Mã QR chuyển khoản"
@@ -705,15 +905,15 @@
                         <div id="qrFallbackText" style="display:none;font-size:12px;color:#991b1b;margin-top:6px;">
                             Không tải được ảnh QR. Kiểm tra lại kết nối hoặc cấu hình tài khoản ngân hàng.
                         </div>
-                        <div id="qrAmountText" style="font-size:12px;color:#102a27;margin-top:8px;font-weight:600;"></div>
+                        <div id="qrAmountText" style="font-size:12px;color:#102a27;margin-top:6px;font-weight:600;"></div>
                         <div id="qrContentText" style="font-size:11px;color:#52736f;margin-top:2px;"></div>
 
                         <div id="qrTransferStatus"
-                             style="margin-top:10px;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">
+                             style="margin-top:8px;padding:6px 8px;border-radius:7px;font-size:11.5px;font-weight:700;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">
                             Trạng thái: Chờ quét mã và xác nhận chuyển khoản...
                         </div>
 
-                        <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+                        <div style="margin-top:6px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
                             <button type="button" id="btnConfirmTransfer" class="btn-primary" onclick="confirmTransferSuccess()">
                                 Xác nhận đã chuyển thành công
                             </button>
@@ -738,14 +938,14 @@
                             </span>
                         </div>
                         <div id="cashPaymentSection" class="cash-box">
-                            <div style="margin-bottom:8px;">
-                                <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px;">
+                            <div style="margin-bottom:6px;">
+                                <label style="font-size:11.5px;font-weight:600;display:block;margin-bottom:3px;">
                                     Tiền khách đưa (VNĐ) <span style="color:#dc2626;">*</span>
                                 </label>
                                 <input type="number" id="tienKhachDuaInput" name="tienKhachDua" min="0" step="1000"
                                        placeholder="Nhập số tiền khách đưa"
                                        oninput="updateTienThua()"
-                                       style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#ffffff;">
+                                       style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12.5px;background:#ffffff;">
                             </div>
                             <div class="summary-line" style="margin-bottom:0;">
                                 <span>Tiền thừa:</span>
@@ -753,7 +953,7 @@
                             </div>
                         </div>
                     </div>
-                    <button type="submit" id="btnCheckout" class="btn-primary" style="width:100%;padding:11px;margin-top:14px;font-size:14px;" ${empty gioHang ? 'disabled' : ''}>
+                    <button type="submit" id="btnCheckout" class="btn-primary" style="width:100%;padding:9px;margin-top:10px;font-size:13px;" ${empty gioHang ? 'disabled' : ''}>
                         Thanh Toán &amp; Xuất Hóa Đơn
                     </button>
                 </form>
@@ -765,7 +965,7 @@
     const ctxPath = "${pageContext.request.contextPath}";
     const QR_CONFIG = {
         bankId: "MB",
-        accountNo: "16605102009",
+        accountNo: "0123456789",
         accountName: "AH9 SHOES",
         template: "compact2"
     };
@@ -784,6 +984,16 @@
             .toLowerCase().trim()
             .replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
         return COLOR_EN_MAP[rawSlug] || rawSlug;
+    }
+    function normalizeSearchText(str) {
+        return String(str || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/Đ/g, "D")
+            .toLowerCase()
+            .replace(/\s+/g, " ")
+            .trim();
     }
     function splitBaseAndExt(fileName) {
         const clean = (fileName || "AH9.png").trim();
@@ -890,6 +1100,151 @@
         const mauSelect = card.querySelector(".js-mau-select");
         if (mauSelect) syncCardVariant(mauSelect);
     });
+
+    /* Phân trang & Tìm kiếm realtime (5 sản phẩm / trang) */
+    const ITEMS_PER_PAGE = 5;
+    const PAGE_STORAGE_KEY = "ah9_banhang_product_page";
+    let currentProductPage = parseInt(sessionStorage.getItem(PAGE_STORAGE_KEY) || "1", 10);
+    if (!Number.isFinite(currentProductPage) || currentProductPage < 1) {
+        currentProductPage = 1;
+    }
+
+    function getCardSearchBlob(card) {
+        const base = card.dataset.searchBase || "";
+        const statusText = (card.querySelector(".js-status-text") || {}).textContent || "";
+        const priceText = (card.querySelector(".js-price-text") || {}).textContent || "";
+        return normalizeSearchText(base + " " + statusText + " " + priceText);
+    }
+
+    function getFilteredCards() {
+        const inputEl = document.getElementById("realtimeSearchInput");
+        const queryNorm = normalizeSearchText(inputEl ? inputEl.value : "");
+        const allCards = Array.from(document.querySelectorAll("#shoeListContainer .shoe-card"));
+        if (!queryNorm) {
+            return { allCards, matchedCards: allCards, queryNorm: "" };
+        }
+        const matchedCards = allCards.filter(card => getCardSearchBlob(card).includes(queryNorm));
+        return { allCards, matchedCards, queryNorm };
+    }
+
+    function renderProductPagination() {
+        const { allCards, matchedCards, queryNorm } = getFilteredCards();
+        const bar = document.getElementById("productPaginationBar");
+        const infoEl = document.getElementById("paginationInfoText");
+        const ctrlEl = document.getElementById("paginationControls");
+        const emptyEl = document.getElementById("realtimeEmptyMsg");
+        if (!bar || !infoEl || !ctrlEl) return;
+
+        const totalItems = matchedCards.length;
+        allCards.forEach(card => { card.style.display = "none"; });
+
+        if (totalItems === 0) {
+            bar.style.display = "none";
+            if (emptyEl) {
+                emptyEl.textContent = queryNorm
+                    ? "Không tìm thấy sản phẩm khớp với \"" + document.getElementById("realtimeSearchInput").value.trim() + "\"."
+                    : "Không tìm thấy sản phẩm phù hợp.";
+                emptyEl.style.display = "block";
+            }
+            return;
+        }
+
+        if (emptyEl) emptyEl.style.display = "none";
+
+        const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
+        if (currentProductPage < 1) currentProductPage = 1;
+        if (currentProductPage > totalPages) currentProductPage = totalPages;
+        if (!queryNorm) {
+            sessionStorage.setItem(PAGE_STORAGE_KEY, String(currentProductPage));
+        }
+
+        const startIdx = (currentProductPage - 1) * ITEMS_PER_PAGE;
+        const endIdx = Math.min(startIdx + ITEMS_PER_PAGE, totalItems);
+
+        matchedCards.slice(startIdx, endIdx).forEach(card => {
+            card.style.display = "block";
+        });
+
+        bar.style.display = "flex";
+        infoEl.textContent = "Hiển thị " + (startIdx + 1) + "–" + endIdx + " / " + totalItems + " sản phẩm (Trang " + currentProductPage + "/" + totalPages + ")";
+
+        if (totalPages <= 1) {
+            ctrlEl.innerHTML = "";
+            return;
+        }
+
+        let html = "";
+        html += "<button type='button' class='page-btn' onclick='goToProductPage(" + (currentProductPage - 1) + ")' " + (currentProductPage === 1 ? "disabled" : "") + ">‹ Trước</button>";
+
+        for (let p = 1; p <= totalPages; p++) {
+            if (p === 1 || p === totalPages || Math.abs(p - currentProductPage) <= 1) {
+                html += "<button type='button' class='page-btn" + (p === currentProductPage ? " active" : "") + "' onclick='goToProductPage(" + p + ")'>" + p + "</button>";
+            } else if (p === currentProductPage - 2 || p === currentProductPage + 2) {
+                html += "<span style='padding:0 4px;color:#52736f;font-weight:700;'>...</span>";
+            }
+        }
+
+        html += "<button type='button' class='page-btn' onclick='goToProductPage(" + (currentProductPage + 1) + ")' " + (currentProductPage === totalPages ? "disabled" : "") + ">Sau ›</button>";
+        ctrlEl.innerHTML = html;
+    }
+
+    function goToProductPage(page) {
+        currentProductPage = page;
+        const inputEl = document.getElementById("realtimeSearchInput");
+        if (!inputEl || !inputEl.value.trim()) {
+            sessionStorage.setItem(PAGE_STORAGE_KEY, String(currentProductPage));
+        }
+        renderProductPagination();
+    }
+
+    function syncClearSearchButton() {
+        const inputEl = document.getElementById("realtimeSearchInput");
+        const clearBtn = document.getElementById("clearSearchBtn");
+        if (!inputEl || !clearBtn) return;
+        if (inputEl.value.length > 0) {
+            clearBtn.classList.add("show");
+        } else {
+            clearBtn.classList.remove("show");
+        }
+    }
+
+    function handleRealtimeSearch() {
+        currentProductPage = 1;
+        syncClearSearchButton();
+        renderProductPagination();
+    }
+
+    function clearRealtimeSearch() {
+        const inputEl = document.getElementById("realtimeSearchInput");
+        if (!inputEl) return;
+        inputEl.value = "";
+        currentProductPage = 1;
+        sessionStorage.setItem(PAGE_STORAGE_KEY, "1");
+        syncClearSearchButton();
+        renderProductPagination();
+        inputEl.focus();
+    }
+
+    const searchForm = document.getElementById("productSearchForm");
+    if (searchForm) {
+        searchForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            handleRealtimeSearch();
+        });
+    }
+
+    document.querySelectorAll(".js-add-cart-form").forEach(form => {
+        form.addEventListener("submit", function () {
+            const inputEl = document.getElementById("realtimeSearchInput");
+            if (!inputEl || !inputEl.value.trim()) {
+                sessionStorage.setItem(PAGE_STORAGE_KEY, String(currentProductPage));
+            }
+        });
+    });
+
+    syncClearSearchButton();
+    renderProductPagination();
+
     function changeCardQty(btn, delta) {
         const form = btn.closest("form");
         const input = form.querySelector(".js-qty-input");

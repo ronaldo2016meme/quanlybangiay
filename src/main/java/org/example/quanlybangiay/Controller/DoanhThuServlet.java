@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.example.quanlybangiay.Model.HoaDon;
 import org.example.quanlybangiay.Repository.DoanhThuRepo;
+import org.example.quanlybangiay.Repository.DoanhThuRepo.KyDoanhThu;
 import org.example.quanlybangiay.Repository.DoanhThuRepo.NhanVienDoanhThu;
 import org.example.quanlybangiay.Repository.DoanhThuRepo.SanPhamBanChay;
 
@@ -39,6 +40,18 @@ public class DoanhThuServlet extends HttpServlet {
             phuongThuc = phuongThuc.trim();
         }
 
+        String kyLoai = req.getParameter("kyLoai");
+        if (kyLoai == null || kyLoai.isBlank()) {
+            kyLoai = "TUAN";
+        } else {
+            kyLoai = kyLoai.trim().toUpperCase(Locale.ROOT);
+        }
+
+        int page = parseIntOrDefault(req.getParameter("page"), 1);
+        int pageSize = parseIntOrDefault(req.getParameter("pageSize"), 8);
+        if (page < 1) page = 1;
+        if (pageSize < 1 || pageSize > 100) pageSize = 8;
+
         LocalDate tuNgay = (tuNgayParam == null || tuNgayParam.isBlank())
                 ? defaultFrom
                 : parseDate(tuNgayParam, defaultFrom);
@@ -52,9 +65,9 @@ public class DoanhThuServlet extends HttpServlet {
             denNgay = temp;
         }
 
-        List<HoaDon> listHoaDon = repo.getHoaDonThongKe(tuNgay, denNgay, phuongThuc);
-        if (listHoaDon == null) {
-            listHoaDon = Collections.emptyList();
+        List<HoaDon> listHoaDonAll = repo.getHoaDonThongKe(tuNgay, denNgay, phuongThuc);
+        if (listHoaDonAll == null) {
+            listHoaDonAll = Collections.emptyList();
         }
 
         List<HoaDon> listHomNay = repo.getHoaDonThongKe(today, today, phuongThuc);
@@ -62,58 +75,83 @@ public class DoanhThuServlet extends HttpServlet {
             listHomNay = Collections.emptyList();
         }
 
-        Map<LocalDate, Double> doanhThuTheoNgay = repo.tinhDoanhThuTheoNgay(listHoaDon);
+        Map<LocalDate, Double> doanhThuTheoNgay = repo.tinhDoanhThuTheoNgay(listHoaDonAll);
         if (doanhThuTheoNgay == null) {
             doanhThuTheoNgay = new LinkedHashMap<>();
         }
 
-        Map<String, Double> doanhThuTheoPhuongThuc = repo.tinhDoanhThuTheoPhuongThuc(listHoaDon);
+        Map<String, Double> doanhThuTheoPhuongThuc = repo.tinhDoanhThuTheoPhuongThuc(listHoaDonAll);
         if (doanhThuTheoPhuongThuc == null) {
             doanhThuTheoPhuongThuc = new LinkedHashMap<>();
         }
 
-        List<NhanVienDoanhThu> listNhanVienDoanhThu = repo.tinhDoanhThuTheoNhanVien(listHoaDon);
+        List<NhanVienDoanhThu> listNhanVienDoanhThu = repo.tinhDoanhThuTheoNhanVien(listHoaDonAll);
         if (listNhanVienDoanhThu == null) {
             listNhanVienDoanhThu = Collections.emptyList();
         }
 
-        List<SanPhamBanChay> listSanPhamBanChay = repo.getSanPhamBanChay(listHoaDon);
+        List<SanPhamBanChay> listSanPhamBanChay = repo.getSanPhamBanChay(listHoaDonAll);
         if (listSanPhamBanChay == null) {
             listSanPhamBanChay = Collections.emptyList();
         }
 
-        double tongDoanhThu = repo.tinhTongDoanhThu(listHoaDon);
-        double tongTienGiam = repo.tinhTongTienGiam(listHoaDon);
+        List<KyDoanhThu> listTheoTuan = repo.tinhDoanhThuTheoTuan(listHoaDonAll);
+        List<KyDoanhThu> listTheoThang = repo.tinhDoanhThuTheoThang(listHoaDonAll);
+        List<KyDoanhThu> listTheoQuy = repo.tinhDoanhThuTheoQuy(listHoaDonAll);
+        List<KyDoanhThu> listTheoNam = repo.tinhDoanhThuTheoNam(listHoaDonAll);
+
+        double tongDoanhThu = repo.tinhTongDoanhThu(listHoaDonAll);
+        double tongTienGiam = repo.tinhTongTienGiam(listHoaDonAll);
         double doanhThuHomNay = repo.tinhTongDoanhThu(listHomNay);
-        int soHoaDon = listHoaDon.size();
+        int soHoaDon = listHoaDonAll.size();
         int soHoaDonHomNay = listHomNay.size();
         double giaTriTrungBinh = soHoaDon > 0 ? (tongDoanhThu / soHoaDon) : 0.0;
 
         if ("json".equalsIgnoreCase(req.getParameter("format"))) {
             resp.setContentType("application/json;charset=UTF-8");
+            double tienMat = doanhThuTheoPhuongThuc.getOrDefault("Tiền mặt", 0.0);
+            double tienCK = doanhThuTheoPhuongThuc.getOrDefault("Chuyển khoản", 0.0);
             String json = String.format(
                     Locale.US,
-                    "{\"doanhThuHomNay\":%.2f,\"soHoaDonHomNay\":%d,\"tongDoanhThu\":%.2f,\"soHoaDon\":%d,\"tongTienGiam\":%.2f,\"giaTriTrungBinh\":%.2f}",
-                    doanhThuHomNay, soHoaDonHomNay, tongDoanhThu, soHoaDon, tongTienGiam, giaTriTrungBinh
+                    "{\"doanhThuHomNay\":%.2f,\"soHoaDonHomNay\":%d,\"tongDoanhThu\":%.2f,\"soHoaDon\":%d,\"tongTienGiam\":%.2f,\"giaTriTrungBinh\":%.2f,\"doanhThuTienMat\":%.2f,\"doanhThuChuyenKhoan\":%.2f}",
+                    doanhThuHomNay, soHoaDonHomNay, tongDoanhThu, soHoaDon, tongTienGiam, giaTriTrungBinh, tienMat, tienCK
             );
             resp.getWriter().write(json);
             return;
         }
 
         if ("csv".equalsIgnoreCase(req.getParameter("export"))) {
-            exportCsv(resp, listHoaDon, repo, tuNgay, denNgay);
+            exportCsv(resp, listHoaDonAll, repo, tuNgay, denNgay);
             return;
         }
+
+        int totalPages = Math.max(1, (int) Math.ceil((double) soHoaDon / pageSize));
+        if (page > totalPages) {
+            page = totalPages;
+        }
+        int fromIdx = (page - 1) * pageSize;
+        int toIdx = Math.min(fromIdx + pageSize, soHoaDon);
+        List<HoaDon> listHoaDonPaged = (fromIdx < toIdx)
+                ? listHoaDonAll.subList(fromIdx, toIdx)
+                : Collections.emptyList();
 
         resp.setContentType("text/html;charset=UTF-8");
         req.setAttribute("tuNgay", tuNgay.toString());
         req.setAttribute("denNgay", denNgay.toString());
         req.setAttribute("phuongThuc", phuongThuc != null ? phuongThuc : "");
-        req.setAttribute("listHoaDon", listHoaDon);
+        req.setAttribute("kyLoai", kyLoai);
+        req.setAttribute("listHoaDon", listHoaDonPaged);
+        req.setAttribute("page", page);
+        req.setAttribute("pageSize", pageSize);
+        req.setAttribute("totalPages", totalPages);
         req.setAttribute("doanhThuTheoNgay", doanhThuTheoNgay);
         req.setAttribute("doanhThuTheoPhuongThuc", doanhThuTheoPhuongThuc);
         req.setAttribute("listNhanVienDoanhThu", listNhanVienDoanhThu);
         req.setAttribute("listSanPhamBanChay", listSanPhamBanChay);
+        req.setAttribute("listTheoTuan", listTheoTuan);
+        req.setAttribute("listTheoThang", listTheoThang);
+        req.setAttribute("listTheoQuy", listTheoQuy);
+        req.setAttribute("listTheoNam", listTheoNam);
         req.setAttribute("doanhThuHomNay", doanhThuHomNay);
         req.setAttribute("soHoaDonHomNay", soHoaDonHomNay);
         req.setAttribute("tongDoanhThu", tongDoanhThu);
@@ -167,6 +205,15 @@ public class DoanhThuServlet extends HttpServlet {
         try {
             return LocalDate.parse(raw.trim());
         } catch (DateTimeParseException e) {
+            return fallback;
+        }
+    }
+
+    private int parseIntOrDefault(String raw, int fallback) {
+        if (raw == null || raw.isBlank()) return fallback;
+        try {
+            return Integer.parseInt(raw.trim());
+        } catch (NumberFormatException e) {
             return fallback;
         }
     }

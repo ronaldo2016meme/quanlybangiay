@@ -1,6 +1,6 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %> <%-- Khai báo encoding UTF-8 để hiển thị tiếng Việt chuẩn --%>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %> <%-- Thư viện JSTL Core cho rẽ nhánh, lặp dữ liệu --%>
-<%@ taglib prefix="fn" uri="jakarta.tags.functions" %> <%-- Thư viện JSTL Functions cho xử lý chuỗi, escape XML --%>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ include file="slidebar.jspf" %>
 <!DOCTYPE html>
 <html>
@@ -8,13 +8,13 @@
     <meta charset="UTF-8">
     <title>Quản Lý Mã Giảm Giá - AH9 Shoes</title>
     <style>
-        *, *::before, *::after { box-sizing: border-box; } /* Tính cả padding và border vào width/height */
+        *, *::before, *::after { box-sizing: border-box; }
         body {
             font-family: Arial, sans-serif;
             margin: 0;
-            background-color: #f4f8f7; /* Màu nền chính của hệ thống */
-            color: #102a27; /* Màu chữ đậm chủ đạo */
-            display: flex; /* Bố cục ngang gồm sidebar bên trái và nội dung bên phải */
+            background-color: #f4f8f7;
+            color: #102a27;
+            display: flex;
             min-height: 100vh;
         }
         .main-wrapper {
@@ -57,7 +57,7 @@
         }
         .form-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); /* Chia lưới tự động theo chiều rộng */
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
             gap: 12px;
             margin-bottom: 16px;
         }
@@ -103,7 +103,7 @@
         }
         .btn-primary {
             padding: 9px 16px;
-            background-color: #0F766E; /* Nút hành động chính */
+            background-color: #0F766E;
             color: #ffffff;
             border: none;
             border-radius: 8px;
@@ -131,6 +131,20 @@
         .btn-secondary:hover {
             background-color: #d2eae4;
         }
+        .btn-detail {
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            background-color: #e0f2fe;
+            color: #0369a1;
+            border: none;
+            cursor: pointer;
+            margin-right: 4px;
+        }
+        .btn-detail:hover {
+            background-color: #bae6fd;
+        }
         .btn-action {
             padding: 6px 10px;
             border-radius: 6px;
@@ -147,7 +161,7 @@
             background-color: #99f6e4;
         }
         .table-wrap {
-            overflow-x: auto; /* Cuộn ngang bảng trên màn hình nhỏ */
+            overflow-x: auto;
         }
         table {
             width: 100%;
@@ -173,24 +187,26 @@
             color: #52736f;
             padding: 28px !important;
         }
+
+        /* Pop-up Modal */
         .modal-backdrop {
-            display: none; /* Mặc định ẩn pop-up */
+            display: none;
             position: fixed;
             inset: 0;
-            background: rgba(16, 42, 39, 0.55); /* Nền mờ tối phủ toàn màn hình */
+            background: rgba(16, 42, 39, 0.55);
             z-index: 1000;
             align-items: center;
             justify-content: center;
             padding: 16px;
         }
         .modal-backdrop.is-open {
-            display: flex; /* Hiện pop-up khi có class is-open */
+            display: flex;
         }
         .modal-dialog {
             background: #ffffff;
             border-radius: 12px;
             width: 100%;
-            max-width: 760px;
+            max-width: 780px;
             max-height: 90vh;
             overflow-y: auto;
             box-shadow: 0 20px 45px rgba(17, 94, 89, 0.25);
@@ -230,17 +246,44 @@
             padding-top: 10px;
             border-top: 1px solid #dcebe8;
         }
+
+        /* Lưới hiển thị chi tiết mã giảm giá */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .detail-item {
+            background: #f4faf8;
+            border: 1px solid #dcebe8;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+        .detail-item.full-width {
+            grid-column: 1 / -1;
+        }
+        .detail-label {
+            font-size: 12px;
+            color: #52736f;
+            margin-bottom: 4px;
+        }
+        .detail-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #102a27;
+            word-break: break-word;
+        }
     </style>
 </head>
 <body>
 
-<%-- Chuẩn hóa chữ thường chức vụ từ session để kiểm tra quyền Quản lý --%>
 <c:set var="chucVu" value="${fn:toLowerCase(sessionScope.userLogin.tenChucVu)}" />
 <c:set var="isQuanLy" value="${fn:contains(chucVu, 'quản lý') or fn:contains(chucVu, 'quan ly') or fn:contains(chucVu, 'admin')}" />
 <div class="main-wrapper">
     <div class="topbar">
         <h2>Quản Lý Mã Giảm Giá</h2>
-        <div><strong>Tổng mã giảm giá:</strong> ${not empty ListMaGiamGia ? ListMaGiamGia.size() : 0}</div> <%-- Đếm tổng số bản ghi trên danh sách --%>
+        <div><strong>Tổng mã giảm giá:</strong> ${not empty ListMaGiamGia ? ListMaGiamGia.size() : 0}</div>
     </div>
 
     <div class="container">
@@ -248,12 +291,10 @@
             <div class="toolbar" style="margin-bottom: 14px;">
                 <h3>Danh Sách Mã Giảm Giá</h3>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                    <%-- Form tìm kiếm gửi GET về MaGiamGiaServlet --%>
                     <form action="${pageContext.request.contextPath}/MaGiamGia" method="GET" style="display:flex; gap:8px; flex-wrap:wrap; margin:0;">
-                        <input type="text" name="keyword" value="${param.keyword}" placeholder="Tìm mã code hoặc tên...">
+                        <input type="text" id="mggSearchInput" name="keyword" value="${param.keyword}" placeholder="Tìm mã code hoặc tên...">
                         <button type="submit" class="btn-primary">Tìm kiếm</button>
                     </form>
-                    <%-- Nút mở pop-up ở chế độ Thêm mới --%>
                     <button type="button" class="btn-primary" onclick="openMaGiamGiaAddModal()">+ Thêm mã giảm giá</button>
                 </div>
             </div>
@@ -266,30 +307,35 @@
                         <th>Mã code</th>
                         <th>Tên mã giảm giá</th>
                         <th>Phần trăm giảm</th>
-                        <th>Ngày bắt đầu</th>
-                        <th>Ngày kết thúc</th>
-                        <th>Số lượng còn</th> <%-- Đổi tên cột thành Số lượng còn --%>
                         <th>Trạng thái</th>
-                        <th>Điều kiện</th>
                         <th>Thao tác</th>
                     </tr>
                     </thead>
                     <tbody>
                     <c:choose>
-                        <c:when test="${not empty ListMaGiamGia}"> <%-- Lặp qua danh sách mã giảm giá từ Servlet --%>
+                        <c:when test="${not empty ListMaGiamGia}">
                             <c:forEach items="${ListMaGiamGia}" var="maGiamGia">
                                 <tr>
                                     <td>${maGiamGia.maMGG}</td>
                                     <td>${maGiamGia.maCode}</td>
                                     <td>${maGiamGia.tenMGG}</td>
                                     <td>${maGiamGia.phanTramGiam}%</td>
-                                    <td>${maGiamGia.ngayBatDau}</td>
-                                    <td>${maGiamGia.ngayKetThuc}</td>
-                                    <td>${maGiamGia.soLuongTon}</td>
                                     <td>${maGiamGia.trangThai}</td>
-                                    <td>${maGiamGia.dieuKien}</td>
                                     <td>
-                                            <%-- Truyền dữ liệu từng dòng qua data-* và escapeXml để tránh lỗi ký tự đặc biệt --%>
+                                        <button type="button"
+                                                class="btn-detail"
+                                                data-ma-mgg="${fn:escapeXml(maGiamGia.maMGG)}"
+                                                data-ma-code="${fn:escapeXml(maGiamGia.maCode)}"
+                                                data-ten-mgg="${fn:escapeXml(maGiamGia.tenMGG)}"
+                                                data-phan-tram-giam="${fn:escapeXml(maGiamGia.phanTramGiam)}"
+                                                data-ngay-bat-dau="${fn:escapeXml(maGiamGia.ngayBatDau)}"
+                                                data-ngay-ket-thuc="${fn:escapeXml(maGiamGia.ngayKetThuc)}"
+                                                data-so-luong-ton="${fn:escapeXml(maGiamGia.soLuongTon)}"
+                                                data-trang-thai="${fn:escapeXml(maGiamGia.trangThai)}"
+                                                data-dieu-kien="${fn:escapeXml(maGiamGia.dieuKien)}"
+                                                onclick="openMaGiamGiaDetailModal(this)">
+                                            Chi tiết
+                                        </button>
                                         <button type="button"
                                                 class="btn-action"
                                                 data-ma-mgg="${fn:escapeXml(maGiamGia.maMGG)}"
@@ -310,7 +356,7 @@
                         </c:when>
                         <c:otherwise>
                             <tr>
-                                <td colspan="10" class="empty-row">Chưa có dữ liệu mã giảm giá.</td>
+                                <td colspan="6" class="empty-row">Chưa có dữ liệu mã giảm giá.</td>
                             </tr>
                         </c:otherwise>
                     </c:choose>
@@ -321,19 +367,56 @@
     </div>
 </div>
 
-<%-- Cửa sổ pop-up dùng chung cho Thêm mới và Cập nhật --%>
+<!-- Pop-up Chi Tiết Mã Giảm Giá -->
+<div id="maGiamGiaDetailModal" class="modal-backdrop" onclick="handleBackdropClick(event, 'maGiamGiaDetailModal')">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3>Chi Tiết Mã Giảm Giá</h3>
+            <button type="button" class="modal-close" onclick="closeMaGiamGiaDetailModal()" aria-label="Đóng">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <div class="detail-label">Tên mã giảm giá</div>
+                    <div class="detail-value" id="dtTenMGG">—</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Số lượng</div>
+                    <div class="detail-value" id="dtSoLuongTon">—</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Ngày bắt đầu</div>
+                    <div class="detail-value" id="dtNgayBatDau">—</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Ngày kết thúc</div>
+                    <div class="detail-value" id="dtNgayKetThuc">—</div>
+                </div>
+                <div class="detail-item full-width">
+                    <div class="detail-label">Điều kiện</div>
+                    <div class="detail-value" id="dtDieuKien">—</div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeMaGiamGiaDetailModal()">Đóng</button>
+                <button type="button" class="btn-primary" onclick="switchDetailToEdit()">Sửa mã giảm giá</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pop-up Thêm / Cập Nhật Mã Giảm Giá -->
 <div id="maGiamGiaModal" class="modal-backdrop ${not empty maGiamGiaEdit ? 'is-open' : ''}" onclick="handleBackdropClick(event, 'maGiamGiaModal')">
     <div class="modal-dialog">
         <div class="modal-header">
-            <%-- Tiêu đề đổi động theo trạng thái Thêm hoặc Sửa --%>
             <h3 id="maGiamGiaModalTitle">${not empty maGiamGiaEdit ? 'Cập Nhật Mã Giảm Giá' : 'Thêm Mã Giảm Giá Mới'}</h3>
             <button type="button" class="modal-close" onclick="closeMaGiamGiaModal()" aria-label="Đóng">×</button>
         </div>
-        <%-- Form POST gửi về MaGiamGiaServlet --%>
         <form id="maGiamGiaForm" action="${pageContext.request.contextPath}/MaGiamGia" method="POST">
             <div class="modal-body">
-                <input type="hidden" id="mggAction" name="action" value="${not empty maGiamGiaEdit ? 'update' : 'add'}"> <%-- Xác định hành động add/update ở Servlet --%>
-                <input type="hidden" id="mggMaMGG" name="maMGG" value="${maGiamGiaEdit.maMGG}"> <%-- Giữ khóa chính khi cập nhật --%>
+                <input type="hidden" id="mggAction" name="action" value="${not empty maGiamGiaEdit ? 'update' : 'add'}">
+                <input type="hidden" id="mggMaMGG" name="maMGG" value="${maGiamGiaEdit.maMGG}">
 
                 <div class="form-grid">
                     <div class="form-group">
@@ -346,10 +429,9 @@
                     </div>
                     <div class="form-group">
                         <label>Phần trăm giảm (%)</label>
-                        <input type="number" step="0.1" id="mggPhanTramGiam" name="phanTramGiam" value="${maGiamGiaEdit.phanTramGiam}" min="0" max="100" required> <%-- Cho phép nhập số thập phân --%>
+                        <input type="number" step="0.1" id="mggPhanTramGiam" name="phanTramGiam" value="${maGiamGiaEdit.phanTramGiam}" min="0" max="100" required>
                     </div>
 
-                    <%-- Ẩn khi Thêm mới, hiện và cho phép chỉnh sửa khi Cập nhật --%>
                     <div id="mggNgayBatDauGroup" class="form-group" style="${not empty maGiamGiaEdit ? '' : 'display:none;'}">
                         <label>Ngày bắt đầu</label>
                         <input type="date" id="mggNgayBatDau" name="ngayBatDau" value="${maGiamGiaEdit.ngayBatDau}">
@@ -361,7 +443,7 @@
 
                     <div class="form-group">
                         <label>Số lượng còn</label>
-                        <input type="number" id="mggSoLuongTon" name="soLuongTon" value="${maGiamGiaEdit.soLuongTon}" min="0" required> <%-- Giữ name="soLuongTon" khớp model/Servlet --%>
+                        <input type="number" id="mggSoLuongTon" name="soLuongTon" value="${maGiamGiaEdit.soLuongTon}" min="0" required>
                     </div>
                     <div class="form-group">
                         <label>Trạng thái</label>
@@ -388,8 +470,8 @@
 </div>
 
 <script>
-    // Lấy tham chiếu các element cần thao tác trong modal
     const mggModal = document.getElementById("maGiamGiaModal");
+    const mggDetailModal = document.getElementById("maGiamGiaDetailModal");
     const mggModalTitle = document.getElementById("maGiamGiaModalTitle");
     const mggAction = document.getElementById("mggAction");
     const mggMaMGG = document.getElementById("mggMaMGG");
@@ -405,7 +487,29 @@
     const mggDieuKien = document.getElementById("mggDieuKien");
     const mggSubmitBtn = document.getElementById("mggSubmitBtn");
 
-    // Mở modal chế độ THÊM MỚI: reset dữ liệu, ẩn 2 ô ngày, đặt action = "add"
+    let currentDetailBtn = null;
+
+    function openMaGiamGiaDetailModal(btn) {
+        currentDetailBtn = btn;
+        document.getElementById("dtTenMGG").textContent = btn.dataset.tenMgg || "—";
+        document.getElementById("dtSoLuongTon").textContent = btn.dataset.soLuongTon || "—";
+        document.getElementById("dtNgayBatDau").textContent = (btn.dataset.ngayBatDau || "").slice(0, 10) || "—";
+        document.getElementById("dtNgayKetThuc").textContent = (btn.dataset.ngayKetThuc || "").slice(0, 10) || "—";
+        document.getElementById("dtDieuKien").textContent = btn.dataset.dieuKien || "—";
+        mggDetailModal.classList.add("is-open");
+    }
+
+    function closeMaGiamGiaDetailModal() {
+        mggDetailModal.classList.remove("is-open");
+    }
+
+    function switchDetailToEdit() {
+        closeMaGiamGiaDetailModal();
+        if (currentDetailBtn) {
+            openMaGiamGiaEditModal(currentDetailBtn);
+        }
+    }
+
     function openMaGiamGiaAddModal() {
         mggModalTitle.textContent = "Thêm Mã Giảm Giá Mới";
         mggAction.value = "add";
@@ -414,9 +518,9 @@
         mggTenMGG.value = "";
         mggPhanTramGiam.value = "";
 
-        mggNgayBatDauGroup.style.display = "none"; // Ẩn ô ngày bắt đầu khi thêm mới
-        mggNgayKetThucGroup.style.display = "none"; // Ẩn ô ngày kết thúc khi thêm mới
-        mggNgayBatDau.required = false; // Bỏ required khi ẩn để không chặn submit form
+        mggNgayBatDauGroup.style.display = "none";
+        mggNgayKetThucGroup.style.display = "none";
+        mggNgayBatDau.required = false;
         mggNgayKetThuc.required = false;
         mggNgayBatDau.value = "";
         mggNgayKetThuc.value = "";
@@ -429,7 +533,6 @@
         mggMaCode.focus();
     }
 
-    // Mở modal chế độ SỬA: đổ dữ liệu cũ, hiện và cho phép sửa ngày, đặt action = "update"
     function openMaGiamGiaEditModal(btn) {
         mggModalTitle.textContent = "Cập Nhật Mã Giảm Giá";
         mggAction.value = "update";
@@ -438,11 +541,11 @@
         mggTenMGG.value = btn.dataset.tenMgg || "";
         mggPhanTramGiam.value = btn.dataset.phanTramGiam || "";
 
-        mggNgayBatDauGroup.style.display = "block"; // Hiện ô ngày bắt đầu khi sửa
-        mggNgayKetThucGroup.style.display = "block"; // Hiện ô ngày kết thúc khi sửa
-        mggNgayBatDau.required = true; // Bắt buộc có ngày khi cập nhật
+        mggNgayBatDauGroup.style.display = "block";
+        mggNgayKetThucGroup.style.display = "block";
+        mggNgayBatDau.required = true;
         mggNgayKetThuc.required = true;
-        mggNgayBatDau.value = (btn.dataset.ngayBatDau || "").slice(0, 10); // Cắt yyyy-MM-dd cho input date
+        mggNgayBatDau.value = (btn.dataset.ngayBatDau || "").slice(0, 10);
         mggNgayKetThuc.value = (btn.dataset.ngayKetThuc || "").slice(0, 10);
 
         mggSoLuongTon.value = btn.dataset.soLuongTon || "";
@@ -453,24 +556,94 @@
         mggMaCode.focus();
     }
 
-    // Đóng modal bằng cách xóa class is-open
     function closeMaGiamGiaModal() {
         mggModal.classList.remove("is-open");
     }
 
-    // Đóng modal khi click ra ngoài vùng nền tối
     function handleBackdropClick(event, modalId) {
         if (event.target && event.target.id === modalId) {
-            closeMaGiamGiaModal();
+            if (modalId === "maGiamGiaDetailModal") {
+                closeMaGiamGiaDetailModal();
+            } else {
+                closeMaGiamGiaModal();
+            }
         }
     }
 
-    // Đóng modal khi nhấn phím Esc
     document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
             closeMaGiamGiaModal();
+            closeMaGiamGiaDetailModal();
         }
     });
+
+    function boDauTiengViet(str) {
+        return (str || "")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .trim();
+    }
+
+    (function () {
+        const searchInput = document.getElementById("mggSearchInput");
+        const tbody = document.querySelector("table tbody");
+        if (!searchInput || !tbody) return;
+
+        const rows = Array.from(tbody.querySelectorAll("tr")).filter(function (tr) {
+            return !tr.classList.contains("empty-row");
+        });
+        const colCount = rows.length > 0 ? rows[0].children.length : 6;
+        let timer = null;
+
+        const form = searchInput.closest("form");
+        if (form) {
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+                locRealtime();
+            });
+        }
+
+        function locRealtime() {
+            const keywords = boDauTiengViet(searchInput.value).split(/\s+/).filter(Boolean);
+            const oldEmpty = tbody.querySelector(".realtime-empty-row");
+            if (oldEmpty) oldEmpty.remove();
+
+            let hien = 0;
+            rows.forEach(function (tr) {
+                let raw = tr.textContent || "";
+                tr.querySelectorAll("button").forEach(function (btn) {
+                    raw += " " + Object.values(btn.dataset).join(" ");
+                });
+                const haystack = boDauTiengViet(raw);
+                const khop = keywords.every(function (kw) {
+                    return haystack.includes(kw);
+                });
+                tr.style.display = khop ? "" : "none";
+                if (khop) hien++;
+            });
+
+            if (hien === 0 && rows.length > 0) {
+                const tr = document.createElement("tr");
+                tr.className = "realtime-empty-row";
+                tr.innerHTML = '<td colspan="' + colCount + '" class="empty-row">Không tìm thấy mã giảm giá phù hợp.</td>';
+                tbody.appendChild(tr);
+            }
+        }
+
+        searchInput.addEventListener("input", function () {
+            clearTimeout(timer);
+            timer = setTimeout(locRealtime, 100);
+        });
+
+        searchInput.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") {
+                searchInput.value = "";
+                locRealtime();
+            }
+        });
+    })();
 </script>
 </body>
 </html>
