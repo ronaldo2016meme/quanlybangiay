@@ -133,6 +133,52 @@
             color: #64748b;
             padding: 28px !important;
         }
+        .pagination-bar {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .pagination-info {
+            font-size: 13px;
+            color: #475569;
+            font-weight: 600;
+        }
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .page-btn {
+            min-width: 32px;
+            height: 32px;
+            padding: 0 10px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #132232;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .page-btn:hover:not(:disabled):not(.active) {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+        .page-btn.active {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+        .page-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
         .modal-backdrop {
             display: none;
             position: fixed;
@@ -207,7 +253,7 @@
         <div class="card-box">
             <div class="toolbar" style="margin-bottom: 14px;">
                 <h3 style="margin: 0;">Danh Sách Hóa Đơn</h3>
-                <form action="${pageContext.request.contextPath}/HoaDon" method="GET" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <form id="filterHoaDonForm" action="${pageContext.request.contextPath}/HoaDon" method="GET" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                     <input type="text" name="keyword" value="${param.keyword}" placeholder="Tìm mã HD, khách hàng, nhân viên, SĐT...">
                     <select name="trangThai">
                         <option value="">-- Tất cả trạng thái --</option>
@@ -236,11 +282,11 @@
                         <th>Thao Tác</th>
                     </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="hoaDonTableBody">
                     <c:choose>
                         <c:when test="${not empty listHoaDon}">
                             <c:forEach items="${listHoaDon}" var="hd">
-                                <tr>
+                                <tr class="js-hoadon-row">
                                     <td>${hd.maHD}</td>
                                     <td>${hd.ngayLap}</td>
                                     <td>
@@ -273,6 +319,11 @@
                     </c:choose>
                     </tbody>
                 </table>
+            </div>
+
+            <div class="pagination-bar" id="hoaDonPaginationBar" style="display:none;">
+                <div class="pagination-info" id="hdPaginationInfo"></div>
+                <div class="pagination-controls" id="hdPaginationControls"></div>
             </div>
         </div>
     </div>
@@ -370,6 +421,81 @@
         </div>
     </div>
 </c:if>
+
+<script>
+    (function () {
+        const HD_PER_PAGE = 10;
+        const HD_PAGE_KEY = "ah9_hoadon_page";
+        const rows = Array.from(document.querySelectorAll("#hoaDonTableBody tr.js-hoadon-row"));
+        const bar = document.getElementById("hoaDonPaginationBar");
+        const infoEl = document.getElementById("hdPaginationInfo");
+        const ctrlEl = document.getElementById("hdPaginationControls");
+
+        if (!rows.length || !bar || !infoEl || !ctrlEl) return;
+
+        let currentPage = parseInt(sessionStorage.getItem(HD_PAGE_KEY) || "1", 10);
+        if (!Number.isFinite(currentPage) || currentPage < 1) {
+            currentPage = 1;
+        }
+
+        function renderHoaDonPagination() {
+            const totalItems = rows.length;
+            const totalPages = Math.max(1, Math.ceil(totalItems / HD_PER_PAGE));
+
+            if (currentPage < 1) currentPage = 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            sessionStorage.setItem(HD_PAGE_KEY, String(currentPage));
+
+            const startIdx = (currentPage - 1) * HD_PER_PAGE;
+            const endIdx = Math.min(startIdx + HD_PER_PAGE, totalItems);
+
+            rows.forEach((row, idx) => {
+                row.style.display = (idx >= startIdx && idx < endIdx) ? "" : "none";
+            });
+
+            if (totalPages <= 1) {
+                bar.style.display = "none";
+                ctrlEl.innerHTML = "";
+                return;
+            }
+
+            bar.style.display = "flex";
+            infoEl.textContent = "Hiển thị " + (startIdx + 1) + "–" + endIdx + " / " + totalItems + " hóa đơn (Trang " + currentPage + "/" + totalPages + ")";
+
+            let html = "";
+            html += "<button type='button' class='page-btn' onclick='goToHoaDonPage(" + (currentPage - 1) + ")' " + (currentPage === 1 ? "disabled" : "") + ">‹ Trước</button>";
+
+            for (let p = 1; p <= totalPages; p++) {
+                if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+                    html += "<button type='button' class='page-btn" + (p === currentPage ? " active" : "") + "' onclick='goToHoaDonPage(" + p + ")' >" + p + "</button>";
+                } else if (p === currentPage - 2 || p === currentPage + 2) {
+                    html += "<span style='padding:0 4px;color:#64748b;font-weight:700;'>...</span>";
+                }
+            }
+
+            html += "<button type='button' class='page-btn' onclick='goToHoaDonPage(" + (currentPage + 1) + ")' " + (currentPage === totalPages ? "disabled" : "") + ">Sau ›</button>";
+            ctrlEl.innerHTML = html;
+        }
+
+        window.goToHoaDonPage = function (page) {
+            currentPage = page;
+            renderHoaDonPagination();
+            const tableWrap = document.querySelector(".table-wrap");
+            if (tableWrap) {
+                tableWrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+        };
+
+        const filterForm = document.getElementById("filterHoaDonForm");
+        if (filterForm) {
+            filterForm.addEventListener("submit", function () {
+                sessionStorage.setItem(HD_PAGE_KEY, "1");
+            });
+        }
+
+        renderHoaDonPagination();
+    })();
+</script>
 
 </body>
 </html>

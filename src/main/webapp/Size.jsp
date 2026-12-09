@@ -1,14 +1,8 @@
-<%--
-  Created by IntelliJ IDEA.
-  User: ADMIN
-  Date: 11/19/2026
-  Time: 7:44 PM
-  To change this template use File | Settings | File Templates.
---%>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ include file="slidebar.jspf" %>
+<!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
@@ -23,14 +17,15 @@
             display: flex;
             min-height: 100vh;
         }
-        .role-badge { color: #ccfbf1; font-size: 12px; }
-        .logout-link { display: inline-block; margin-top: 8px; color: #99f6e4; text-decoration: none; font-weight: bold; }
-        .logout-link:hover { color: #ffffff; text-decoration: underline; }
-
         .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
         .topbar {
-            background-color: #ffffff; padding: 14px 28px; border-bottom: 1px solid #d5e5e2;
-            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            background-color: #ffffff;
+            padding: 14px 28px;
+            border-bottom: 1px solid #d5e5e2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
         }
         .topbar h2 { margin: 0; font-size: 18px; color: #115E59; }
         .container { max-width: 1260px; width: 100%; margin: 22px auto; padding: 0 24px; }

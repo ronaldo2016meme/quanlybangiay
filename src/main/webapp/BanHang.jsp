@@ -633,18 +633,6 @@
                                     <span>Thành tiền thanh toán:</span>
                                     <span><fmt:formatNumber value="${not empty doanhThuVuaBan ? doanhThuVuaBan : 0}" type="number" groupingUsed="true"/>₫</span>
                                 </div>
-                                <c:if test="${not empty tienKhachDuaVuaBan and tienKhachDuaVuaBan > 0}">
-                                    <div class="summary-line" style="margin-top:6px;">
-                                        <span>Tiền khách đưa:</span>
-                                        <strong><fmt:formatNumber value="${tienKhachDuaVuaBan}" type="number" groupingUsed="true"/>₫</strong>
-                                    </div>
-                                </c:if>
-                                <c:if test="${not empty tienThuaVuaBan and tienThuaVuaBan > 0}">
-                                    <div class="summary-line">
-                                        <span>Tiền thừa:</span>
-                                        <strong><fmt:formatNumber value="${tienThuaVuaBan}" type="number" groupingUsed="true"/>₫</strong>
-                                    </div>
-                                </c:if>
                             </div>
                         </div>
                         <div class="receipt-actions">
@@ -880,7 +868,7 @@
                                         ${khongKhaDung ? 'disabled' : ''}
                                         ${!khongKhaDung and maGiamGiaCode == v.maCode ? 'selected' : ''}>
                                             ${v.maCode} - Giảm ${pctMgg}%
-                                        <c:if test="${not empty v.tenMGG}"> (${v.tenMGG})</c:if>
+                                        <c:if test="${not empty v.tenMGG}">(${v.tenMGG})</c:if>
                                         <c:if test="${tonMgg <= 0}"> [Hết lượt]</c:if>
                                     </option>
                                 </c:if>
@@ -965,7 +953,7 @@
     const ctxPath = "${pageContext.request.contextPath}";
     const QR_CONFIG = {
         bankId: "MB",
-        accountNo: "0123456789",
+        accountNo: "16605102009",
         accountName: "AH9 SHOES",
         template: "compact2"
     };

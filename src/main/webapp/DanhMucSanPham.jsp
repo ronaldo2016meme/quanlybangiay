@@ -1,6 +1,6 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %> <%-- Khai báo trang JSP dùng UTF-8 để gõ tiếng Việt không bị lỗi font --%>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %> <%-- Thư viện JSTL chuẩn Jakarta EE --%>
-<%@ taglib prefix="fn" uri="jakarta.tags.functions" %> <%-- Thư viện xử lý chuỗi để phân quyền --%>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ include file="slidebar.jspf" %>
 <!DOCTYPE html>
 <html>
@@ -8,17 +8,15 @@
     <meta charset="UTF-8">
     <title>Quản Lý Danh Mục Sản Phẩm - AH9 Shoes</title>
     <style>
-        *, *::before, *::after { box-sizing: border-box; } /* Tính gọn viền và padding vào kích thước thẻ */
+        *, *::before, *::after { box-sizing: border-box; }
         body {
             font-family: Arial, sans-serif;
             margin: 0;
-            background-color: #f4f8f7; /* Màu nền xanh ngọc nhạt */
+            background-color: #f4f8f7;
             color: #102a27;
-            display: flex; /* Chia 2 cột: menu trái và nội dung phải */
+            display: flex;
             min-height: 100vh;
         }
-
-        /* Nội dung chính bên phải */
         .main-wrapper {
             flex: 1;
             display: flex;
@@ -44,8 +42,6 @@
             margin: 24px auto;
             padding: 0 24px;
         }
-
-        /* Khung form thêm/sửa & tìm kiếm */
         .card-box {
             background: #ffffff;
             border-radius: 12px;
@@ -55,41 +51,21 @@
             margin-bottom: 20px;
         }
         .card-box h3 {
-            margin: 0 0 14px;
+            margin: 0;
             font-size: 16px;
             color: #115E59;
-        }
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 6px;
-            color: #264642;
-        }
-        .form-group input {
-            width: 100%;
-            padding: 9px 12px;
-            border: 1px solid #b8d4cf;
-            border-radius: 8px;
-            font-size: 14px;
-            color: #102a27;
-            background-color: #ffffff;
-        }
-        .form-group input:focus {
-            outline: none;
-            border-color: #0F766E;
         }
         .toolbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 12px;
+            flex-wrap: wrap;
+        }
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
             flex-wrap: wrap;
         }
         .toolbar input {
@@ -107,7 +83,7 @@
         }
         .btn-primary {
             padding: 9px 16px;
-            background-color: #0F766E; /* Nút xanh ngọc chủ đạo */
+            background-color: #0F766E;
             color: #ffffff;
             border: none;
             border-radius: 8px;
@@ -143,6 +119,8 @@
             text-decoration: none;
             margin-right: 4px;
             display: inline-block;
+            border: none;
+            cursor: pointer;
         }
         .btn-edit {
             background-color: #ccfbf1;
@@ -151,8 +129,6 @@
         .btn-edit:hover {
             background-color: #99f6e4;
         }
-
-        /* Bảng danh sách danh mục */
         .table-wrap {
             overflow-x: auto;
         }
@@ -167,7 +143,7 @@
             border-bottom: 1px solid #dcebe8;
         }
         thead th {
-            background-color: #115E59; /* Header bảng cùng tông xanh ngọc với sidebar */
+            background-color: #115E59;
             color: #ffffff;
             font-weight: 600;
         }
@@ -179,56 +155,117 @@
             color: #52736f;
             padding: 28px !important;
         }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(16, 42, 39, 0.55);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-backdrop.show {
+            display: flex;
+        }
+        .modal-dialog {
+            width: 100%;
+            max-width: 520px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 20px 45px rgba(17, 94, 89, 0.25);
+            border: 1px solid #dcebe8;
+            overflow: hidden;
+            animation: modalFadeIn 0.16s ease-out;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid #dcebe8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-header h3 {
+            margin: 0;
+            font-size: 17px;
+            color: #115E59;
+        }
+        .modal-close {
+            background: transparent;
+            border: none;
+            font-size: 24px;
+            line-height: 1;
+            color: #52736f;
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+        .modal-close:hover {
+            color: #102a27;
+        }
+        .modal-body {
+            padding: 18px 20px;
+        }
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #264642;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #b8d4cf;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #102a27;
+            background-color: #ffffff;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #0F766E;
+        }
+        .modal-footer {
+            padding: 12px 20px;
+            border-top: 1px solid #dcebe8;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            background: #f4faf8;
+        }
     </style>
 </head>
 <body>
 
-<c:set var="chucVu" value="${fn:toLowerCase(sessionScope.userLogin.tenChucVu)}" /> <%-- Lấy chức vụ từ session đổi sang chữ thường --%>
-<c:set var="isQuanLy" value="${fn:contains(chucVu, 'quản lý') or fn:contains(chucVu, 'quan ly') or fn:contains(chucVu, 'admin')}" /> <%-- Kiểm tra có phải Quản lý không --%>
-
+<c:set var="chucVu" value="${fn:toLowerCase(sessionScope.userLogin.tenChucVu)}" />
+<c:set var="isQuanLy" value="${fn:contains(chucVu, 'quản lý') or fn:contains(chucVu, 'quan ly') or fn:contains(chucVu, 'admin')}" />
 
 <div class="main-wrapper">
     <div class="topbar">
         <h2>Quản Lý Danh Mục Sản Phẩm</h2>
-        <div><strong>Tổng danh mục:</strong> ${not empty listDanhMuc ? listDanhMuc.size() : 0}</div> <%-- Đếm số danh mục đang hiển thị --%>
+        <div><strong>Tổng danh mục:</strong> ${not empty listDanhMuc ? listDanhMuc.size() : 0}</div>
     </div>
 
     <div class="container">
-        <%-- Form thêm / cập nhật danh mục --%>
-        <div class="card-box">
-            <h3>${not empty danhMucEdit ? 'Cập Nhật Danh Mục' : 'Thêm Danh Mục Mới'}</h3> <%-- Đổi tiêu đề theo chế độ thêm hoặc sửa --%>
-            <form action="${pageContext.request.contextPath}/DanhMucSanPham" method="POST"> <%-- Gửi dữ liệu về DanhMucSanPhamServlet --%>
-                <input type="hidden" name="action" value="${not empty danhMucEdit ? 'update' : 'add'}"> <%-- Phân biệt thêm mới hay cập nhật --%>
-                <c:if test="${not empty danhMucEdit}">
-                    <input type="hidden" name="maDanhMuc" value="${danhMucEdit.maDanhMuc}"> <%-- Giữ mã danh mục khi sửa --%>
-                </c:if>
-
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Tên danh mục</label>
-                        <input type="text" name="tenDanhMuc" value="${danhMucEdit.tenDanhMuc}" placeholder="Nhập tên danh mục..." required> <%-- Ô nhập tên danh mục --%>
-                    </div>
-                    <div class="form-group">
-                        <label>Mô tả</label>
-                        <input type="text" name="moTa" value="${danhMucEdit.moTa}" placeholder="Nhập mô tả danh mục..."> <%-- Ô nhập mô tả --%>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-primary">
-                    ${not empty danhMucEdit ? 'Lưu cập nhật' : 'Thêm danh mục'}
-                </button>
-                <c:if test="${not empty danhMucEdit}">
-                    <a href="${pageContext.request.contextPath}/DanhMucSanPham" class="btn-secondary">Hủy</a> <%-- Thoát chế độ sửa --%>
-                </c:if>
-            </form>
-        </div>
-
-        <%-- Khung tìm kiếm và bảng danh sách danh mục --%>
         <div class="card-box">
             <div class="toolbar" style="margin-bottom: 14px;">
-                <h3 style="margin: 0;">Danh Sách Danh Mục</h3>
+                <div class="toolbar-left">
+                    <h3 style="margin: 0;">Danh Sách Danh Mục</h3>
+                    <button type="button" class="btn-primary" onclick="openAddDanhMucModal()">+ Thêm danh mục</button>
+                </div>
                 <form action="${pageContext.request.contextPath}/DanhMucSanPham" method="GET" style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <input type="text" name="keyword" value="${param.keyword}" placeholder="Tìm tên hoặc mô tả..."> <%-- Tìm kiếm danh mục --%>
+                    <input type="text" name="keyword" value="${param.keyword}" placeholder="Tìm tên hoặc mô tả...">
                     <button type="submit" class="btn-primary">Tìm kiếm</button>
                 </form>
             </div>
@@ -246,13 +283,18 @@
                     <tbody>
                     <c:choose>
                         <c:when test="${not empty listDanhMuc}">
-                            <c:forEach items="${listDanhMuc}" var="danhMuc"> <%-- Lặp qua danh sách danh mục truyền từ Servlet --%>
+                            <c:forEach items="${listDanhMuc}" var="danhMuc">
                                 <tr>
-                                    <td>${danhMuc.maDanhMuc}</td> <%-- Mã danh mục --%>
-                                    <td>${danhMuc.tenDanhMuc}</td> <%-- Tên danh mục --%>
-                                    <td>${danhMuc.moTa}</td> <%-- Mô tả danh mục --%>
+                                    <td>${danhMuc.maDanhMuc}</td>
+                                    <td>${danhMuc.tenDanhMuc}</td>
+                                    <td>${danhMuc.moTa}</td>
                                     <td>
-                                        <a class="btn-action btn-edit" href="${pageContext.request.contextPath}/DanhMucSanPham?action=edit&id=${danhMuc.maDanhMuc}">Sửa</a> <%-- Nút sửa --%>
+                                        <button type="button"
+                                                class="btn-action btn-edit"
+                                                data-ma-dm="${danhMuc.maDanhMuc}"
+                                                data-ten-dm="${fn:escapeXml(danhMuc.tenDanhMuc)}"
+                                                data-mo-ta="${fn:escapeXml(danhMuc.moTa)}"
+                                                onclick="openEditDanhMucModal(this)">Sửa</button>
                                     </td>
                                 </tr>
                             </c:forEach>
@@ -269,7 +311,38 @@
         </div>
     </div>
 </div>
-<%-- an --%>
+
+<!-- POP-UP THÊM / SỬA DANH MỤC -->
+<div id="danhMucModal" class="modal-backdrop" onclick="handleDanhMucBackdropClick(event)">
+    <div class="modal-dialog" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3 id="dmModalTitle">Thêm Danh Mục Mới</h3>
+            <button type="button" class="modal-close" onclick="closeDanhMucModal()" aria-label="Đóng">&times;</button>
+        </div>
+
+        <form action="${pageContext.request.contextPath}/DanhMucSanPham" method="POST" id="danhMucForm">
+            <input type="hidden" name="action" id="dmFormAction" value="add">
+            <input type="hidden" name="maDanhMuc" id="dmFormMa" value="">
+
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="dmFormTen">Tên danh mục</label>
+                    <input type="text" id="dmFormTen" name="tenDanhMuc" placeholder="Nhập tên danh mục..." required>
+                </div>
+                <div class="form-group">
+                    <label for="dmFormMoTa">Mô tả</label>
+                    <input type="text" id="dmFormMoTa" name="moTa" placeholder="Nhập mô tả danh mục...">
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeDanhMucModal()">Hủy</button>
+                <button type="submit" id="dmModalSubmitBtn" class="btn-primary">Thêm danh mục</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
     const thuocTinhToggle = document.getElementById("thuocTinhToggle");
     const thuocTinhSubmenu = document.getElementById("thuocTinhSubmenu");
@@ -279,7 +352,55 @@
             thuocTinhSubmenu.classList.toggle("open");
         });
     }
+
+    const dmModalEl = document.getElementById("danhMucModal");
+    const dmModalTitleEl = document.getElementById("dmModalTitle");
+    const dmFormActionEl = document.getElementById("dmFormAction");
+    const dmFormMaEl = document.getElementById("dmFormMa");
+    const dmFormTenEl = document.getElementById("dmFormTen");
+    const dmFormMoTaEl = document.getElementById("dmFormMoTa");
+    const dmModalSubmitBtnEl = document.getElementById("dmModalSubmitBtn");
+
+    function openAddDanhMucModal() {
+        if (!dmModalEl) return;
+        dmModalTitleEl.textContent = "Thêm Danh Mục Mới";
+        dmFormActionEl.value = "add";
+        dmFormMaEl.value = "";
+        dmFormTenEl.value = "";
+        dmFormMoTaEl.value = "";
+        dmModalSubmitBtnEl.textContent = "Thêm danh mục";
+        dmModalEl.classList.add("show");
+        setTimeout(() => dmFormTenEl && dmFormTenEl.focus(), 50);
+    }
+
+    function openEditDanhMucModal(btn) {
+        if (!dmModalEl || !btn) return;
+        const d = btn.dataset;
+        dmModalTitleEl.textContent = "Cập Nhật Danh Mục (#" + (d.maDm || "") + ")";
+        dmFormActionEl.value = "update";
+        dmFormMaEl.value = d.maDm || "";
+        dmFormTenEl.value = d.tenDm || "";
+        dmFormMoTaEl.value = d.moTa || "";
+        dmModalSubmitBtnEl.textContent = "Lưu cập nhật";
+        dmModalEl.classList.add("show");
+        setTimeout(() => dmFormTenEl && dmFormTenEl.focus(), 50);
+    }
+
+    function closeDanhMucModal() {
+        if (dmModalEl) dmModalEl.classList.remove("show");
+    }
+
+    function handleDanhMucBackdropClick(e) {
+        if (e.target === dmModalEl) {
+            closeDanhMucModal();
+        }
+    }
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && dmModalEl && dmModalEl.classList.contains("show")) {
+            closeDanhMucModal();
+        }
+    });
 </script>
 </body>
 </html>
-<%-- An --%>
