@@ -16,6 +16,7 @@
             color: #102a27;
             display: flex;
             min-height: 100vh;
+            overflow-x: hidden;
         }
         /* ================= NỘI DUNG CHÍNH BÊN PHẢI ================= */
         .main-wrapper {
@@ -23,6 +24,7 @@
             display: flex;
             flex-direction: column;
             min-width: 0;
+            overflow-x: hidden;
         }
         .topbar {
             background-color: #ffffff;
@@ -39,17 +41,18 @@
             color: #115E59;
         }
         .container {
-            max-width: 1280px;
+            max-width: 1400px;
             width: 100%;
             margin: 24px auto;
-            padding: 0 24px;
+            padding: 0 20px;
         }
         .card-box {
             background: #ffffff;
             border-radius: 12px;
-            padding: 24px;
+            padding: 22px;
             box-shadow: 0 4px 14px rgba(17, 94, 89, 0.06);
             border: 1px solid #dcebe8;
+            min-width: 0;
         }
         .alert-success {
             background-color: #dcfce7;
@@ -64,9 +67,12 @@
         /* Lưới 2 cột: bên trái là ảnh giày, bên phải là thông tin & chọn size/màu */
         .detail-layout {
             display: grid;
-            grid-template-columns: 380px 1fr;
-            gap: 28px;
+            grid-template-columns: 340px minmax(0, 1fr);
+            gap: 24px;
             align-items: start;
+        }
+        .detail-layout > div {
+            min-width: 0;
         }
         .shoe-img-box {
             width: 100%;
@@ -187,6 +193,7 @@
             margin-top: 16px;
             padding-top: 16px;
             border-top: 1px solid #dcebe8;
+            min-width: 0;
         }
         .edit-variant-title {
             font-size: 14px;
@@ -267,6 +274,141 @@
             accent-color: #0F766E;
             margin: 0;
             cursor: pointer;
+        }
+        /* Bảng biến thể được chọn - vừa khít chiều ngang, không cuộn ngang */
+        .variant-matrix-panel {
+            display: none;
+            margin-bottom: 14px;
+            padding: 12px;
+            background-color: #f9fcfe;
+            border: 1px solid #cfe3df;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 100%;
+        }
+        .variant-matrix-panel.show {
+            display: block;
+        }
+        .bulk-bar {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+            gap: 10px;
+            align-items: end;
+            margin-bottom: 12px;
+            padding: 10px;
+            background-color: #ffffff;
+            border: 1px solid #dcebe8;
+            border-radius: 8px;
+        }
+        .bulk-bar label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #264642;
+            margin-bottom: 4px;
+        }
+        .bulk-bar input,
+        .vt-cell-input,
+        .vt-cell-select {
+            width: 100%;
+            min-width: 0;
+            padding: 6px 7px;
+            border: 1px solid #b8d4cf;
+            border-radius: 7px;
+            font-size: 12px;
+            color: #102a27;
+            background-color: #ffffff;
+        }
+        .bulk-bar input:focus,
+        .vt-cell-input:focus,
+        .vt-cell-select:focus {
+            outline: none;
+            border-color: #0F766E;
+        }
+        .vt-table-wrap {
+            width: 100%;
+            overflow-x: visible;
+            background-color: #ffffff;
+            border: 1px solid #dcebe8;
+            border-radius: 8px;
+        }
+        table.vt-matrix-table {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+            font-size: 12px;
+            min-width: 0;
+        }
+        table.vt-matrix-table thead th {
+            background-color: #115E59;
+            color: #ffffff;
+            padding: 8px 8px;
+            text-align: left;
+            font-weight: 600;
+            word-wrap: break-word;
+        }
+        table.vt-matrix-table tbody td {
+            padding: 8px 8px;
+            border-bottom: 1px solid #e6f0ee;
+            vertical-align: middle;
+            word-wrap: break-word;
+        }
+        table.vt-matrix-table tbody tr.is-duplicate {
+            background-color: #fffbeb;
+        }
+        table.vt-matrix-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .vt-row-name {
+            display: block;
+            font-weight: 700;
+            color: #102a27;
+            line-height: 1.35;
+        }
+        .vt-row-sub {
+            display: block;
+            font-size: 11px;
+            color: #52736f;
+            font-weight: 400;
+            margin-top: 2px;
+            line-height: 1.3;
+            word-break: break-word;
+        }
+        .vt-row-dup {
+            display: block;
+            font-size: 11px;
+            color: #b45309;
+            font-weight: 600;
+            margin-top: 3px;
+            line-height: 1.3;
+        }
+        .vt-row-img-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+        .vt-row-thumb {
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+            background-color: #f6faf9;
+            border: 1px solid #b8d4cf;
+            border-radius: 6px;
+            padding: 2px;
+            flex-shrink: 0;
+        }
+        .vt-row-file-box {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            flex: 1;
+        }
+        .vt-row-file {
+            width: 100%;
+            max-width: 100%;
+            font-size: 11px;
         }
         .edit-variant-grid {
             display: grid;
@@ -353,8 +495,11 @@
             color: #52736f;
             padding: 28px;
         }
-        @media (max-width: 860px) {
+        @media (max-width: 960px) {
             .detail-layout {
+                grid-template-columns: 1fr;
+            }
+            .bulk-bar {
                 grid-template-columns: 1fr;
             }
         }
@@ -415,7 +560,6 @@
                                 <div class="option-list" id="colorList"></div>
                             </div>
                             <div class="stock-info" id="stockStatus"></div>
-
                             <c:if test="${isQuanLy}">
                                 <form action="${pageContext.request.contextPath}/SanPhamChiTiet" method="POST" enctype="multipart/form-data" id="addVariantForm" class="edit-variant-box" onsubmit="return validateMultiAddForm();">
                                     <input type="hidden" name="action" value="add">
@@ -425,7 +569,6 @@
                                         <span>Thêm Nhiều Biến Thể Nhanh (#${sanPhamChon.maSP})</span>
                                         <span id="comboSummaryLabel" style="font-size:12px;color:#0F766E;">0 màu × 0 size = 0 biến thể</span>
                                     </div>
-
                                     <div class="multi-select-box">
                                         <div class="multi-select-header">
                                             <label>Chọn 1 hoặc nhiều Màu sắc:</label>
@@ -447,7 +590,6 @@
                                             </c:forEach>
                                         </div>
                                     </div>
-
                                     <div class="multi-select-box">
                                         <div class="multi-select-header">
                                             <label>Chọn 1 hoặc nhiều Size:</label>
@@ -470,49 +612,41 @@
                                             </c:forEach>
                                         </div>
                                     </div>
-
-                                    <div class="edit-variant-grid">
-                                        <div class="edit-field">
-                                            <label for="addGiaBan">Giá bán chung (₫)</label>
-                                            <input type="number" name="giaBan" id="addGiaBan" min="0" step="any" required>
+                                    <!-- BẢNG BIẾN THỂ ĐÃ CHỌN -->
+                                    <div id="selectedVariantsTablePanel" class="variant-matrix-panel">
+                                        <div class="bulk-bar">
+                                            <div>
+                                                <label for="bulkGiaBan">Giá bán chung (₫)</label>
+                                                <input type="number" id="bulkGiaBan" min="0" step="any" placeholder="Nhập giá bán...">
+                                            </div>
+                                            <div>
+                                                <label for="bulkGiaNhap">Giá nhập chung (₫)</label>
+                                                <input type="number" id="bulkGiaNhap" min="0" step="any" placeholder="Nhập giá nhập...">
+                                            </div>
+                                            <div>
+                                                <label for="bulkTonKho">Tồn kho mỗi biến thể</label>
+                                                <input type="number" id="bulkTonKho" min="0" step="1" placeholder="Nhập tồn kho...">
+                                            </div>
+                                            <button type="button" class="btn-mini" style="padding:7px 12px;font-size:12px;" onclick="applyBulkToMatrixRows()">Áp dụng cho bảng</button>
                                         </div>
-                                        <div class="edit-field">
-                                            <label for="addGiaNhap">Giá nhập chung (₫)</label>
-                                            <input type="number" name="giaNhap" id="addGiaNhap" min="0" step="any" required>
-                                        </div>
-                                        <div class="edit-field">
-                                            <label for="addSoLuongTon">Tồn kho mỗi biến thể</label>
-                                            <input type="number" name="soLuongTon" id="addSoLuongTon" min="0" required>
-                                        </div>
-                                        <div class="edit-field">
-                                            <label for="addTrangThai">Trạng thái</label>
-                                            <select name="trangThai" id="addTrangThai">
-                                                <option value="Còn hàng">Còn hàng</option>
-                                                <option value="Hết hàng">Hết hàng</option>
-                                                <option value="Ngừng bán">Ngừng bán</option>
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    <div class="color-img-row">
-                                        <img id="addColorPreview"
-                                             src="${pageContext.request.contextPath}/img/${not empty sanPhamChon.anh ? sanPhamChon.anh : 'AH9.png'}"
-                                             alt="Ảnh theo màu thêm mới"
-                                             class="color-img-thumb"
-                                             onerror="this.src='${pageContext.request.contextPath}/img/AH9.png';">
-                                        <div style="flex:1; min-width:180px;">
-                                            <label for="addAnhMauFile" style="display:block;font-size:12px;font-weight:700;color:#115E59;margin-bottom:4px;">
-                                                Ảnh theo màu (<span id="addPreviewColorName">-</span>)
-                                            </label>
-                                            <input type="file" name="anhMauFile" id="addAnhMauFile" accept="image/*" onchange="handleColorFileSelect('add', this)" style="font-size:12px;">
-                                            <small id="addColorImgName" style="display:block;color:#52736f;margin-top:3px;">
-                                                Tự động theo màu hoặc chọn tệp ảnh riêng cho màu này
-                                            </small>
+                                        <div class="vt-table-wrap">
+                                            <table class="vt-matrix-table">
+                                                <thead>
+                                                <tr>
+                                                    <th style="width: 22%;">Tên biến thể</th>
+                                                    <th style="width: 14%;">Giá bán (₫)</th>
+                                                    <th style="width: 14%;">Giá nhập (₫)</th>
+                                                    <th style="width: 10%;">Tồn kho</th>
+                                                    <th style="width: 26%;">Ảnh</th>
+                                                    <th style="width: 14%;">Trạng thái</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody id="selectedVariantsMatrixBody"></tbody>
+                                            </table>
                                         </div>
                                     </div>
                                     <button type="submit" id="btnAddMultiVariant" class="btn-primary">Lưu các biến thể đã chọn</button>
                                 </form>
-
                                 <form action="${pageContext.request.contextPath}/SanPhamChiTiet" method="POST" enctype="multipart/form-data" id="editVariantForm" class="edit-variant-box">
                                     <input type="hidden" name="action" value="update">
                                     <input type="hidden" name="maSP" value="${sanPhamChon.maSP}">
@@ -585,6 +719,7 @@
                         const defaultImage = "${sanPhamChon.anh}";
                         const currentProductId = "${not empty sanPhamChon ? sanPhamChon.maSP : param.maSP}".trim();
                         const productNameLower = "${fn:toLowerCase(sanPhamChon.tenSP)}";
+                        const productDisplayName = "${fn:escapeXml(sanPhamChon.tenSP)}";
                         const isQuanLyUser = ${isQuanLy ? 'true' : 'false'};
                         const sizeNameMap = {
                             "1": "39",
@@ -654,6 +789,7 @@
                         ];
                         const customColorImages = {};
                         const uploadedColorExt = {};
+                        const variantDraftMap = new Map();
                         const variants = [
                             <c:set var="firstItem" value="${true}" />
                             <c:forEach items="${listSanPhamChiTiet}" var="spct">
@@ -687,12 +823,249 @@
                                 || rawMau;
                             return { ...v, tenSize, tenMau };
                         });
-
+                        function resolveCheckboxColorName(cb, maMau) {
+                            const attrName = String(cb.getAttribute("data-color-name") || "").trim();
+                            const labelEl = cb.closest("label");
+                            const rawText = String(labelEl ? labelEl.textContent : "").trim();
+                            const mapped = String(colorNameMap[maMau] || "").trim();
+                            return attrName || rawText || mapped || ("Màu #" + maMau);
+                        }
+                        function resolveCheckboxSizeName(cb, maSize) {
+                            const attrSize = String(cb.getAttribute("data-size-label") || "").trim();
+                            const labelEl = cb.closest("label");
+                            const rawText = String(labelEl ? labelEl.textContent : "").replace(/^size\s*/i, "").trim();
+                            const mapped = String(sizeNameMap[maSize] || "").trim();
+                            return attrSize || rawText || mapped || maSize;
+                        }
                         function getColorCheckboxes() {
                             return Array.from(document.querySelectorAll('#addColorCheckboxGroup input[name="maMau"]'));
                         }
                         function getSizeCheckboxes() {
                             return Array.from(document.querySelectorAll('#addSizeCheckboxGroup input[name="maSize"]'));
+                        }
+                        function snapshotMatrixRows() {
+                            document.querySelectorAll("#selectedVariantsMatrixBody tr[data-combo-key]").forEach(tr => {
+                                const key = tr.dataset.comboKey;
+                                variantDraftMap.set(key, {
+                                    giaBan: tr.querySelector(".js-mx-giaban")?.value ?? "",
+                                    giaNhap: tr.querySelector(".js-mx-gianhap")?.value ?? "",
+                                    tonKho: tr.querySelector(".js-mx-tonkho")?.value ?? "0",
+                                    trangThai: tr.querySelector(".js-mx-trangthai")?.value ?? "Còn hàng",
+                                    previewSrc: tr.querySelector(".js-mx-thumb")?.src ?? "",
+                                    fileName: tr.querySelector(".js-mx-filename")?.textContent ?? ""
+                                });
+                            });
+                        }
+                        function getDefaultVariantThumbForColor(maMau, tenMau) {
+                            if (maMau && customColorImages[maMau] && customColorImages[maMau].startsWith("data:")) {
+                                return customColorImages[maMau];
+                            }
+                            const uploaded = buildUploadedColorCandidates(maMau);
+                            const preset = getPresetColorFileName(maMau, tenMau, defaultImage);
+                            const fileName = uploaded[0] || preset || defaultImage || "AH9.png";
+                            return imgBasePath + encodeURIComponent(fileName);
+                        }
+                        function findExistingVariant(maMau, maSize) {
+                            return variants.find(v =>
+                                String(v.maMau || "").trim() === String(maMau || "").trim() &&
+                                String(v.maSize || "").trim() === String(maSize || "").trim()
+                            ) || null;
+                        }
+                        function renderSelectedVariantsMatrix() {
+                            snapshotMatrixRows();
+                            const checkedColors = getColorCheckboxes().filter(cb => cb.checked);
+                            const checkedSizes = getSizeCheckboxes().filter(cb => cb.checked);
+                            const panelEl = document.getElementById("selectedVariantsTablePanel");
+                            const tbodyEl = document.getElementById("selectedVariantsMatrixBody");
+                            if (!panelEl || !tbodyEl) return;
+                            const combos = [];
+                            checkedColors.forEach(cCb => {
+                                const maMau = String(cCb.value || "").trim();
+                                if (!maMau) return;
+                                const tenMau = resolveCheckboxColorName(cCb, maMau);
+                                checkedSizes.forEach(sCb => {
+                                    const maSize = String(sCb.value || "").trim();
+                                    if (!maSize) return;
+                                    const tenSize = resolveCheckboxSizeName(sCb, maSize);
+                                    combos.push({
+                                        key: maMau + "_" + maSize,
+                                        maMau,
+                                        tenMau,
+                                        maSize,
+                                        tenSize
+                                    });
+                                });
+                            });
+                            if (combos.length === 0) {
+                                panelEl.classList.remove("show");
+                                tbodyEl.innerHTML = "";
+                                return;
+                            }
+                            panelEl.classList.add("show");
+                            tbodyEl.innerHTML = "";
+                            const sharedBan = document.getElementById("bulkGiaBan")?.value ?? "";
+                            const sharedNhap = document.getElementById("bulkGiaNhap")?.value ?? "";
+                            const sharedTon = document.getElementById("bulkTonKho")?.value ?? "";
+                            const spTitle = (productDisplayName && productDisplayName.trim())
+                                ? productDisplayName.trim()
+                                : ("SP #" + currentProductId);
+                            combos.forEach(item => {
+                                const existingVar = findExistingVariant(item.maMau, item.maSize);
+                                const saved = variantDraftMap.get(item.key) || {};
+                                const giaBanVal = saved.giaBan !== undefined && saved.giaBan !== ""
+                                    ? saved.giaBan
+                                    : (sharedBan !== "" ? sharedBan : (existingVar && existingVar.giaBan > 0 ? existingVar.giaBan : ""));
+                                const giaNhapVal = saved.giaNhap !== undefined && saved.giaNhap !== ""
+                                    ? saved.giaNhap
+                                    : (sharedNhap !== "" ? sharedNhap : (existingVar && existingVar.giaNhap > 0 ? existingVar.giaNhap : ""));
+                                const tonKhoVal = saved.tonKho !== undefined && saved.tonKho !== ""
+                                    ? saved.tonKho
+                                    : (sharedTon !== "" ? sharedTon : "0");
+                                const trangThaiVal = saved.trangThai || (existingVar ? existingVar.trangThai : "Còn hàng") || "Còn hàng";
+                                const thumbSrc = saved.previewSrc || getDefaultVariantThumbForColor(item.maMau, item.tenMau);
+                                const fileHint = saved.fileName || "Ảnh theo màu / mặc định";
+                                const tr = document.createElement("tr");
+                                tr.setAttribute("data-combo-key", item.key);
+                                if (existingVar) {
+                                    tr.classList.add("is-duplicate");
+                                }
+                                const tdName = document.createElement("td");
+                                const nameSpan = document.createElement("span");
+                                nameSpan.className = "vt-row-name";
+                                nameSpan.textContent = spTitle + " - " + item.tenMau + " - Size " + item.tenSize;
+                                const subSpan = document.createElement("span");
+                                subSpan.className = "vt-row-sub";
+                                subSpan.textContent = "Màu: " + item.tenMau + " | Size: " + item.tenSize;
+                                const hKey = document.createElement("input");
+                                hKey.type = "hidden";
+                                hKey.name = "variantComboKey";
+                                hKey.value = item.key;
+                                const hMau = document.createElement("input");
+                                hMau.type = "hidden";
+                                hMau.name = "variantMaMau";
+                                hMau.value = item.maMau;
+                                const hSize = document.createElement("input");
+                                hSize.type = "hidden";
+                                hSize.name = "variantMaSize";
+                                hSize.value = item.maSize;
+                                tdName.append(nameSpan, subSpan, hKey, hMau, hSize);
+                                if (existingVar) {
+                                    const dupSpan = document.createElement("span");
+                                    dupSpan.className = "vt-row-dup";
+                                    dupSpan.textContent = "Đã có (SPCT #" + existingVar.id + ", tồn: " + existingVar.soLuongTon + ") - cập nhật khi lưu";
+                                    tdName.appendChild(dupSpan);
+                                }
+                                const tdBan = document.createElement("td");
+                                const inpBan = document.createElement("input");
+                                inpBan.type = "number";
+                                inpBan.name = "variantGiaBan";
+                                inpBan.className = "vt-cell-input js-mx-giaban";
+                                inpBan.min = "0";
+                                inpBan.step = "any";
+                                inpBan.value = giaBanVal;
+                                inpBan.placeholder = "0";
+                                tdBan.appendChild(inpBan);
+                                const tdNhap = document.createElement("td");
+                                const inpNhap = document.createElement("input");
+                                inpNhap.type = "number";
+                                inpNhap.name = "variantGiaNhap";
+                                inpNhap.className = "vt-cell-input js-mx-gianhap";
+                                inpNhap.min = "0";
+                                inpNhap.step = "any";
+                                inpNhap.value = giaNhapVal;
+                                inpNhap.placeholder = "0";
+                                tdNhap.appendChild(inpNhap);
+                                const tdTon = document.createElement("td");
+                                const inpTon = document.createElement("input");
+                                inpTon.type = "number";
+                                inpTon.name = "variantSoLuongTon";
+                                inpTon.className = "vt-cell-input js-mx-tonkho";
+                                inpTon.min = "0";
+                                inpTon.step = "1";
+                                inpTon.value = tonKhoVal;
+                                tdTon.appendChild(inpTon);
+                                const tdImg = document.createElement("td");
+                                const imgWrap = document.createElement("div");
+                                imgWrap.className = "vt-row-img-wrap";
+                                const thumbImg = document.createElement("img");
+                                thumbImg.src = thumbSrc;
+                                thumbImg.alt = "Ảnh biến thể";
+                                thumbImg.className = "vt-row-thumb js-mx-thumb";
+                                thumbImg.onerror = function () {
+                                    this.onerror = null;
+                                    this.src = imgBasePath + "AH9.png";
+                                };
+                                const fileBox = document.createElement("div");
+                                fileBox.className = "vt-row-file-box";
+                                const fileInp = document.createElement("input");
+                                fileInp.type = "file";
+                                fileInp.name = "variantAnhFile_" + item.key;
+                                fileInp.accept = "image/*";
+                                fileInp.className = "vt-row-file";
+                                fileInp.addEventListener("change", function () {
+                                    previewMatrixRowImage(this);
+                                });
+                                const fileNameSpan = document.createElement("span");
+                                fileNameSpan.className = "vt-row-sub js-mx-filename";
+                                fileNameSpan.textContent = fileHint;
+                                fileBox.append(fileInp, fileNameSpan);
+                                imgWrap.append(thumbImg, fileBox);
+                                tdImg.appendChild(imgWrap);
+                                const tdStatus = document.createElement("td");
+                                const selStatus = document.createElement("select");
+                                selStatus.name = "variantTrangThai";
+                                selStatus.className = "vt-cell-select js-mx-trangthai";
+                                ["Còn hàng", "Hết hàng", "Ngừng bán"].forEach(stText => {
+                                    const opt = document.createElement("option");
+                                    opt.value = stText;
+                                    opt.textContent = stText;
+                                    if (trangThaiVal === stText) {
+                                        opt.selected = true;
+                                    }
+                                    selStatus.appendChild(opt);
+                                });
+                                tdStatus.appendChild(selStatus);
+                                tr.append(tdName, tdBan, tdNhap, tdTon, tdImg, tdStatus);
+                                tbodyEl.appendChild(tr);
+                            });
+                        }
+                        function previewMatrixRowImage(fileInput) {
+                            const tr = fileInput.closest("tr");
+                            if (!tr || !fileInput.files || !fileInput.files[0]) return;
+                            const file = fileInput.files[0];
+                            const thumbEl = tr.querySelector(".js-mx-thumb");
+                            const nameEl = tr.querySelector(".js-mx-filename");
+                            if (nameEl) nameEl.textContent = file.name;
+                            const reader = new FileReader();
+                            reader.onload = function (ev) {
+                                if (thumbEl) thumbEl.src = ev.target.result;
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                        function applyBulkToMatrixRows() {
+                            const banVal = document.getElementById("bulkGiaBan")?.value ?? "";
+                            const nhapVal = document.getElementById("bulkGiaNhap")?.value ?? "";
+                            const tonVal = document.getElementById("bulkTonKho")?.value ?? "";
+                            const addBanEl = document.getElementById("addGiaBan");
+                            const addNhapEl = document.getElementById("addGiaNhap");
+                            const addTonEl = document.getElementById("addSoLuongTon");
+                            if (banVal !== "" && addBanEl) addBanEl.value = banVal;
+                            if (nhapVal !== "" && addNhapEl) addNhapEl.value = nhapVal;
+                            if (tonVal !== "" && addTonEl) addTonEl.value = tonVal;
+                            document.querySelectorAll("#selectedVariantsMatrixBody tr[data-combo-key]").forEach(tr => {
+                                if (banVal !== "") {
+                                    const el = tr.querySelector(".js-mx-giaban");
+                                    if (el) el.value = banVal;
+                                }
+                                if (nhapVal !== "") {
+                                    const el = tr.querySelector(".js-mx-gianhap");
+                                    if (el) el.value = nhapVal;
+                                }
+                                if (tonVal !== "") {
+                                    const el = tr.querySelector(".js-mx-tonkho");
+                                    if (el) el.value = tonVal;
+                                }
+                            });
                         }
                         function updateComboSummary() {
                             const colorCount = getColorCheckboxes().filter(cb => cb.checked).length;
@@ -708,6 +1081,7 @@
                                     ? ("Lưu " + total + " biến thể đã chọn")
                                     : "Lưu các biến thể đã chọn";
                             }
+                            renderSelectedVariantsMatrix();
                         }
                         function handleMultiColorChange() {
                             syncFormColorPreview("add");
@@ -744,9 +1118,28 @@
                                 alert("Vui lòng chọn ít nhất 1 size!");
                                 return false;
                             }
+                            const matrixRows = Array.from(document.querySelectorAll("#selectedVariantsMatrixBody tr[data-combo-key]"));
+                            const addBanEl = document.getElementById("addGiaBan");
+                            const addNhapEl = document.getElementById("addGiaNhap");
+                            const addTonEl = document.getElementById("addSoLuongTon");
+                            const addStatusEl = document.getElementById("addTrangThai");
+                            if (matrixRows.length > 0) {
+                                const firstRow = matrixRows[0];
+                                if (addBanEl && !addBanEl.value) {
+                                    addBanEl.value = firstRow.querySelector(".js-mx-giaban")?.value || "0";
+                                }
+                                if (addNhapEl && !addNhapEl.value) {
+                                    addNhapEl.value = firstRow.querySelector(".js-mx-gianhap")?.value || "0";
+                                }
+                                if (addTonEl && !addTonEl.value) {
+                                    addTonEl.value = firstRow.querySelector(".js-mx-tonkho")?.value || "0";
+                                }
+                                if (addStatusEl) {
+                                    addStatusEl.value = firstRow.querySelector(".js-mx-trangthai")?.value || "Còn hàng";
+                                }
+                            }
                             return true;
                         }
-
                         const sizeListEl = document.getElementById("sizeList");
                         const colorListEl = document.getElementById("colorList");
                         const shoeImageEl = document.getElementById("shoeImage");
@@ -831,18 +1224,12 @@
                         }
                         function getSelectedAddColorInfo() {
                             const checkedColors = getColorCheckboxes().filter(cb => cb.checked);
-                            if (checkedColors.length > 0) {
-                                const firstCb = checkedColors[0];
+                            const targetCb = checkedColors[0] || getColorCheckboxes()[0];
+                            if (targetCb) {
+                                const maMau = String(targetCb.value || "").trim();
                                 return {
-                                    maMau: String(firstCb.value || "").trim(),
-                                    tenMau: String(firstCb.getAttribute("data-color-name") || colorNameMap[firstCb.value] || firstCb.value || "").trim()
-                                };
-                            }
-                            const firstCb = getColorCheckboxes()[0];
-                            if (firstCb) {
-                                return {
-                                    maMau: String(firstCb.value || "").trim(),
-                                    tenMau: String(firstCb.getAttribute("data-color-name") || colorNameMap[firstCb.value] || firstCb.value || "").trim()
+                                    maMau,
+                                    tenMau: resolveCheckboxColorName(targetCb, maMau)
                                 };
                             }
                             return { maMau: "", tenMau: "" };
@@ -867,17 +1254,14 @@
                                     previewColorLabel.textContent = tenMau || "-";
                                 }
                             }
-
                             const previewImg = document.getElementById(prefix + "ColorPreview");
                             const hiddenInput = document.getElementById(prefix + "AnhMauHidden");
                             const labelEl = document.getElementById(prefix + "ColorImgName");
                             if (!previewImg) return;
-
                             const presetFile = getPresetColorFileName(maMau, tenMau, defaultImage);
                             const uploadedList = buildUploadedColorCandidates(maMau);
                             const displayFile = uploadedList[0] || presetFile || defaultImage || "AH9.png";
                             if (hiddenInput) hiddenInput.value = displayFile;
-
                             if (maMau && customColorImages[maMau] && customColorImages[maMau].startsWith("data:")) {
                                 previewImg.onerror = null;
                                 previewImg.src = customColorImages[maMau];
@@ -933,6 +1317,9 @@
                                     if (String(maMau) === String(variants.find(v => v.tenMau === currentColor)?.maMau || "")) {
                                         setShoeImage(e.target.result);
                                     }
+                                    document.querySelectorAll('#selectedVariantsMatrixBody tr[data-combo-key^="' + maMau + '_"] .js-mx-thumb').forEach(img => {
+                                        img.src = e.target.result;
+                                    });
                                 }
                             };
                             reader.readAsDataURL(file);

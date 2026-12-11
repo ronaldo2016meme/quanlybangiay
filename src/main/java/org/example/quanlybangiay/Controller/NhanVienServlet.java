@@ -16,7 +16,6 @@ import java.util.List;
 
 @WebServlet(name = "NhanVienServlet", value = "/NhanVien") // Khai báo đường dẫn /NhanVien
 public class NhanVienServlet extends HttpServlet {
-
     NhanVienRepo nhanVienRepo = new NhanVienRepo(); // Tạo đối tượng Repo để gọi hàm thao tác CSDL
 
     @Override
@@ -105,6 +104,7 @@ public class NhanVienServlet extends HttpServlet {
 
             // 3. Số điện thoại phải đúng 10 chữ số
             if (!sdt.trim().matches("\\d{10}")) {
+                // Ghi chú: \\d{10} kiểm tra chuỗi có đúng 10 ký tự số hay không
                 request.setAttribute("errorMessage", "Số điện thoại phải gồm đúng 10 chữ số!");
                 request.setAttribute("ListNhanVien", nhanVienRepo.getAllNhanVien());
                 request.getRequestDispatcher("NhanVien.jsp").forward(request, response);
@@ -121,6 +121,7 @@ public class NhanVienServlet extends HttpServlet {
 
             // 5. CCCD phải đúng 12 chữ số
             if (!cccd.trim().matches("\\d{12}")) {
+                // Ghi chú: \\d{12} kiểm tra chuỗi có đúng 12 ký tự số hay không
                 request.setAttribute("errorMessage", "CCCD phải gồm đúng 12 chữ số!");
                 request.setAttribute("ListNhanVien", nhanVienRepo.getAllNhanVien());
                 request.getRequestDispatcher("NhanVien.jsp").forward(request, response);
@@ -152,16 +153,30 @@ public class NhanVienServlet extends HttpServlet {
                 request.getRequestDispatcher("NhanVien.jsp").forward(request, response);
                 return;
             }
+        } else {
+            // Khi Sửa ("update"): nếu người dùng có nhập SĐT hoặc CCCD thì cũng phải đúng 10 số và 12 số
+            if (!isBlank(sdt) && !sdt.trim().matches("\\d{10}")) {
+                // Ghi chú: Chặn trường hợp sửa SĐT thành thiếu hoặc thừa 10 chữ số
+                request.setAttribute("errorMessage", "Số điện thoại phải gồm đúng 10 chữ số!");
+                request.setAttribute("ListNhanVien", nhanVienRepo.getAllNhanVien());
+                request.getRequestDispatcher("NhanVien.jsp").forward(request, response);
+                return;
+            }
+            if (!isBlank(cccd) && !cccd.trim().matches("\\d{12}")) {
+                // Ghi chú: Chặn trường hợp sửa CCCD thành thiếu hoặc thừa 12 chữ số
+                request.setAttribute("errorMessage", "CCCD phải gồm đúng 12 chữ số!");
+                request.setAttribute("ListNhanVien", nhanVienRepo.getAllNhanVien());
+                request.getRequestDispatcher("NhanVien.jsp").forward(request, response);
+                return;
+            }
         }
 
         // Gán dữ liệu vào đối tượng NhanVien
         NhanVien nv = new NhanVien();
         nv.setHoTen(hoTen != null ? hoTen.trim() : null);
-
         if (ngaySinhStr != null && !ngaySinhStr.isEmpty()) {
             nv.setNgaySinh(Date.valueOf(ngaySinhStr)); // Đổi chuỗi ngày sang java.sql.Date
         }
-
         nv.setGioiTinh(gioiTinh);
         nv.setQuocTich(quocTich != null ? quocTich.trim() : null);
         nv.setQueQuan(queQuan != null ? queQuan.trim() : null);
@@ -170,11 +185,9 @@ public class NhanVienServlet extends HttpServlet {
         nv.setEmail(email != null ? email.trim().toLowerCase() : null);
         nv.setCCCD(cccd != null ? cccd.trim() : null);
         nv.setTenChucVu(tenChucVu);
-
         if (maTKStr != null && !maTKStr.trim().isEmpty()) {
             nv.setMaTK(maTKStr.trim()); // Lưu mã tài khoản dạng String
         }
-
         nv.setTenDangNhap(tenDangNhap != null ? tenDangNhap.trim() : null);
         nv.setMauKhau(mauKhau);
 

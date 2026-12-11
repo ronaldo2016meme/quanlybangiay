@@ -201,7 +201,6 @@
             color: #52736f;
             padding: 28px !important;
         }
-
         /* Pop-up Modal */
         .modal-backdrop {
             display: none;
@@ -260,8 +259,6 @@
             padding-top: 10px;
             border-top: 1px solid #dcebe8;
         }
-
-        /* Lưới hiển thị chi tiết nhân viên */
         .detail-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -288,7 +285,6 @@
     </style>
 </head>
 <body>
-
 <c:set var="chucVu" value="${fn:toLowerCase(sessionScope.userLogin.tenChucVu)}" />
 <c:set var="isQuanLy" value="${fn:contains(chucVu, 'quản lý') or fn:contains(chucVu, 'quan ly') or fn:contains(chucVu, 'admin')}" />
 <div class="main-wrapper">
@@ -296,12 +292,10 @@
         <h2>Quản Lý Nhân Viên</h2>
         <div><strong>Tổng nhân viên:</strong> ${not empty ListNhanVien ? ListNhanVien.size() : 0}</div>
     </div>
-
     <div class="container">
         <c:if test="${not empty errorMessage}">
             <div class="alert-error">${errorMessage}</div>
         </c:if>
-
         <div class="card-box">
             <div class="toolbar" style="margin-bottom: 14px;">
                 <h3>Danh Sách Nhân Viên</h3>
@@ -313,7 +307,6 @@
                     <button type="button" class="btn-primary" onclick="openNhanVienAddModal()">+ Thêm nhân viên</button>
                 </div>
             </div>
-
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -448,7 +441,6 @@
                     <div class="detail-value" id="dtMauKhau">—</div>
                 </div>
             </div>
-
             <div class="modal-footer">
                 <button type="button" class="btn-secondary" onclick="closeNhanVienDetailModal()">Đóng</button>
                 <button type="button" class="btn-primary" onclick="switchDetailToEdit()">Sửa thông tin</button>
@@ -468,7 +460,6 @@
             <div class="modal-body">
                 <input type="hidden" id="nvAction" name="action" value="${not empty nhanVienEdit ? 'update' : 'add'}">
                 <input type="hidden" id="nvMaNV" name="maNV" value="${nhanVienEdit.maNV}">
-
                 <div class="form-grid">
                     <div class="form-group">
                         <label>Họ tên <span class="required-star">*</span></label>
@@ -499,7 +490,8 @@
                     </div>
                     <div class="form-group">
                         <label>Số điện thoại <span class="required-star">*</span></label>
-                        <input type="text" id="nvSdt" name="SDT" value="${nhanVienEdit.SDT}" placeholder="10 chữ số" required>
+                        <input type="text" id="nvSdt" name="SDT" value="${nhanVienEdit.SDT}" placeholder="10 chữ số" maxlength="10" required>
+                        <!-- Ghi chú: maxlength="10" giúp người dùng chỉ gõ được tối đa 10 ký tự vào ô Số điện thoại -->
                     </div>
                     <div class="form-group">
                         <label>Email <span class="required-star">*</span></label>
@@ -507,7 +499,8 @@
                     </div>
                     <div class="form-group">
                         <label>CCCD <span class="required-star">*</span></label>
-                        <input type="text" id="nvCccd" name="CCCD" value="${nhanVienEdit.CCCD}" placeholder="12 chữ số" required>
+                        <input type="text" id="nvCccd" name="CCCD" value="${nhanVienEdit.CCCD}" placeholder="12 chữ số" maxlength="12" required>
+                        <!-- Ghi chú: maxlength="12" giúp người dùng chỉ gõ được tối đa 12 ký tự vào ô CCCD -->
                     </div>
                     <div class="form-group">
                         <label>Tên chức vụ <span class="required-star">*</span></label>
@@ -528,7 +521,6 @@
                         <label>Mật khẩu <span class="required-star">*</span></label>
                         <input type="text" id="nvMauKhau" name="mauKhau" value="${nhanVienEdit.mauKhau}" required>
                     </div>
-
                     <div id="nvTrangThaiGroup" class="form-group" style="${not empty nhanVienEdit ? '' : 'display:none;'}">
                         <label>Trạng thái</label>
                         <select id="nvTrangThai" name="trangThai">
@@ -537,7 +529,6 @@
                         </select>
                     </div>
                 </div>
-
                 <div class="modal-footer">
                     <button type="button" class="btn-secondary" onclick="closeNhanVienModal()">Hủy</button>
                     <button type="submit" id="nvSubmitBtn" class="btn-primary">
@@ -572,8 +563,19 @@
     const nvTrangThai = document.getElementById("nvTrangThai");
     const nvSubmitBtn = document.getElementById("nvSubmitBtn");
     const requiredStars = document.querySelectorAll("#nhanVienForm .required-star");
-
     let currentDetailBtn = null;
+
+    // Chặn nhập chữ cái vào ô Số điện thoại, chỉ cho phép nhập số (tối đa 10 số)
+    nvSdt.oninput = function () {
+        this.value = this.value.replace(/[^0-9]/g, "");
+        // Ghi chú: /[^0-9]/g nghĩa là tìm tất cả ký tự KHÔNG phải số từ 0-9 rồi xóa đi
+    };
+
+    // Chặn nhập chữ cái vào ô CCCD, chỉ cho phép nhập số (tối đa 12 số)
+    nvCccd.oninput = function () {
+        this.value = this.value.replace(/[^0-9]/g, "");
+        // Ghi chú: Giúp người dùng không gõ nhầm chữ hoặc dấu cách vào ô CCCD
+    };
 
     function toggleAddRequiredFields(isAdd) {
         requiredStars.forEach(function (star) {
@@ -701,13 +703,11 @@
         const searchInput = document.getElementById("nvSearchInput");
         const tbody = document.querySelector("table tbody");
         if (!searchInput || !tbody) return;
-
         const rows = Array.from(tbody.querySelectorAll("tr")).filter(function (tr) {
             return !tr.classList.contains("empty-row");
         });
         const colCount = rows.length > 0 ? rows[0].children.length : 8;
         let timer = null;
-
         const form = searchInput.closest("form");
         if (form) {
             form.addEventListener("submit", function (e) {
@@ -715,12 +715,10 @@
                 locRealtime();
             });
         }
-
         function locRealtime() {
             const keywords = boDauTiengViet(searchInput.value).split(/\s+/).filter(Boolean);
             const oldEmpty = tbody.querySelector(".realtime-empty-row");
             if (oldEmpty) oldEmpty.remove();
-
             let hien = 0;
             rows.forEach(function (tr) {
                 let raw = tr.textContent || "";
@@ -734,7 +732,6 @@
                 tr.style.display = khop ? "" : "none";
                 if (khop) hien++;
             });
-
             if (hien === 0 && rows.length > 0) {
                 const tr = document.createElement("tr");
                 tr.className = "realtime-empty-row";
@@ -742,12 +739,10 @@
                 tbody.appendChild(tr);
             }
         }
-
         searchInput.addEventListener("input", function () {
             clearTimeout(timer);
             timer = setTimeout(locRealtime, 100);
         });
-
         searchInput.addEventListener("keydown", function (e) {
             if (e.key === "Escape") {
                 searchInput.value = "";
