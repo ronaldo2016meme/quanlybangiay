@@ -64,6 +64,16 @@
             font-weight: 600;
             margin-bottom: 16px;
         }
+        .alert-error {
+            background-color: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
         /* Lưới 2 cột: bên trái là ảnh giày, bên phải là thông tin & chọn size/màu */
         .detail-layout {
             display: grid;
@@ -526,20 +536,28 @@
             <c:if test="${param.updated == '1'}">
                 <div class="alert-success">Cập nhật biến thể sản phẩm thành công!</div>
             </c:if>
-            <c:set var="targetMaSP" value="${fn:trim(param.maSP)}" />
-            <c:set var="sanPhamChon" value="${null}" />
-            <c:forEach items="${listSanPhamChiTiet}" var="item">
-                <c:if test="${empty sanPhamChon and not empty item.sanPham and fn:trim(item.sanPham.maSP) == targetMaSP}">
-                    <c:set var="sanPhamChon" value="${item.sanPham}" />
-                </c:if>
-            </c:forEach>
+            <c:if test="${param.error == '1'}">
+                <div class="alert-error">
+                    Lưu biến thể thất bại! Vui lòng kiểm tra dữ liệu nhập hoặc log console trên server.
+                </div>
+            </c:if>
+            <c:set var="targetMaSP" value="${not empty maSP ? fn:trim(maSP) : fn:trim(param.maSP)}" />
+            <c:set var="sanPhamChon" value="${sanPham}" />
+            <c:if test="${empty sanPhamChon}">
+                <c:forEach items="${listSanPhamChiTiet}" var="item">
+                    <c:if test="${empty sanPhamChon and not empty item.sanPham and fn:trim(item.sanPham.maSP) == targetMaSP}">
+                        <c:set var="sanPhamChon" value="${item.sanPham}" />
+                    </c:if>
+                </c:forEach>
+            </c:if>
             <c:choose>
                 <c:when test="${not empty sanPhamChon}">
                     <div class="detail-layout">
                         <div class="shoe-img-box">
                             <img id="shoeImage"
                                  src="${pageContext.request.contextPath}/img/${sanPhamChon.anh}"
-                                 alt="${sanPhamChon.tenSP}">
+                                 alt="${sanPhamChon.tenSP}"
+                                 onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/img/AH9.png';">
                         </div>
                         <div>
                             <h1 class="product-name">${sanPhamChon.tenSP}</h1>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" width="920" height="560" font-family="Times New Roman, Arial, sans-serif">
+  <rect width="920" height="560" fill="#ffffff"/>
+
+  <!-- Connectors -->
+  <g stroke="#000000" stroke-width="1.4" fill="none">
+    <!-- Root to Level 1 -->
+    <line x1="460" y1="70" x2="460" y2="95"/>
+    <line x1="150" y1="95" x2="770" y2="95"/>
+    <line x1="150" y1="95" x2="150" y2="120"/>
+    <line x1="460" y1="95" x2="460" y2="120"/>
+    <line x1="770" y1="95" x2="770" y2="120"/>
+
+    <!-- src/main/java to packages -->
+    <line x1="460" y1="168" x2="460" y2="200"/>
+    <line x1="460" y1="200" x2="365" y2="200"/>
+    <line x1="365" y1="200" x2="365" y2="495"/>
+    <line x1="365" y1="235" x2="390" y2="235"/>
+    <line x1="365" y1="305" x2="390" y2="305"/>
+    <line x1="365" y1="375" x2="390" y2="375"/>
+    <line x1="365" y1="445" x2="390" y2="445"/>
+    <line x1="365" y1="495" x2="390" y2="495"/>
+
+    <!-- src/main/webapp to subitems -->
+    <line x1="770" y1="168" x2="770" y2="200"/>
+    <line x1="770" y1="200" x2="670" y2="200"/>
+    <line x1="670" y1="200" x2="670" y2="435"/>
+    <line x1="670" y1="235" x2="690" y2="235"/>
+    <line x1="670" y1="305" x2="690" y2="305"/>
+    <line x1="670" y1="395" x2="690" y2="395"/>
+    <line x1="670" y1="435" x2="690" y2="435"/>
+  </g>
+
+  <!-- Boxes (Monochrome: white fill, black stroke) -->
+  <g fill="#ffffff" stroke="#000000" stroke-width="1.5">
+    <!-- Root -->
+    <rect x="330" y="22" width="260" height="48" rx="4"/>
+
+    <!-- Level 1 -->
+    <rect x="40" y="120" width="220" height="58" rx="4"/>
+    <rect x="340" y="120" width="240" height="48" rx="4"/>
+    <rect x="660" y="120" width="220" height="48" rx="4"/>
+
+    <!-- Java children -->
+    <rect x="390" y="212" width="235" height="46" rx="4"/>
+    <rect x="390" y="275" width="235" height="58" rx="4"/>
+    <rect x="390" y="348" width="235" height="54" rx="4"/>
+    <rect x="390" y="418" width="235" height="48" rx="4"/>
+    <rect x="390" y="476" width="235" height="42" rx="4"/>
+
+    <!-- Webapp children -->
+    <rect x="690" y="212" width="200" height="46" rx="4"/>
+    <rect x="690" y="275" width="200" height="60" rx="4"/>
+    <rect x="690" y="352" width="200" height="58" rx="4"/>
+    <rect x="690" y="420" width="200" height="42" rx="4"/>
+  </g>
+
+  <!-- Text -->
+  <g fill="#000000" text-anchor="middle" font-size="13">
+    <text x="460" y="42" font-weight="bold">QuanLyBanGiay (SD22332)</text>
+    <text x="460" y="59" font-size="11">Java 21 • Maven • WAR</text>
+
+    <text x="150" y="142" font-weight="bold">Cấu hình gốc</text>
+    <text x="150" y="160" font-size="11">pom.xml, mvnw, mvnw.cmd</text>
+
+    <text x="460" y="141" font-weight="bold">src/main/java</text>
+    <text x="460" y="158" font-size="11">org.example.quanlybangiay</text>
+
+    <text x="770" y="141" font-weight="bold">src/main/webapp</text>
+    <text x="770" y="158" font-size="11">Giao diện &amp; Tài nguyên Web</text>
+
+    <!-- Java packages -->
+    <text x="507" y="232" font-weight="bold">Controller/ (15 Servlet)</text>
+    <text x="507" y="249" font-size="11">Login, BanHang, SanPham, DoanhThu...</text>
+
+    <text x="507" y="296" font-weight="bold">Model/ (12 Entity)</text>
+    <text x="507" y="313" font-size="11">SanPham, SanPhamChiTiet, HoaDon,</text>
+    <text x="507" y="327" font-size="11">ChiTietHoaDon, NhanVien, KhachHang...</text>
+
+    <text x="507" y="369" font-weight="bold">Repository/ (14 *Repo)</text>
+    <text x="507" y="386" font-size="11">BanHangRepo, SanPhamRepo, DoanhThuRepo...</text>
+
+    <text x="507" y="438" font-weight="bold">Util/</text>
+    <text x="507" y="455" font-size="11">HibernateConfig.java (SessionFactory)</text>
+
+    <text x="507" y="502" font-size="12" font-weight="bold">HelloServlet.java</text>
+
+    <!-- Webapp items -->
+    <text x="790" y="232" font-weight="bold">WEB-INF/</text>
+    <text x="790" y="249" font-size="11">web.xml (Jakarta EE 6.0)</text>
+
+    <text x="790" y="296" font-weight="bold">Trang JSP &amp; JSPF</text>
+    <text x="790" y="313" font-size="11">Login, index, slidebar.jspf,</text>
+    <text x="790" y="327" font-size="11">BanHang, DoanhThu, SanPham...</text>
+
+    <text x="790" y="373" font-weight="bold">Thuộc tính &amp; Quản trị</text>
+    <text x="790" y="390" font-size="11">HoaDon, NhanVien, KhachHang,</text>
+    <text x="790" y="404" font-size="11">MaGiamGia, DanhMuc, Size...</text>
+
+    <text x="790" y="446" font-weight="bold">img/ (Ảnh SP &amp; Logo AH9.png)</text>
+  </g>
+</svg>

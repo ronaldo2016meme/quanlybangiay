@@ -77,11 +77,6 @@ public class BanHangRepo {
         }
     }
 
-    /**
-     * Điều chỉnh tồn kho ngay khi thao tác giỏ hàng:
-     * - deltaSoLuong > 0: trừ tồn kho khi thêm / tăng số lượng trong giỏ.
-     * - deltaSoLuong < 0: hoàn tồn kho khi giảm / xóa khỏi giỏ.
-     */
     public boolean dieuChinhTonKhoKhiGioHang(int maSPCT, int deltaSoLuong) {
         if (maSPCT <= 0) {
             return false;
@@ -207,7 +202,7 @@ public class BanHangRepo {
     private boolean isVoucherUsable(MaGiamGia voucher) {
         if (voucher == null) return false;
         String tt = voucher.getTrangThai() != null ? voucher.getTrangThai().trim() : "";
-        return "Đang diễn ra".equalsIgnoreCase(tt);
+        return "Đang diễn ra".equalsIgnoreCase(tt) || "Đang áp dụng".equalsIgnoreCase(tt);
     }
 
     public boolean hasPreviousOrders(Integer maKH, String sdt) {
@@ -216,20 +211,23 @@ public class BanHangRepo {
             return false;
         }
         try (Session session = HibernateConfig.getFACTORY().openSession()) {
-            return hasPreviousOrdersInSession(session, maKH, digits);
+            return hasPreviousOrdersInSession(session, maKH, digits, null);
         } catch (Exception e) {
             e.printStackTrace();
             return false;
         }
     }
 
-    private boolean hasPreviousOrdersInSession(Session session, Integer maKH, String digits) {
+    private boolean hasPreviousOrdersInSession(Session session, Integer maKH, String digits, Integer excludeMaHD) {
         if ((maKH == null || maKH <= 0) && (digits == null || digits.isEmpty())) {
             return false;
         }
         List<HoaDon> allHd = session.createQuery("SELECT hd FROM HoaDon hd", HoaDon.class).getResultList();
         for (HoaDon hd : allHd) {
             if (hd == null) continue;
+            if (excludeMaHD != null && hd.getMaHD() != null && hd.getMaHD().equals(excludeMaHD)) {
+                continue;
+            }
             String tt = hd.getTrangThaiHoaDon();
             if (tt != null && (tt.equalsIgnoreCase("Đã hủy") || tt.equalsIgnoreCase("Hủy"))) {
                 continue;
@@ -280,13 +278,9 @@ public class BanHangRepo {
         return thanhToan(hoaDon, chiTiets, maCodeGiamGia, true);
     }
 
-    /**
-     * Tạo mới HoaDon + các ChiTietHoaDon, trừ tồn kho MaGiamGia.
-     * Nếu daTruTonKhiVaoGio = true (mặc định), bỏ qua trừ tồn kho SanPhamChiTiet vì đã trừ lúc thêm vào giỏ.
-     * Sau khi commit thành công, hoaDon.getMaHD() sẽ chứa ID hóa đơn vừa sinh từ DB.
-     */
     public boolean thanhToan(HoaDon hoaDon, List<ChiTietHoaDon> chiTiets, String maCodeGiamGia, boolean daTruTonKhiVaoGio) {
         if (hoaDon == null || chiTiets == null || chiTiets.isEmpty()) {
+            System.out.println("[BanHangRepo][thanhToan] Dữ liệu đầu vào rỗng.");
             return false;
         }
         Transaction transaction = null;
@@ -405,7 +399,8 @@ public class BanHangRepo {
             boolean daTungMua = hasPreviousOrdersInSession(
                     session,
                     hoaDon.getKhachHang() != null ? hoaDon.getKhachHang().getMaKH() : null,
-                    normalizeDigits(sdtClean)
+                    normalizeDigits(sdtClean),
+                    hoaDon.getMaHD()
             );
 
             double tienGiam = 0.0;
@@ -415,11 +410,11 @@ public class BanHangRepo {
                     throw new IllegalStateException("Mã giảm giá không tồn tại: " + maCodeGiamGia);
                 }
                 if (!isVoucherUsable(voucherDB)) {
-                    throw new IllegalStateException("Mã giảm giá đã hết hạn");
+                    throw new IllegalStateException("Mã giảm giá không khả dụng: " + voucherDB.getTrangThai());
                 }
                 tienGiam = tinhTienGiam(voucherDB, tamTinh, daTungMua);
                 if (tienGiam <= 0) {
-                    throw new IllegalStateException("Mã giảm giá không hợp lệ hoặc đã hết lượt");
+                    throw new IllegalStateException("Tiền giảm <= 0 cho mã: " + maCodeGiamGia);
                 }
                 if (voucherDB.getSoLuongTon() != null && voucherDB.getSoLuongTon() > 0) {
                     int tonVoucherMoi = voucherDB.getSoLuongTon() - 1;
@@ -439,7 +434,12 @@ public class BanHangRepo {
             transaction.commit();
             return true;
         } catch (Exception e) {
-            System.err.println("Lỗi tạo hóa đơn khi thanh toán: " + e.getMessage());
+            Throwable root = e;
+            while (root.getCause() != null) {
+                root = root.getCause();
+            }
+            System.out.println("[BanHangRepo][thanhToan] Lỗi: " + e.getClass().getName() + " - " + e.getMessage());
+            System.out.println("[BanHangRepo][thanhToan] Nguyên nhân gốc: " + root.getClass().getName() + " - " + root.getMessage());
             e.printStackTrace();
             try {
                 if (transaction != null && transaction.isActive()
@@ -447,7 +447,7 @@ public class BanHangRepo {
                     transaction.rollback();
                 }
             } catch (Exception rbEx) {
-                System.err.println("Lỗi rollback: " + rbEx.getMessage());
+                System.out.println("[BanHangRepo][thanhToan] Lỗi rollback: " + rbEx.getMessage());
             }
             return false;
         }

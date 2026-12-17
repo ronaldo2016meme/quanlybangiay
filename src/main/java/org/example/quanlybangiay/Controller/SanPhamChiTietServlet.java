@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
-
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -42,12 +41,12 @@ public class SanPhamChiTietServlet extends HttpServlet {
 
         String maSP = request.getParameter("maSP");
         request.setAttribute("maSP", maSP);
+        request.setAttribute("sanPham", sanPhamChiTietRepo.getSanPhamById(maSP));
 
         List<SanPhamChiTiet> listSanPhamChiTiet = sanPhamChiTietRepo.getAllSanPhamChiTiet();
         request.setAttribute("listSanPhamChiTiet", listSanPhamChiTiet);
         request.setAttribute("listMauSac", mauSacRepo.getAllMauSac());
         request.setAttribute("listSize", sizeRepo.getAllSize());
-
         request.getRequestDispatcher("/SanPhamChiTiet.jsp").forward(request, response);
     }
 
@@ -65,34 +64,28 @@ public class SanPhamChiTietServlet extends HttpServlet {
             String[] rowGiaNhapArr = request.getParameterValues("variantGiaNhap");
             String[] rowTonKhoArr = request.getParameterValues("variantSoLuongTon");
             String[] rowTrangThaiArr = request.getParameterValues("variantTrangThai");
-
             String[] maMauArr = request.getParameterValues("maMau");
             String[] maSizeArr = request.getParameterValues("maSize");
+
             double defaultGiaBan = parseDoubleOrDefault(request.getParameter("giaBan"), 0.0);
             double defaultGiaNhap = parseDoubleOrDefault(request.getParameter("giaNhap"), 0.0);
             int defaultTonKho = parseIntOrDefault(request.getParameter("soLuongTon"), 0);
             String defaultTrangThai = normalizeTrangThai(request.getParameter("trangThai"));
 
             int addedCount = 0;
-
             if (maSP != null && !maSP.isBlank()) {
                 int maSpInt = Integer.parseInt(maSP.trim());
                 SanPham sp = new SanPham();
                 sp.setMaSP(maSpInt);
-
                 Map<String, SanPhamChiTiet> existingMap = buildExistingVariantMap(maSpInt);
-
-                // Lưu ảnh chung theo màu (nếu có chọn ở form chung)
                 Part sharedColorPart = getPartSafe(request, "anhMauFile");
 
                 if (comboKeys != null && comboKeys.length > 0) {
                     Map<Integer, Part> colorFallbackSaved = new HashMap<>();
-
                     for (int i = 0; i < comboKeys.length; i++) {
                         String key = comboKeys[i];
                         String rawMauId = (rowMauArr != null && i < rowMauArr.length) ? rowMauArr[i] : null;
                         String rawSizeId = (rowSizeArr != null && i < rowSizeArr.length) ? rowSizeArr[i] : null;
-
                         if ((rawMauId == null || rawMauId.isBlank() || rawSizeId == null || rawSizeId.isBlank())
                                 && key != null && key.contains("_")) {
                             String[] parts = key.split("_", 2);
@@ -102,10 +95,8 @@ public class SanPhamChiTietServlet extends HttpServlet {
                         if (rawMauId == null || rawMauId.isBlank() || rawSizeId == null || rawSizeId.isBlank()) {
                             continue;
                         }
-
                         int maMauInt = Integer.parseInt(rawMauId.trim());
                         int maSizeInt = Integer.parseInt(rawSizeId.trim());
-
                         double giaBanVal = (rowGiaBanArr != null && i < rowGiaBanArr.length)
                                 ? parseDoubleOrDefault(rowGiaBanArr[i], defaultGiaBan)
                                 : defaultGiaBan;
@@ -129,7 +120,7 @@ public class SanPhamChiTietServlet extends HttpServlet {
                             colorFallbackSaved.put(maMauInt, sharedColorPart);
                         }
 
-                        upsertVariant(
+                        boolean saved = upsertVariant(
                                 existingMap,
                                 sp,
                                 maMauInt,
@@ -140,7 +131,9 @@ public class SanPhamChiTietServlet extends HttpServlet {
                                 trangThaiVal,
                                 rawRowStatus != null && !rawRowStatus.isBlank()
                         );
-                        addedCount++;
+                        if (saved) {
+                            addedCount++;
+                        }
                     }
                 } else if (maMauArr != null && maMauArr.length > 0
                         && maSizeArr != null && maSizeArr.length > 0) {
@@ -149,18 +142,15 @@ public class SanPhamChiTietServlet extends HttpServlet {
                             continue;
                         }
                         int maMauInt = Integer.parseInt(rawMauId.trim());
-
                         if (hasUploadedFile(sharedColorPart)) {
                             saveImagePartForColor(request, sharedColorPart, maSpInt, maMauInt);
                         }
-
                         for (String rawSizeId : maSizeArr) {
                             if (rawSizeId == null || rawSizeId.isBlank()) {
                                 continue;
                             }
                             int maSizeInt = Integer.parseInt(rawSizeId.trim());
-
-                            upsertVariant(
+                            boolean saved = upsertVariant(
                                     existingMap,
                                     sp,
                                     maMauInt,
@@ -171,16 +161,21 @@ public class SanPhamChiTietServlet extends HttpServlet {
                                     defaultTrangThai,
                                     false
                             );
-                            addedCount++;
+                            if (saved) {
+                                addedCount++;
+                            }
                         }
                     }
                 }
             }
 
+            String statusQuery = addedCount > 0
+                    ? ("added=1&addedCount=" + addedCount)
+                    : "error=1";
             String redirectUrl = request.getContextPath() + "/SanPhamChiTiet"
                     + ((maSP != null && !maSP.isBlank())
-                    ? ("?maSP=" + maSP.trim() + "&added=1&addedCount=" + addedCount)
-                    : ("?added=1&addedCount=" + addedCount));
+                    ? ("?maSP=" + maSP.trim() + "&" + statusQuery)
+                    : ("?" + statusQuery));
             response.sendRedirect(redirectUrl);
             return;
         }
@@ -199,22 +194,18 @@ public class SanPhamChiTietServlet extends HttpServlet {
                 if ((maSP == null || maSP.isBlank()) && spct.getSanPham() != null) {
                     maSP = String.valueOf(spct.getSanPham().getMaSP());
                 }
-
                 int maMauInt = (maMauStr != null && !maMauStr.isBlank()) ? Integer.parseInt(maMauStr.trim()) : 0;
                 int maSizeInt = (maSizeStr != null && !maSizeStr.isBlank()) ? Integer.parseInt(maSizeStr.trim()) : 0;
-
                 if (maMauInt > 0) {
                     MauSac mauSac = new MauSac();
                     mauSac.setMaMau(maMauInt);
                     spct.setMauSac(mauSac);
                 }
-
                 if (maSizeInt > 0) {
                     Size size = new Size();
                     size.setMaSize(maSizeInt);
                     spct.setSize(size);
                 }
-
                 if (giaBanStr != null && !giaBanStr.isBlank()) {
                     spct.setGiaBan(Double.parseDouble(giaBanStr.trim()));
                 }
@@ -224,7 +215,6 @@ public class SanPhamChiTietServlet extends HttpServlet {
                 if (soLuongTonStr != null && !soLuongTonStr.isBlank()) {
                     spct.setSoLuongTon(Integer.parseInt(soLuongTonStr.trim()));
                 }
-
                 spct.setTrangThai(normalizeTrangThai(trangThai));
 
                 int maSpInt = (maSP != null && !maSP.isBlank()) ? Integer.parseInt(maSP.trim()) : 0;
@@ -232,7 +222,6 @@ public class SanPhamChiTietServlet extends HttpServlet {
                 if (hasUploadedFile(editPart)) {
                     saveImagePartForColor(request, editPart, maSpInt, maMauInt);
                 }
-
                 sanPhamChiTietRepo.updateSanPhamChiTiet(spct);
             }
 
@@ -265,7 +254,7 @@ public class SanPhamChiTietServlet extends HttpServlet {
         return map;
     }
 
-    private void upsertVariant(
+    private boolean upsertVariant(
             Map<String, SanPhamChiTiet> existingMap,
             SanPham sp,
             int maMauInt,
@@ -278,32 +267,26 @@ public class SanPhamChiTietServlet extends HttpServlet {
     ) {
         String key = maMauInt + "_" + maSizeInt;
         SanPhamChiTiet existing = existingMap.get(key);
-
         if (existing != null) {
             int newStock = Math.max(0, existing.getSoLuongTon() + Math.max(0, tonKhoVal));
             existing.setSoLuongTon(newStock);
-
             if (giaBanVal > 0) {
                 existing.setGiaBan(giaBanVal);
             }
             if (giaNhapVal > 0) {
                 existing.setGiaNhap(giaNhapVal);
             }
-
             if (explicitStatus) {
                 existing.setTrangThai(trangThaiVal);
             } else if (newStock > 0 && existing.getTrangThai() != null
                     && existing.getTrangThai().toLowerCase().contains("hết hàng")) {
                 existing.setTrangThai("Còn hàng");
             }
-
-            sanPhamChiTietRepo.updateSanPhamChiTiet(existing);
-            return;
+            return sanPhamChiTietRepo.updateSanPhamChiTiet(existing);
         }
 
         MauSac mauSac = new MauSac();
         mauSac.setMaMau(maMauInt);
-
         Size size = new Size();
         size.setMaSize(maSizeInt);
 
@@ -316,8 +299,11 @@ public class SanPhamChiTietServlet extends HttpServlet {
         spct.setSoLuongTon(Math.max(0, tonKhoVal));
         spct.setTrangThai(trangThaiVal);
 
-        sanPhamChiTietRepo.addSanPhamChiTiet(spct);
-        existingMap.put(key, spct);
+        boolean ok = sanPhamChiTietRepo.addSanPhamChiTiet(spct);
+        if (ok) {
+            existingMap.put(key, spct);
+        }
+        return ok;
     }
 
     private double parseDoubleOrDefault(String raw, double fallback) {
@@ -392,7 +378,6 @@ public class SanPhamChiTietServlet extends HttpServlet {
             if (!ext.matches("\\.(jpg|jpeg|png|webp|gif)")) {
                 ext = ".jpg";
             }
-
             String prefix = "sp_" + maSP + "_mau_" + maMau;
             String fileName = prefix + ext;
             byte[] bytes = filePart.getInputStream().readAllBytes();
@@ -404,7 +389,6 @@ public class SanPhamChiTietServlet extends HttpServlet {
                 removeOldColorVariants(targetDir, prefix);
                 Path targetPath = targetDir.resolve(fileName);
                 Files.write(targetPath, bytes);
-                System.out.println("Đã lưu ảnh màu vào runtime: " + targetPath.toAbsolutePath());
             }
 
             Path sourceImgDir = Path.of("src", "main", "webapp", "img");
@@ -413,10 +397,8 @@ public class SanPhamChiTietServlet extends HttpServlet {
                 removeOldColorVariants(sourceImgDir, prefix);
                 Path sourceTarget = sourceImgDir.resolve(fileName);
                 Files.write(sourceTarget, bytes);
-                System.out.println("Đã lưu ảnh màu vào source: " + sourceTarget.toAbsolutePath());
             }
         } catch (Exception e) {
-            System.err.println("Lỗi lưu ảnh theo màu: " + e.getMessage());
             e.printStackTrace();
         }
     }

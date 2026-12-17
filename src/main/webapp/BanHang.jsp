@@ -99,8 +99,6 @@
         }
         .clear-search-btn.show { display: inline-flex; }
         .clear-search-btn:hover { background: #e2e8f0; color: #102a27; }
-
-        /* Danh sách sản phẩm hàng ngang thu gọn vừa trang */
         .shoe-list {
             display: flex;
             flex-direction: column;
@@ -115,12 +113,8 @@
             padding: 6px 10px;
             transition: background-color 0.14s ease;
         }
-        .shoe-card:last-child {
-            border-bottom: none;
-        }
-        .shoe-card:hover {
-            background-color: #f3fbf9;
-        }
+        .shoe-card:last-child { border-bottom: none; }
+        .shoe-card:hover { background-color: #f3fbf9; }
         .shoe-row-form {
             display: flex;
             align-items: center;
@@ -248,8 +242,6 @@
             padding: 24px 12px;
             font-size: 13px;
         }
-
-        /* Phân trang */
         .pagination-bar {
             margin-top: 10px;
             padding-top: 8px;
@@ -297,7 +289,6 @@
             opacity: 0.45;
             cursor: not-allowed;
         }
-
         table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
         th, td { padding: 7px 6px; border-bottom: 1px solid #dcebe8; text-align: left; }
         th { background-color: #115E59; color: #ffffff; font-weight: 600; }
@@ -577,7 +568,6 @@
                     <a href="${pageContext.request.contextPath}/DoanhThu" style="color:#166534; font-weight:bold; text-decoration:underline;">Xem thống kê doanh thu →</a>
                 </div>
             </div>
-
             <c:if test="${not empty chiTietHoaDonVuaBan}">
                 <div id="invoicePopupModal" class="invoice-modal-backdrop show">
                     <div class="invoice-modal-card">
@@ -643,7 +633,6 @@
                 </div>
             </c:if>
         </c:if>
-
         <c:if test="${not empty param.error}">
             <div class="alert-err">
                 <c:choose>
@@ -655,7 +644,6 @@
                 </c:choose>
             </div>
         </c:if>
-
         <div class="pos-grid">
             <div class="card-box">
                 <form action="${pageContext.request.contextPath}/BanHang" method="GET" class="search-bar" id="productSearchForm">
@@ -669,7 +657,6 @@
                     </div>
                     <button type="submit" class="btn-primary">Tìm</button>
                 </form>
-
                 <div class="shoe-list" id="shoeListContainer">
                     <c:forEach items="${listNhomSanPham}" var="grp">
                         <c:set var="firstBt" value="${grp.bienThes[0]}" />
@@ -690,7 +677,6 @@
                                 <input type="hidden" name="action" value="addToCart">
                                 <input type="hidden" name="maSP" value="${grp.maSP}">
                                 <input type="hidden" name="anhMau" class="js-anh-mau-input" value="${defaultImg}">
-
                                 <div class="shoe-row-left">
                                     <div class="shoe-img-wrap">
                                         <img class="js-card-img"
@@ -708,7 +694,6 @@
                                         </div>
                                     </div>
                                 </div>
-
                                 <div class="shoe-row-controls">
                                     <div class="variant-selectors">
                                         <select name="maMau" class="variant-select js-mau-select" onchange="syncCardVariant(this)">
@@ -723,11 +708,9 @@
                                             </c:forEach>
                                         </select>
                                     </div>
-
                                     <div class="shoe-price js-price-text">
                                         <fmt:formatNumber value="${firstBt.giaBan}" type="number" groupingUsed="true"/>₫
                                     </div>
-
                                     <div class="stepper-box">
                                         <button type="button" class="stepper-btn js-minus-btn" onclick="changeCardQty(this, -1)" ${firstBt.soLuongTon <= 0 ? 'disabled' : ''}>-</button>
                                         <input type="number" name="soLuong"
@@ -740,7 +723,6 @@
                                     </div>
                                 </div>
                             </form>
-
                             <div class="js-variants-data" style="display:none;">
                                 <c:forEach items="${grp.bienThes}" var="bt">
                                     <span data-mau="${bt.mauSac.maMau}"
@@ -755,13 +737,11 @@
                         Không tìm thấy sản phẩm phù hợp.
                     </div>
                 </div>
-
                 <div class="pagination-bar" id="productPaginationBar" style="display:none;">
                     <div class="pagination-info" id="paginationInfoText"></div>
                     <div class="pagination-controls" id="paginationControls"></div>
                 </div>
             </div>
-
             <div class="card-box">
                 <h3 style="margin:0 0 8px;font-size:15px;">Giỏ Hàng (${fn:length(gioHang)})</h3>
                 <table>
@@ -813,7 +793,6 @@
                     </c:if>
                     </tbody>
                 </table>
-
                 <form action="${pageContext.request.contextPath}/BanHang" method="POST" onsubmit="return validateCheckoutForm();" style="margin-top:10px;">
                     <input type="hidden" name="action" value="checkout">
                     <input type="hidden" id="maKhInput" name="maKH" value="">
@@ -840,11 +819,17 @@
                                    placeholder="Nhập tên khách hàng"
                                    style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12.5px;background:#ffffff;">
                         </div>
-                        <div>
+                        <div style="margin-bottom:6px;">
                             <label style="font-size:11.5px;font-weight:600;display:block;margin-bottom:3px;">Địa chỉ</label>
                             <input type="text" id="diaChiKhInput" name="diaChiKH"
                                    placeholder="Nhập địa chỉ khách hàng"
                                    style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:7px;font-size:12.5px;background:#ffffff;">
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <button type="button" id="btnAddKhachHang" class="btn-primary" onclick="addCustomerAjax()">
+                                Thêm khách hàng
+                            </button>
+                            <span id="addKhStatus" style="font-size:11.5px;font-weight:600;"></span>
                         </div>
                     </div>
                     <div style="margin-bottom:8px;">
@@ -895,12 +880,10 @@
                         </div>
                         <div id="qrAmountText" style="font-size:12px;color:#102a27;margin-top:6px;font-weight:600;"></div>
                         <div id="qrContentText" style="font-size:11px;color:#52736f;margin-top:2px;"></div>
-
                         <div id="qrTransferStatus"
                              style="margin-top:8px;padding:6px 8px;border-radius:7px;font-size:11.5px;font-weight:700;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">
                             Trạng thái: Chờ quét mã và xác nhận chuyển khoản...
                         </div>
-
                         <div style="margin-top:6px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
                             <button type="button" id="btnConfirmTransfer" class="btn-primary" onclick="confirmTransferSuccess()">
                                 Xác nhận đã chuyển thành công
@@ -1088,22 +1071,18 @@
         const mauSelect = card.querySelector(".js-mau-select");
         if (mauSelect) syncCardVariant(mauSelect);
     });
-
-    /* Phân trang & Tìm kiếm realtime (5 sản phẩm / trang) */
     const ITEMS_PER_PAGE = 5;
     const PAGE_STORAGE_KEY = "ah9_banhang_product_page";
     let currentProductPage = parseInt(sessionStorage.getItem(PAGE_STORAGE_KEY) || "1", 10);
     if (!Number.isFinite(currentProductPage) || currentProductPage < 1) {
         currentProductPage = 1;
     }
-
     function getCardSearchBlob(card) {
         const base = card.dataset.searchBase || "";
         const statusText = (card.querySelector(".js-status-text") || {}).textContent || "";
         const priceText = (card.querySelector(".js-price-text") || {}).textContent || "";
         return normalizeSearchText(base + " " + statusText + " " + priceText);
     }
-
     function getFilteredCards() {
         const inputEl = document.getElementById("realtimeSearchInput");
         const queryNorm = normalizeSearchText(inputEl ? inputEl.value : "");
@@ -1114,7 +1093,6 @@
         const matchedCards = allCards.filter(card => getCardSearchBlob(card).includes(queryNorm));
         return { allCards, matchedCards, queryNorm };
     }
-
     function renderProductPagination() {
         const { allCards, matchedCards, queryNorm } = getFilteredCards();
         const bar = document.getElementById("productPaginationBar");
@@ -1122,10 +1100,8 @@
         const ctrlEl = document.getElementById("paginationControls");
         const emptyEl = document.getElementById("realtimeEmptyMsg");
         if (!bar || !infoEl || !ctrlEl) return;
-
         const totalItems = matchedCards.length;
         allCards.forEach(card => { card.style.display = "none"; });
-
         if (totalItems === 0) {
             bar.style.display = "none";
             if (emptyEl) {
@@ -1136,34 +1112,26 @@
             }
             return;
         }
-
         if (emptyEl) emptyEl.style.display = "none";
-
         const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
         if (currentProductPage < 1) currentProductPage = 1;
         if (currentProductPage > totalPages) currentProductPage = totalPages;
         if (!queryNorm) {
             sessionStorage.setItem(PAGE_STORAGE_KEY, String(currentProductPage));
         }
-
         const startIdx = (currentProductPage - 1) * ITEMS_PER_PAGE;
         const endIdx = Math.min(startIdx + ITEMS_PER_PAGE, totalItems);
-
         matchedCards.slice(startIdx, endIdx).forEach(card => {
             card.style.display = "block";
         });
-
         bar.style.display = "flex";
         infoEl.textContent = "Hiển thị " + (startIdx + 1) + "–" + endIdx + " / " + totalItems + " sản phẩm (Trang " + currentProductPage + "/" + totalPages + ")";
-
         if (totalPages <= 1) {
             ctrlEl.innerHTML = "";
             return;
         }
-
         let html = "";
         html += "<button type='button' class='page-btn' onclick='goToProductPage(" + (currentProductPage - 1) + ")' " + (currentProductPage === 1 ? "disabled" : "") + ">‹ Trước</button>";
-
         for (let p = 1; p <= totalPages; p++) {
             if (p === 1 || p === totalPages || Math.abs(p - currentProductPage) <= 1) {
                 html += "<button type='button' class='page-btn" + (p === currentProductPage ? " active" : "") + "' onclick='goToProductPage(" + p + ")'>" + p + "</button>";
@@ -1171,11 +1139,9 @@
                 html += "<span style='padding:0 4px;color:#52736f;font-weight:700;'>...</span>";
             }
         }
-
         html += "<button type='button' class='page-btn' onclick='goToProductPage(" + (currentProductPage + 1) + ")' " + (currentProductPage === totalPages ? "disabled" : "") + ">Sau ›</button>";
         ctrlEl.innerHTML = html;
     }
-
     function goToProductPage(page) {
         currentProductPage = page;
         const inputEl = document.getElementById("realtimeSearchInput");
@@ -1184,7 +1150,6 @@
         }
         renderProductPagination();
     }
-
     function syncClearSearchButton() {
         const inputEl = document.getElementById("realtimeSearchInput");
         const clearBtn = document.getElementById("clearSearchBtn");
@@ -1195,13 +1160,11 @@
             clearBtn.classList.remove("show");
         }
     }
-
     function handleRealtimeSearch() {
         currentProductPage = 1;
         syncClearSearchButton();
         renderProductPagination();
     }
-
     function clearRealtimeSearch() {
         const inputEl = document.getElementById("realtimeSearchInput");
         if (!inputEl) return;
@@ -1212,7 +1175,6 @@
         renderProductPagination();
         inputEl.focus();
     }
-
     const searchForm = document.getElementById("productSearchForm");
     if (searchForm) {
         searchForm.addEventListener("submit", function (e) {
@@ -1220,7 +1182,6 @@
             handleRealtimeSearch();
         });
     }
-
     document.querySelectorAll(".js-add-cart-form").forEach(form => {
         form.addEventListener("submit", function () {
             const inputEl = document.getElementById("realtimeSearchInput");
@@ -1229,10 +1190,8 @@
             }
         });
     });
-
     syncClearSearchButton();
     renderProductPagination();
-
     function changeCardQty(btn, delta) {
         const form = btn.closest("form");
         const input = form.querySelector(".js-qty-input");
@@ -1275,7 +1234,6 @@
     let lastMatchedSdt = "";
     let isTransferConfirmed = false;
     let lastQrAmount = null;
-
     function normalizePhone(raw) {
         return String(raw || "").replace(/\D+/g, "").trim();
     }
@@ -1394,6 +1352,125 @@
             }
         });
     }
+    function toggleAddKhButton(showBtn) {
+        const btn = document.getElementById("btnAddKhachHang");
+        const statusEl = document.getElementById("addKhStatus");
+        if (!btn) return;
+        btn.style.display = showBtn ? "inline-block" : "none";
+        btn.disabled = false;
+        if (showBtn && statusEl) {
+            statusEl.textContent = "";
+        }
+    }
+    async function addCustomerAjax() {
+        const sdtEl = document.getElementById("sdtKhInput");
+        const tenEl = document.getElementById("tenKhInput");
+        const diaChiEl = document.getElementById("diaChiKhInput");
+        const maKhEl = document.getElementById("maKhInput");
+        const btn = document.getElementById("btnAddKhachHang");
+        const statusEl = document.getElementById("addKhStatus");
+
+        const sdt = sdtEl ? sdtEl.value.trim() : "";
+        const tenKH = tenEl ? tenEl.value.trim() : "";
+        const diaChiKH = diaChiEl ? diaChiEl.value.trim() : "";
+
+        if (!sdt) {
+            if (statusEl) {
+                statusEl.style.color = "#b91c1c";
+                statusEl.textContent = "Vui lòng nhập SĐT khách hàng.";
+            }
+            if (sdtEl) sdtEl.focus();
+            return;
+        }
+        if (!tenKH) {
+            if (statusEl) {
+                statusEl.style.color = "#b91c1c";
+                statusEl.textContent = "Vui lòng nhập tên khách hàng.";
+            }
+            if (tenEl) tenEl.focus();
+            return;
+        }
+
+        if (btn) btn.disabled = true;
+        if (statusEl) {
+            statusEl.style.color = "#475569";
+            statusEl.textContent = "Đang lưu khách hàng...";
+        }
+
+        try {
+            const body = new URLSearchParams({
+                action: "addCustomer",
+                sdtKH: sdt,
+                tenKH: tenKH,
+                diaChiKH: diaChiKH
+            });
+
+            const res = await fetch(ctxPath + "/BanHang", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+                },
+                body: body.toString()
+            });
+
+            const rawText = await res.text();
+            let data = null;
+            try {
+                data = rawText ? JSON.parse(rawText) : null;
+            } catch (parseErr) {
+                throw new Error("Phản hồi từ server không phải JSON hợp lệ (HTTP " + res.status + ").");
+            }
+
+            if (!res.ok || !data || !data.ok) {
+                const errMsg = (data && data.message)
+                    ? String(data.message)
+                    : ("Không lưu được khách hàng (HTTP " + res.status + ").");
+                throw new Error(errMsg);
+            }
+
+            if (maKhEl && data.maKH) {
+                maKhEl.value = String(data.maKH);
+            }
+            if (tenEl && data.tenKH) {
+                tenEl.value = data.tenKH;
+            }
+            if (diaChiEl && typeof data.diaChiKH === "string") {
+                diaChiEl.value = data.diaChiKH;
+            }
+
+            const normPhone = normalizePhone(sdt);
+            lastMatchedSdt = normPhone;
+            const existingIdx = KHACH_HANG_LIST.findIndex(k => normalizePhone(k.sdt) === normPhone);
+            const khObj = {
+                maKH: String(data.maKH || ""),
+                sdt: data.sdtKH || sdt,
+                ten: data.tenKH || tenKH,
+                diaChi: data.diaChiKH != null ? data.diaChiKH : diaChiKH
+            };
+            if (existingIdx >= 0) {
+                KHACH_HANG_LIST[existingIdx] = khObj;
+            } else {
+                KHACH_HANG_LIST.push(khObj);
+            }
+
+            updateKhachHangInfo();
+            toggleAddKhButton(false);
+
+            if (statusEl) {
+                statusEl.style.color = "#15803d";
+                statusEl.textContent = "Đã lưu khách hàng #" + data.maKH;
+            }
+        } catch (err) {
+            if (btn) btn.disabled = false;
+            const msg = (err && err.message)
+                ? String(err.message)
+                : (typeof err === "string" && err ? err : "Lỗi khi thêm khách hàng.");
+            if (statusEl) {
+                statusEl.style.color = "#b91c1c";
+                statusEl.textContent = msg;
+            }
+        }
+    }
     function updateKhachHangInfo() {
         const inputEl = document.getElementById("sdtKhInput");
         const infoEl = document.getElementById("khachHangInfo");
@@ -1410,6 +1487,7 @@
             if (tenInput) tenInput.value = "";
             if (diaChiInput) diaChiInput.value = "";
             if (extraBox) extraBox.style.display = "none";
+            toggleAddKhButton(true);
             infoEl.style.color = "#475569";
             infoEl.textContent = "Khách hàng: Khách lẻ";
             syncWelcomeVoucherAvailability(false);
@@ -1439,6 +1517,7 @@
                 lastMatchedSdt = "";
             }
             if (maKhInput) maKhInput.value = "";
+            toggleAddKhButton(true);
             const isReturningPhone = EXISTING_ORDER_PHONES.includes(normSdt);
             infoEl.style.color = "#b45309";
             infoEl.textContent = "SĐT mới — nhập tên & địa chỉ để lưu khách hàng mới";

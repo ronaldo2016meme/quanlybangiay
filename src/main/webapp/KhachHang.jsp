@@ -176,6 +176,50 @@
             padding: 28px !important;
         }
 
+        /* Phân trang */
+        .pagination-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #dcebe8;
+            font-size: 13px;
+            color: #264642;
+        }
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .page-btn {
+            min-width: 34px;
+            height: 34px;
+            padding: 0 10px;
+            border: 1px solid #b8d4cf;
+            background-color: #ffffff;
+            color: #115E59;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .page-btn:hover:not(:disabled) {
+            background-color: #e6f2ef;
+        }
+        .page-btn.active {
+            background-color: #0F766E;
+            color: #ffffff;
+            border-color: #0F766E;
+        }
+        .page-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
         /* Pop-up Modal */
         .modal-backdrop {
             display: none;
@@ -302,6 +346,11 @@
                     </tbody>
                 </table>
             </div>
+
+            <div id="khPaginationBar" class="pagination-bar" style="display:none;">
+                <div id="khPaginationInfo"></div>
+                <div id="khPaginationControls" class="pagination-controls"></div>
+            </div>
         </div>
     </div>
 </div>
@@ -403,58 +452,121 @@
     }
 
     (function () {
+        const PAGE_SIZE = 8; // Đổi số dòng mỗi trang tại đây nếu muốn (ví dụ 5, 8, 10)
         const searchInput = document.getElementById("khSearchInput");
         const tbody = document.querySelector("table tbody");
+        const paginationBar = document.getElementById("khPaginationBar");
+        const paginationInfo = document.getElementById("khPaginationInfo");
+        const paginationControls = document.getElementById("khPaginationControls");
         if (!searchInput || !tbody) return;
 
         const rows = Array.from(tbody.querySelectorAll("tr")).filter(function (tr) {
             return !tr.classList.contains("empty-row");
         });
         const colCount = rows.length > 0 ? rows[0].children.length : 5;
+        let currentPage = 1;
         let timer = null;
 
         const form = searchInput.closest("form");
         if (form) {
             form.addEventListener("submit", function (e) {
                 e.preventDefault();
-                locRealtime();
+                currentPage = 1;
+                capNhatBang();
             });
         }
 
-        function locRealtime() {
+        function createPageBtn(label, targetPage, isActive, isDisabled) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "page-btn" + (isActive ? " active" : "");
+            btn.textContent = label;
+            btn.disabled = !!isDisabled;
+            if (!isDisabled) {
+                btn.addEventListener("click", function () {
+                    currentPage = targetPage;
+                    capNhatBang();
+                });
+            }
+            return btn;
+        }
+
+        function capNhatBang() {
             const keywords = boDauTiengViet(searchInput.value).split(/\s+/).filter(Boolean);
             const oldEmpty = tbody.querySelector(".realtime-empty-row");
             if (oldEmpty) oldEmpty.remove();
 
-            let hien = 0;
-            rows.forEach(function (tr) {
+            const matchedRows = rows.filter(function (tr) {
                 const haystack = boDauTiengViet(tr.textContent || "");
-                const khop = keywords.every(function (kw) {
+                return keywords.every(function (kw) {
                     return haystack.includes(kw);
                 });
-                tr.style.display = khop ? "" : "none";
-                if (khop) hien++;
             });
 
-            if (hien === 0 && rows.length > 0) {
+            const totalMatched = matchedRows.length;
+            const totalPages = Math.max(1, Math.ceil(totalMatched / PAGE_SIZE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIdx = (currentPage - 1) * PAGE_SIZE;
+            const endIdx = startIdx + PAGE_SIZE;
+
+            rows.forEach(function (tr) {
+                tr.style.display = "none";
+            });
+
+            matchedRows.forEach(function (tr, idx) {
+                if (idx >= startIdx && idx < endIdx) {
+                    tr.style.display = "";
+                }
+            });
+
+            if (totalMatched === 0 && rows.length > 0) {
                 const tr = document.createElement("tr");
                 tr.className = "realtime-empty-row";
                 tr.innerHTML = '<td colspan="' + colCount + '" class="empty-row">Không tìm thấy khách hàng phù hợp.</td>';
                 tbody.appendChild(tr);
             }
+
+            if (!paginationBar || !paginationInfo || !paginationControls) return;
+
+            if (totalMatched === 0) {
+                paginationBar.style.display = "none";
+                paginationControls.innerHTML = "";
+                return;
+            }
+
+            paginationBar.style.display = "flex";
+            paginationInfo.textContent =
+                "Hiển thị " + (startIdx + 1) + "–" + Math.min(endIdx, totalMatched) +
+                " / " + totalMatched + " khách hàng (Trang " + currentPage + "/" + totalPages + ")";
+
+            paginationControls.innerHTML = "";
+            paginationControls.appendChild(createPageBtn("Trước", currentPage - 1, false, currentPage === 1));
+
+            for (let p = 1; p <= totalPages; p++) {
+                paginationControls.appendChild(createPageBtn(String(p), p, p === currentPage, false));
+            }
+
+            paginationControls.appendChild(createPageBtn("Sau", currentPage + 1, false, currentPage === totalPages));
         }
 
         searchInput.addEventListener("input", function () {
             clearTimeout(timer);
-            timer = setTimeout(locRealtime, 100);
+            timer = setTimeout(function () {
+                currentPage = 1;
+                capNhatBang();
+            }, 100);
         });
 
         searchInput.addEventListener("keydown", function (e) {
             if (e.key === "Escape") {
                 searchInput.value = "";
-                locRealtime();
+                currentPage = 1;
+                capNhatBang();
             }
         });
+
+        capNhatBang();
     })();
 </script>
 </body>
