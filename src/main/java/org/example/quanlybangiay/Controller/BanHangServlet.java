@@ -89,15 +89,7 @@ public class BanHangServlet extends HttpServlet {
         double tongTien = tinhTongTien(gioHang);
         List<MaGiamGia> listMaGiamGia = banHangRepo.getAllMaGiamGia();
         List<KhachHang> listKhachHang = banHangRepo.getAllKhachHang();
-        List<String> daTungMuaKhachList = new ArrayList<>();
-        for (KhachHang kh : listKhachHang) {
-            if (kh != null && banHangRepo.hasPreviousOrders(kh.getMaKH(), kh.getSdt())) {
-                String digits = (kh.getSdt() != null) ? kh.getSdt().replaceAll("\\D+", "").trim() : "";
-                if (!digits.isEmpty() && !daTungMuaKhachList.contains(digits)) {
-                    daTungMuaKhachList.add(digits);
-                }
-            }
-        }
+        List<String> daTungMuaKhachList = banHangRepo.getReturningCustomerPhones();
         LocalDate today = LocalDate.now();
         List<HoaDon> dsHomNay = doanhThuRepo.getHoaDonThongKe(today, today, null);
         List<HoaDon> ds30Ngay = doanhThuRepo.getHoaDonThongKe(today.minusDays(29), today, null);

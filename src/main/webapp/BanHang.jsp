@@ -1021,15 +1021,14 @@
             exts.forEach(e => candidates.push(base + "_" + colorSlug + e));
         }
         candidates.push(defaultImg);
-        const cacheBust = "?t=" + Date.now();
         tryLoadImageCandidates(
             candidates, 0,
             function (foundFile) {
-                if (imgEl) imgEl.src = ctxPath + "/img/" + encodeURIComponent(foundFile) + cacheBust;
+                if (imgEl) imgEl.src = ctxPath + "/img/" + encodeURIComponent(foundFile);
                 if (anhMauInput) anhMauInput.value = foundFile;
             },
             function () {
-                if (imgEl) imgEl.src = ctxPath + "/img/" + encodeURIComponent(defaultImg) + cacheBust;
+                if (imgEl) imgEl.src = ctxPath + "/img/" + encodeURIComponent(defaultImg);
                 if (anhMauInput) anhMauInput.value = defaultImg;
             }
         );

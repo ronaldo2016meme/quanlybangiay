@@ -11,10 +11,10 @@ import java.util.List;
 
 public class SizeRepo {
     public List<Size> getAllSize(){
-        Session session = HibernateConfig.getFACTORY().openSession();
-        Query query = session.createQuery("FROM Size");
-        List<Size> ListSize = query.getResultList();
-        return ListSize;
+        try (Session session = HibernateConfig.getFACTORY().openSession()) {
+            Query query = session.createQuery("FROM Size");
+            return query.getResultList();
+        }
     }
     // Tìm kiếm Size theo tên hoặc mô tả/trạng thái
     public List<Size> search(String keyword) {

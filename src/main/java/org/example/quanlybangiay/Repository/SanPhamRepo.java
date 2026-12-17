@@ -16,10 +16,13 @@ import java.util.List;
 
 public class SanPhamRepo {
     public List<SanPham> getAllSanPham() {
-        Session session = HibernateConfig.getFACTORY().openSession();
-        Query query = session.createQuery("FROM SanPham");
-        List<SanPham> listSanPham = query.getResultList();
-        return listSanPham;
+        try (Session session = HibernateConfig.getFACTORY().openSession()) {
+            Query query = session.createQuery("FROM SanPham");
+            return query.getResultList();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Collections.emptyList();
+        }
     }
     // Tìm kiếm sản phẩm theo tên sản phẩm hoặc tên danh mục
     public List<SanPham> searchSanPham(String keyword) {

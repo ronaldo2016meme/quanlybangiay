@@ -13,6 +13,7 @@ import org.hibernate.Transaction;
 import org.hibernate.resource.transaction.spi.TransactionStatus;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -203,6 +204,33 @@ public class BanHangRepo {
         if (voucher == null) return false;
         String tt = voucher.getTrangThai() != null ? voucher.getTrangThai().trim() : "";
         return "Đang diễn ra".equalsIgnoreCase(tt) || "Đang áp dụng".equalsIgnoreCase(tt);
+    }
+
+    /**
+     * Lấy danh sách SĐT (đã chuẩn hóa) của các khách hàng đã từng có đơn hợp lệ trong 1 lần query duy nhất.
+     */
+    public List<String> getReturningCustomerPhones() {
+        List<String> result = new ArrayList<>();
+        try (Session session = HibernateConfig.getFACTORY().openSession()) {
+            List<HoaDon> allHd = session.createQuery("SELECT hd FROM HoaDon hd", HoaDon.class).getResultList();
+            for (HoaDon hd : allHd) {
+                if (hd == null) continue;
+                String tt = hd.getTrangThaiHoaDon();
+                if (tt != null && (tt.equalsIgnoreCase("Đã hủy") || tt.equalsIgnoreCase("Hủy"))) {
+                    continue;
+                }
+                String rawSdt = (hd.getSdt() != null && !hd.getSdt().isBlank())
+                        ? hd.getSdt()
+                        : (hd.getKhachHang() != null ? hd.getKhachHang().getSdt() : "");
+                String digits = normalizeDigits(rawSdt);
+                if (!digits.isEmpty() && !result.contains(digits)) {
+                    result.add(digits);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return result;
     }
 
     public boolean hasPreviousOrders(Integer maKH, String sdt) {

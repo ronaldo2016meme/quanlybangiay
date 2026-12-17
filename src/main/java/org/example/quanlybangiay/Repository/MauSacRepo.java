@@ -9,10 +9,10 @@ import java.util.List;
 
 public class MauSacRepo {
     public List<MauSac> getAllMauSac() {
-        Session session = HibernateConfig.getFACTORY().openSession();
-        Query query = session.createQuery("FROM MauSac");
-        List<MauSac> listMauSac = query.getResultList();
-        return listMauSac;
+        try (Session session = HibernateConfig.getFACTORY().openSession()) {
+            Query query = session.createQuery("FROM MauSac");
+            return query.getResultList();
+        }
     }
 }
 //    an

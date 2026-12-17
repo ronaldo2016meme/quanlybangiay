@@ -148,15 +148,16 @@ public class DoanhThuRepo {
 
         Session session = HibernateConfig.getFACTORY().openSession();
         try {
-            @SuppressWarnings("unchecked")
-            List<ChiTietHoaDon> chiTiets = session.createQuery("FROM ChiTietHoaDon").getResultList();
+            List<ChiTietHoaDon> chiTiets = session.createQuery(
+                            "FROM ChiTietHoaDon ct WHERE ct.hoaDon.MaHD IN :ids", ChiTietHoaDon.class)
+                    .setParameterList("ids", validMaHD)
+                    .getResultList();
 
             Map<String, int[]> qtyMap = new LinkedHashMap<>();
             Map<String, Double> revMap = new LinkedHashMap<>();
 
             for (ChiTietHoaDon ct : chiTiets) {
-                if (ct == null || ct.getHoaDon() == null || ct.getHoaDon().getMaHD() == null) continue;
-                if (!validMaHD.contains(ct.getHoaDon().getMaHD())) continue;
+                if (ct == null) continue;
 
                 String tenSP = "Sản phẩm";
                 if (ct.getSanPhamChiTiet() != null && ct.getSanPhamChiTiet().getSanPham() != null) {

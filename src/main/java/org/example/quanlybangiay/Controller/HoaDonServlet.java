@@ -85,18 +85,10 @@ public class HoaDonServlet extends HttpServlet {
             if (detailId > 0) {
                 HoaDon hdDetail = session.get(HoaDon.class, detailId);
                 if (hdDetail != null) {
-                    CriteriaQuery<ChiTietHoaDon> ctCq = cb.createQuery(ChiTietHoaDon.class);
-                    Root<ChiTietHoaDon> ctRoot = ctCq.from(ChiTietHoaDon.class);
-                    ctCq.select(ctRoot);
-
-                    List<ChiTietHoaDon> allChiTiet = session.createQuery(ctCq).getResultList();
-                    List<ChiTietHoaDon> listChiTietHD = new ArrayList<>();
-                    for (ChiTietHoaDon ct : allChiTiet) {
-                        if (ct != null && ct.getHoaDon() != null
-                                && Objects.equals(ct.getHoaDon().getMaHD(), detailId)) {
-                            listChiTietHD.add(ct);
-                        }
-                    }
+                    List<ChiTietHoaDon> listChiTietHD = session.createQuery(
+                                    "FROM ChiTietHoaDon ct WHERE ct.hoaDon.MaHD = :maHD", ChiTietHoaDon.class)
+                            .setParameter("maHD", detailId)
+                            .getResultList();
 
                     CriteriaQuery<SanPhamChiTiet> spctCq = cb.createQuery(SanPhamChiTiet.class);
                     Root<SanPhamChiTiet> spctRoot = spctCq.from(SanPhamChiTiet.class);
@@ -204,15 +196,14 @@ public class HoaDonServlet extends HttpServlet {
 
     private void recalculateHoaDonTongTien(Session session, HoaDon hd) {
         if (hd == null || hd.getMaHD() == null) return;
-        CriteriaBuilder cb = session.getCriteriaBuilder();
-        CriteriaQuery<ChiTietHoaDon> cq = cb.createQuery(ChiTietHoaDon.class);
-        Root<ChiTietHoaDon> root = cq.from(ChiTietHoaDon.class);
-        cq.select(root);
+        List<ChiTietHoaDon> chiTiets = session.createQuery(
+                        "FROM ChiTietHoaDon ct WHERE ct.hoaDon.MaHD = :maHD", ChiTietHoaDon.class)
+                .setParameter("maHD", hd.getMaHD())
+                .getResultList();
 
         double tongMoi = 0.0;
-        for (ChiTietHoaDon item : session.createQuery(cq).getResultList()) {
-            if (item != null && item.getHoaDon() != null
-                    && Objects.equals(item.getHoaDon().getMaHD(), hd.getMaHD())) {
+        for (ChiTietHoaDon item : chiTiets) {
+            if (item != null) {
                 int sl = item.getSoLuong();
                 double dg = item.getDonGia();
                 tongMoi += sl * dg;
